@@ -7,6 +7,7 @@
 - [eeu.typ](eeu-typ-Street-Type-Dictionary)
 - [rt / rl / prl](Name-Search-Catalog-rt-rl-prl)
 - [prd (phonetics)](eeuz-prd-Phonetic-Pronunciation-Data)
+- [pct (city phonetics)](eeuz-pct-Phonetic-City-Names)
 
 **Places**
 - [eeu.ctr](eeu-ctr-Country-Table)

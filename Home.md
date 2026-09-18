@@ -83,7 +83,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | File | Size | Type | Status | Summary |
 |---|---|---|---|---|
 | `eeuz.pca` | 2.9 KB | FLAT_COMPRESSED | 🟡 | Decompresses to a small phoneme/name catalog (`EUROPE`, `AUSTRIA`, ...) — container cracked, content only skimmed. |
-| `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | 🟠 | Container decompresses cleanly, internal record layout never analyzed. |
+| `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | 🟡 | Phonetic pronunciation catalog for CITY names (major places, multi-language) — record format cracked and validated at full file scale (649,956 records); the trailing field reliably groups a place's name variants across languages, but the value's own derivation is still open. [Details](eeuz-pct-Phonetic-City-Names) |
 
 ### Never examined
 
