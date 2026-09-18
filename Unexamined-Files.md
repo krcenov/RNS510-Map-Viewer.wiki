@@ -1,18 +1,19 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 13 files have never had any
+**Status: ⚪ Not examined.** These 12 files have never had any
 reverse-engineering attempted on their actual content. This page is a
 cheap first look — the shared header's now-cracked fields, a size
 comparison, and honest speculation clearly labeled as such — to save a
 future session some setup time.
 
-(`eeu.abc`, `eeu.aff`, and `eeu.cal`, previously listed here, are now
-cracked — see [Alphabet/Languages](eeu-abc-Alphabet-and-Languages),
-[Affix Table](eeu-aff-Affix-Table), and
-[Country Names](eeu-cal-Country-Names) — `eeu.cal`'s derived 48-byte
-record-size candidate below turned out exactly right. Investigating
-`eeu.aff`'s header led to cracking 3 more fields shared by every
-NOT_COMPRESSED file's header — see
+(`eeu.abc`, `eeu.aff`, `eeu.cal`, and `eeu.cat`, previously listed here,
+are now cracked — see [Alphabet/Languages](eeu-abc-Alphabet-and-Languages),
+[Affix Table](eeu-aff-Affix-Table),
+[Country Names](eeu-cal-Country-Names), and
+[Country Bounding Boxes](eeu-cat-Country-Bounding-Boxes) — both `.cal`'s
+and `.cat`'s derived record-size candidates below turned out exactly
+right. Investigating `eeu.aff`'s header led to cracking 3 more fields
+shared by every NOT_COMPRESSED file's header — see
 [Header Trailer Fields](Header-Trailer-Fields) — used below to derive
 real record-size candidates for the remaining still-unexamined files.)
 
@@ -28,7 +29,6 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
 | File | Size | `file_type` | `record_count_lo16` | Derived record size |
 |---|---|---|---|---|
-| `eeu.cat` | 759 B | 51 | 35 | **19 bytes** (exact) |
 | `eeu.cny` | 400 KB | 12 | 2,326 | **176 bytes** (exact) |
 | `eeu.mod` | 40 KB | 17 | 0 | — (variable-length? see below) |
 | `eeu.pcl` | 94 B | 48 | 0 | — (empty, no body) |
@@ -44,7 +44,7 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
 ## Worth investigating first
 
-- **`eeu.cat`, `.cny`, `.si`, `.stt`, `.ti`** now have a strong, exact
+- **`eeu.cny`, `.si`, `.stt`, `.ti`** now have a strong, exact
   candidate fixed record size (see table) — the natural next step for any
   of these is decoding that many bytes per record directly and looking for
   plausible content (embedded coordinate int32s, name strings, etc.),

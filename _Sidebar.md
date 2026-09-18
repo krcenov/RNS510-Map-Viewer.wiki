@@ -15,6 +15,7 @@
 - [eeu.abc (alphabet)](eeu-abc-Alphabet-and-Languages)
 - [eeu.aff (affix)](eeu-aff-Affix-Table)
 - [eeu.cal (country names)](eeu-cal-Country-Names)
+- [eeu.cat (country bboxes)](eeu-cat-Country-Bounding-Boxes)
 - [prd (road phonetics)](eeuz-prd-Phonetic-Pronunciation-Data)
 - [pct (city phonetics)](eeuz-pct-Phonetic-City-Names)
 

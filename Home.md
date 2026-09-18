@@ -87,6 +87,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeu.abc` | 897 B | NOT_COMPRESSED | ✅ | "Alphabet" — the 125-character uppercase glyph repertoire used across every supported language, plus an 86-record table of 52 supported languages, each tagged with 1-3 of exactly 3 fixed flag-pairs (meaning not fully confirmed). [Details](eeu-abc-Alphabet-and-Languages) |
 | `eeu.aff` | 138 B | NOT_COMPRESSED | ✅ | "Affix" table — structurally fully cracked (1 record of 44 bytes), but that one record is all zero on this disc; plausibly a Hunspell-style affix-stripping rule set this dataset simply doesn't need. [Details](eeu-aff-Affix-Table) |
 | `eeu.cal` | 22.8 KB | NOT_COMPRESSED | ✅ | Multi-language country/continent name catalog — 484 records, every field explained and validated exhaustively (all 35 groups, not sampled). [Details](eeu-cal-Country-Names) |
+| `eeu.cat` | 759 B | NOT_COMPRESSED | ✅ | Per-country (+ Europe) real-world bounding-box table, same country numbering as `eeu.cal` — validated directly against real geography (Germany/Austria/Switzerland/Italy near-exact, 3 microstates correctly tiny). One unresolved anomaly (Denmark's western edge). [Details](eeu-cat-Country-Bounding-Boxes) |
 
 ### Never examined
 
@@ -95,16 +96,17 @@ NOT_COMPRESSED header already cracked for `eeu.rd`/`.il`/`.iof`/`.typ`/
 `.ctr`/`.cty` — so the container is a known quantity, and since
 [3 more fields in that shared header](Header-Trailer-Fields) were cracked
 (record count, most files' total size), a candidate fixed record SIZE is
-now derivable for 5 of these without touching their actual content — see
-[Unexamined Files](Unexamined-Files) for the full byte-level first look
-and those derived candidates, to give a future session a head start.
-(`eeu.cal`, previously listed here with a derived 48-byte record-size
-candidate, is now [fully cracked](eeu-cal-Country-Names) — the candidate
-was exactly right.)
+now derivable for several of these without touching their actual content —
+see [Unexamined Files](Unexamined-Files) for the full byte-level first
+look and those derived candidates, to give a future session a head start.
+(`eeu.cal` and `eeu.cat`, previously listed here with derived record-size
+candidates of 48 and 19 bytes, are now fully cracked —
+[Country Names](eeu-cal-Country-Names) /
+[Country Bounding Boxes](eeu-cat-Country-Bounding-Boxes) — both
+candidates were exactly right.)
 
 | File | Size |
 |---|---|
-| `eeu.cat` | 759 B |
 | `eeu.cny` | 400 KB |
 | `eeu.mod` | 40 KB |
 | `eeu.pcl` | 94 B (header only, no body) |
