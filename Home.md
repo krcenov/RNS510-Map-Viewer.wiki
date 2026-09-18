@@ -1,1 +1,122 @@
-Welcome to the RNS510-Map-Viewer wiki!
+# RNS510 Map Disc — File Format Wiki
+
+This wiki documents the on-disc file formats of `CD_8555.ISO`, a genuine VW
+navigation map disc ("EU East V17", Navteq database `EEU`, part number
+`1T0051859AR`). All findings here come from direct, byte-level reverse
+engineering against the real disc — every claim in these pages is backed by
+a concrete, reproducible check (exact-coordinate matches against real
+cities/roads, cross-file validation, large-sample statistics), not
+guesswork. See the main [README](https://github.com/krcenov/RNS510-Map-Viewer/blob/main/README.md)
+for the full, detailed research log this wiki summarizes, and
+`research/*.py` / `rns510_map_viewer.py` for the reusable reader code.
+
+**Not covered here:** the separate firmware/application ISO
+(`RNS510_5238_MOD_C3_C4.iso`) — that's a different product on this
+platform (application software, not map data) and has its own section in
+the README (§2).
+
+## How the disc is organized
+
+Every logical file lives under `db/` as `eeu.<ext>` (uncompressed) or
+`eeuz.<ext>` (compressed, note the `z`), all for the East Europe (`eeu`)
+dataset. The disc's own `files.cfg` documents ~30 logical file types and
+4 compression types:
+
+| Code | Name | What it means |
+|---|---|---|
+| `0` | NOT_COMPRESSED | Raw fixed/variable-length records, straight after a 94-byte `SIEMENS`/`(C) SIEMENS AG` header |
+| `1` | FLAT_COMPRESSED | A block-based zlib container (own header, offset table, sequential zlib blocks) — see [FLAT COMPRESSED Container Format](FLAT_COMPRESSED-Container-Format) |
+| `2` | MAP_COMPRESSED | A tile-based zlib container (own header, directory, back-to-back independent zlib streams) — see [MAP COMPRESSED Container Format](MAP_COMPRESSED-Container-Format) |
+| `3` | FEATURE_COMPRESSED | Same directory-then-zlib-streams shape as MAP_COMPRESSED but a different, still partly unresolved directory encoding — only `eeuz.fea` uses this |
+
+The underlying disc itself is a UDF+ISO9660 "bridge" image with a broken
+(vestigial) UDF layer — see [ISO Container Handling](ISO-Container-Handling).
+
+## Status legend
+
+| Symbol | Meaning |
+|---|---|
+| ✅ | **Cracked** — byte layout understood and validated against real, independently-verifiable data (exact coordinate/name matches, not just "looks plausible") |
+| 🟡 | **Partially cracked** — most of the structure is understood and validated, but specific fields or edge cases remain open |
+| 🟠 | **Container cracked, content not analyzed** — we can losslessly decompress/parse the container, but haven't reverse-engineered what's inside |
+| ⚪ | **Not examined** — no reverse-engineering attempted yet this project |
+
+## File status at a glance
+
+Sizes are from the reference disc's extracted `db/` folder.
+
+### Road network
+
+| File | Size | Type | Status | Summary |
+|---|---|---|---|---|
+| `eeu.rd` | 590 MB | NOT_COMPRESSED | ✅ | Road/routing graph — 67-byte records, coordinates + name. [Details](eeu-rd-Road-Routing-Graph) |
+| `eeu.il` | 39 MB | NOT_COMPRESSED | ✅ | Name/intersection index into `eeu.rd`. [Details](eeu-il-Name-Intersection-Index) |
+| `eeu.iof` | 52.8 MB | NOT_COMPRESSED | 🟡 | Parallel per-road array to `eeu.rd`; layout known, one field's meaning unknown. [Details](eeu-iof-Parallel-Road-Array) |
+| `eeu.typ` | 105 KB | NOT_COMPRESSED | ✅ | Localized street-type word dictionary (`VIA`, `RRUGA`, `SOKAK`, ...). [Details](eeu-typ-Street-Type-Dictionary) |
+| `eeuz.rt` | 62.1 MB | FLAT_COMPRESSED | ✅ | Road-name character-trie (search/autocomplete). [Details](Name-Search-Catalog-rt-rl-prl) |
+| `eeuz.rl` | 203 MB | FLAT_COMPRESSED | ✅ | Road-name-search "pointer" records, → `eeu.rd` + `eeuz.prl`. [Details](Name-Search-Catalog-rt-rl-prl) |
+| `eeuz.prl` | 248 MB | FLAT_COMPRESSED | ✅ | Road-name-search string catalog (not deduplicated, sort-key rewritten). [Details](Name-Search-Catalog-rt-rl-prl) |
+| `eeuz.prd` | 279 MB | FLAT_COMPRESSED | 🟠 | Same family as `.rl`/`.prl` per `files.cfg`; container decompresses cleanly, internal record layout never analyzed. |
+
+### Places (cities, towns, countries)
+
+| File | Size | Type | Status | Summary |
+|---|---|---|---|---|
+| `eeu.ctr` | 1.6 KB | NOT_COMPRESSED | ✅ | Country table — 35 records, ISO 3166 codes. [Details](eeu-ctr-Country-Table) |
+| `eeu.cty` | 74.2 MB | NOT_COMPRESSED | ✅ | City/town/locality catalog — name + bounding box + representative point. [Details](eeu-cty-and-Place-Search) |
+| `eeuz.cl` | 75.8 MB | FLAT_COMPRESSED | ✅ | City-name search records, → `eeu.cty`. [Details](eeu-cty-and-Place-Search) |
+| `eeuz.ct` | 5 MB | FLAT_COMPRESSED | ✅ | City-name character-trie, same node format as `eeuz.rt`. [Details](eeu-cty-and-Place-Search) |
+
+### Map rendering tiles
+
+| File | Size | Type | Status | Summary |
+|---|---|---|---|---|
+| `eeuz.mp0` | 2.14 GB | MAP_COMPRESSED | ✅ | Most-detailed street-level rendering tiles. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
+| `eeuz.mg1` | 240 MB | MAP_COMPRESSED | ✅ | Generalized tiles, 1 level up from `mp0`. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
+| `eeuz.mg2` | 113 MB | MAP_COMPRESSED | ✅ | Generalized tiles, 2 levels up. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
+| `eeuz.mg3` | 46 MB | MAP_COMPRESSED | ✅ | Generalized tiles, 3 levels up. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
+| `eeuz.mg4` | 16.5 MB | MAP_COMPRESSED | ✅ | Most-generalized (lowest zoom) tiles. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
+| `eeuz.fea` | 553 MB | FEATURE_COMPRESSED | 🟡 | Multi-language gazetteer (cities/seas/islands/route shields) — *not* road geometry. What each entry contains is cracked; the directory and per-entry coordinates are not. [Details](eeuz-fea-Place-Name-Gazetteer) |
+
+### Speech / misc small files
+
+| File | Size | Type | Status | Summary |
+|---|---|---|---|---|
+| `eeuz.pca` | 2.9 KB | FLAT_COMPRESSED | 🟡 | Decompresses to a small phoneme/name catalog (`EUROPE`, `AUSTRIA`, ...) — container cracked, content only skimmed. |
+| `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | 🟠 | Container decompresses cleanly, internal record layout never analyzed. |
+
+### Never examined
+
+Every one of these shares the identical 94-byte `SIEMENS`/`(C) SIEMENS AG`
+NOT_COMPRESSED header already cracked for `eeu.rd`/`.il`/`.iof`/`.typ`/
+`.ctr`/`.cty` — so the container is a known quantity, but nobody has
+looked at what's actually inside any of them yet. See
+[Unexamined Files](Unexamined-Files) for a byte-level first look (header
+field values, size pairings) to give a future session a head start.
+
+| File | Size |
+|---|---|
+| `eeu.abc` | 897 B |
+| `eeu.aff` | 138 B |
+| `eeu.cal` | 22.8 KB |
+| `eeu.cat` | 759 B |
+| `eeu.cny` | 400 KB |
+| `eeu.mod` | 40 KB |
+| `eeu.pcl` | 94 B (header only, no body) |
+| `eeu.pmc` | 16.3 MB |
+| `eeu.pmm` | 16.3 MB (identical size to `eeu.pmc`) |
+| `eeu.pmp` | 94 B (header only, no body) |
+| `eeu.pol` | 94 B (header only, no body) |
+| `eeu.pot` | 94 B (header only, no body) |
+| `eeu.si` | 195 KB |
+| `eeu.stt` | 79 KB |
+| `eeu.ti` | 485 B |
+| `eeu.tmc` | 25.8 MB |
+| `zone.cfg` | 81 B (plain-text config, not a `files.cfg` data file) |
+
+## Other pages
+
+- [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
+- [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
+- [ISO Container Handling](ISO-Container-Handling) — reading/writing the disc image itself
+- [Map Viewer Tool](Map-Viewer-Tool) — the visualization/debugging GUI built on top of all of the above

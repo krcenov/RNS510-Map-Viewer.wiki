@@ -1,0 +1,174 @@
+# Tile Geometry and Topology
+
+**Status: 🟡 Partially cracked.** Road geometry (the actual polylines) is
+✅ cracked and validated at scale. Point-to-point connectivity
+(topology/adjacency) is 🟡 cracked for **most** features, with real,
+characterized failure modes. This page covers what's inside a decompressed
+`mp0`/`mg1`–`mg4` tile — see [MAP_COMPRESSED Container Format](MAP_COMPRESSED-Container-Format)
+for how to get a decompressed tile in the first place.
+
+Reader: `research/map_compressed_reader.py`.
+
+## Tile header
+
+- `0x0000`: magic `0x0146` (constant across every tile sampled)
+- `0x0002`–`0x0017`: small header fields, uint16 values never exceed
+  ~2000 — likely local tile-relative extents/counts, not decoded.
+- `0x0018` onward: a **spatial sub-index** of individual uint16 LE words
+  (each either `declen`, used as an "empty cell" sentinel, or `0`, a
+  second pad marker). Ends at a variable but heavily-clustered position:
+  byte 326 for ~83% of `mg2`/`mg3`/`mg4` tiles, byte 24 for
+  sparse/degenerate tiles. `mp0`'s sub-index is deeper/differently shaped.
+- Some header fields are now separately decoded via `decode_tile_header()`
+  (e.g. an exact "this feature's own topology-graph node count" field) —
+  see the Topology section below.
+
+## Coordinate geometry — ✅ cracked, validated at scale
+
+The coordinate region is a sequence of self-delimiting **feature blocks**
+packed back-to-back with no padding:
+
+```
++0  uint16 LE  point_count (N)  -- deltas in THIS block only
++2  int32  LE  anchor longitude (degrees = value / 100000)
++6  int32  LE  anchor latitude  (degrees = value / 100000)
++10 N * (int16 LE dx, int16 LE dy)  -- cumulative from the anchor
+```
+
+Block size = `10 + 4*N` bytes; the next feature's block starts exactly
+there. Blocks are read until a candidate anchor fails a geographic
+plausibility check — that's where the coordinate region ends and the
+[topology table](#topology--adjacency-table) begins.
+
+**Validated at scale**: exact-integer matching every decoded vertex of
+every decoded feature (across the 80 largest `mg4` tiles) against
+`eeu.rd`'s own int32 coordinate fields — same rigor as a bit-exact match,
+no float rounding — found tiles with 2+ features **each** independently
+landing an exact hit on a **different** real named road (i.e. genuinely
+separate polylines, not one chain that happens to pass near several
+roads). Cleanest example: a tile decodes to exactly 2 features, a
+392-point chain matching 10 distinct named roads near Iași, Romania, and
+an independent 154-point chain matching 2 more. Also confirmed on `mp0`
+(one tile near Geneva exact-matches 24 named streets).
+
+### Known decode caveats
+
+- **Trailing "phantom" blocks**: the greedy plausibility stop can
+  occasionally accept a few small (0–6 point) trailing blocks with no
+  corresponding `eeu.rd` record before it finally hits real topology-table
+  bytes and stops. Doesn't affect the large, validated features, but means
+  "number of blocks" isn't a fully trustworthy feature count on its own.
+- **Oscillating overrun (`trim_oscillation`, opt-in, default off)**: some
+  tiles contain a still-unidentified fixed-stride structure partway
+  through a declared block that isn't real delta data — decoded naively,
+  it produces huge (24–33km) single-step jumps oscillating between two
+  fixed latitude bands. A detector (`_find_oscillation_clusters()`) finds
+  and splits out these clusters, but **tile-local statistics alone cannot
+  reliably tell a real corruption cluster apart from a legitimate long
+  road doubling back on itself** — this was proven, not just suspected,
+  with concrete counter-examples in both directions. The map viewer
+  therefore defaults this filter **off**: turning it on was directly shown
+  to delete real named roads (including Sofia's own ring road) in dense
+  urban areas, a worse outcome than leaving the rare corruption visible as
+  a few stray points.
+
+## Topology / adjacency table
+
+Past the coordinate region, each **feature** (not each tile) gets its own
+table of exactly `point_count + 1` fixed 10-byte records (record 0 is a
+non-node "header" record):
+
+```
++0        2-byte tag   -- low byte selects how many of the 4 fields are populated
++2,4,6,8  up to 4 x uint16 LE fields (A, B, C, D)
+```
+
+### Finding the table — 🟡 mostly solved
+
+The table's start position isn't at a fixed offset from the feature's own
+`block_end` — it's located by **searching** forward from the end of the
+tile's whole coordinate region for a run of `point_count + 1` records
+whose fields all stay below a plausibility cap (record 0 exempted, since
+it's a distinct "header" record with much larger values by design). On a
+multi-feature tile, features are resolved **tightest-cap-first**, each
+one's found byte range **reserved** against every other feature's search
+— this stops a looser search from aliasing onto an already-claimed
+table.
+
+**At-scale characterization** (a real ~11km×11km box around Sofia,
+Bulgaria, 257 features across all 5 layers): **194/257 (75.5%)** resolve
+at high confidence, 1 at low confidence, **62 (24.1%) not found at all**
+— concentrated in dense street-level `mp0` tiles (54/63 of the non-high
+cases), not correlated with feature size. A `"found": False` result means
+exactly that: no table could be located for that specific feature in this
+tile, honestly reported rather than fabricated.
+
+### Node-id ↔ coordinate mapping — ✅ cracked (the "shared link-id" mechanism)
+
+A record does **not** reference a neighbor's point index directly.
+Instead, two really-adjacent points' records share one common **field
+value** (a per-edge "link id"); which table record belongs to which point
+index is offset by a small per-feature **shift** that must be discovered
+per feature (not a fixed constant). `resolve_topology_adjacency()` scores
+candidate shifts by the median real-world distance of the edges they
+imply — the correct shift produces short, road-like edges; a wrong one
+produces long, implausible ones.
+
+**Validated against two independent human-verified ground-truth tiles**:
+16/16 and 16/18 real, human-confirmed edges recovered exactly (the 2
+misses on the second tile both touch one point, most likely a
+near-duplicate junction vertex, not a mechanism failure). A broader
+75.5%-high-confidence characterization (above) followed from fixing two
+real bugs in the table-location search this uncovered.
+
+### Per-edge false-positive filter
+
+Even within a feature whose overall confidence is "high", a small number
+of individual edges can be wrong: two points sharing the literal link-id
+value **`0`** get wrongly wired together, because `0` is almost certainly
+a padding/unset-field sentinel (the same role plain `0` plays elsewhere in
+this tile format), not a genuine edge id — so any two points that both
+happen to have an unused field slot land in the same bucket and get
+spuriously connected. Found via 5 real user-reported examples (two
+"connected" points 692m–2,917m apart). Fixed with an independent per-edge
+distance sanity filter (`max_edge_m`, default 200m) applied after shift
+selection — re-validated to leave both ground-truth ties unchanged while
+dropping the 5 reported false edges and a number of other implausible
+ones.
+
+### Known remaining gaps
+
+- **Cross-feature edges are never attempted.** `resolve_topology_adjacency()`
+  resolves adjacency entirely *within* one feature. A real, confirmed
+  example: a user-reported connectivity chain crossed from one feature's
+  point into a *different* feature in the same tile — even though both
+  features individually resolve at high confidence, the resolver has
+  never tried bridging between them. (There's a structural hint this
+  should be possible: node-ids referenced in one feature's table have
+  been observed going as high as the tile's *combined* point total across
+  all features, suggesting a tile-global, not per-feature, id space.)
+- **`decode_topology()`'s own graph-walk hypothesis was tested and
+  definitively refuted**: a single feature's topology sub-graph is
+  provably **not** graph-isomorphic to its own point-sequence path (on a
+  reference tile, it has two connected components, one containing a
+  cycle) — so recovering `decode_features()`'s point order from a walk of
+  this graph isn't possible even in principle for that tile.
+- The tag's field-count-vs-real-junction correlation is a real but weak
+  signal (found via `eeu.rd` name-change cross-referencing at
+  intersections) — not strong enough to use as ground truth on its own.
+
+## Practical relevance for editing
+
+The geometry format is fully readable/writable per-feature, and a valid
+topology entry for a newly-inserted road's own vertices can now be
+synthesized in principle. What (if anything) real hardware actually needs
+from the topology table to render/route a new road correctly is
+**untested on real hardware** — see the main README's "Open problems"
+section.
+
+## Reader code
+
+`research/map_compressed_reader.py` — `decode_features()`,
+`decode_tile_header()`, `decode_topology()`, `resolve_topology_adjacency()`
+(see that function's own docstring for the full mechanism writeup, every
+validation number, and all known caveats in detail).
