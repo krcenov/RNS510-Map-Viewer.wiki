@@ -9,6 +9,7 @@
 - [prd (phonetics)](eeuz-prd-Phonetic-Pronunciation-Data)
 - [pct (city phonetics)](eeuz-pct-Phonetic-City-Names)
 - [eeu.abc (alphabet)](eeu-abc-Alphabet-and-Languages)
+- [eeu.aff (affix)](eeu-aff-Affix-Table)
 
 **Places**
 - [eeu.ctr](eeu-ctr-Country-Table)
@@ -26,5 +27,6 @@
 
 **Cross-cutting**
 - [Road naming join](Road-Naming-Join)
+- [Header trailer fields](Header-Trailer-Fields)
 - [Map viewer tool](Map-Viewer-Tool)
 - [Unexamined files](Unexamined-Files)
