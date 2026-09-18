@@ -84,6 +84,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 |---|---|---|---|---|
 | `eeuz.pca` | 2.9 KB | FLAT_COMPRESSED | 🟡 | Decompresses to a small phoneme/name catalog (`EUROPE`, `AUSTRIA`, ...) — container cracked, content only skimmed. |
 | `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | 🟡 | Phonetic pronunciation catalog for CITY names (major places, multi-language) — record format cracked and validated at full file scale (649,956 records); the trailing field reliably groups a place's name variants across languages, but the value's own derivation is still open. [Details](eeuz-pct-Phonetic-City-Names) |
+| `eeu.abc` | 897 B | NOT_COMPRESSED | ✅ | "Alphabet" — the 125-character uppercase glyph repertoire used across every supported language, plus an 86-record table of 52 supported languages, each tagged with 1-3 of exactly 3 fixed flag-pairs (meaning not fully confirmed). [Details](eeu-abc-Alphabet-and-Languages) |
 
 ### Never examined
 
@@ -96,7 +97,6 @@ field values, size pairings) to give a future session a head start.
 
 | File | Size |
 |---|---|
-| `eeu.abc` | 897 B |
 | `eeu.aff` | 138 B |
 | `eeu.cal` | 22.8 KB |
 | `eeu.cat` | 759 B |

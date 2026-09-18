@@ -1,9 +1,14 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 16 files have never had any
+**Status: ⚪ Not examined.** These 15 files have never had any
 reverse-engineering attempted on them. This page is a cheap first look —
 just the shared header, a size comparison, and honest speculation clearly
 labeled as such — to save a future session some setup time.
+
+(`eeu.abc`, previously listed here, is now [cracked](eeu-abc-Alphabet-and-Languages)
+— it turned out to be the disc's character-repertoire/supported-language
+table. Its own `0x54`-header byte was `0x1c` (28), for reference against
+the still-unexamined files' own values below.)
 
 ## They all share the same known container
 
@@ -23,7 +28,6 @@ type registry) — **not decoded**, just noted as a lead:
 
 | File | Size | Byte @ 0x54 |
 |---|---|---|
-| `eeu.abc` | 897 B | `0x1c` (28) |
 | `eeu.aff` | 138 B | `0x02` |
 | `eeu.cal` | 22.8 KB | `0x2e` (46) |
 | `eeu.cat` | 759 B | `0x33` (51) |

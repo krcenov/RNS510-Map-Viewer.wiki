@@ -8,6 +8,7 @@
 - [rt / rl / prl](Name-Search-Catalog-rt-rl-prl)
 - [prd (phonetics)](eeuz-prd-Phonetic-Pronunciation-Data)
 - [pct (city phonetics)](eeuz-pct-Phonetic-City-Names)
+- [eeu.abc (alphabet)](eeu-abc-Alphabet-and-Languages)
 
 **Places**
 - [eeu.ctr](eeu-ctr-Country-Table)
