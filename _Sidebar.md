@@ -6,6 +6,7 @@
 - [eeu.iof](eeu-iof-Parallel-Road-Array)
 - [eeu.typ](eeu-typ-Street-Type-Dictionary)
 - [rt / rl / prl](Name-Search-Catalog-rt-rl-prl)
+- [prd (phonetics)](eeuz-prd-Phonetic-Pronunciation-Data)
 
 **Places**
 - [eeu.ctr](eeu-ctr-Country-Table)

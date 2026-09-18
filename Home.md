@@ -56,7 +56,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.rt` | 62.1 MB | FLAT_COMPRESSED | ✅ | Road-name character-trie (search/autocomplete). [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.rl` | 203 MB | FLAT_COMPRESSED | ✅ | Road-name-search "pointer" records, → `eeu.rd` + `eeuz.prl`. [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prl` | 248 MB | FLAT_COMPRESSED | ✅ | Road-name-search string catalog (not deduplicated, sort-key rewritten). [Details](Name-Search-Catalog-rt-rl-prl) |
-| `eeuz.prd` | 279 MB | FLAT_COMPRESSED | 🟠 | Same family as `.rl`/`.prl` per `files.cfg`; container decompresses cleanly, internal record layout never analyzed. |
+| `eeuz.prd` | 279 MB | FLAT_COMPRESSED | 🟡 | Phonetic pronunciation catalog for road names (TTS voice guidance) — record format + `eeu.rd` linkage cracked and validated at full file scale (11.96M records), two other per-record fields still open. [Details](eeuz-prd-Phonetic-Pronunciation-Data) |
 
 ### Places (cities, towns, countries)
 
