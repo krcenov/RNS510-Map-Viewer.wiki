@@ -1,14 +1,17 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 15 files have never had any
-reverse-engineering attempted on them. This page is a cheap first look —
-just the shared header, a size comparison, and honest speculation clearly
-labeled as such — to save a future session some setup time.
+**Status: ⚪ Not examined.** These 14 files have never had any
+reverse-engineering attempted on their actual content. This page is a
+cheap first look — the shared header's now-cracked fields, a size
+comparison, and honest speculation clearly labeled as such — to save a
+future session some setup time.
 
-(`eeu.abc`, previously listed here, is now [cracked](eeu-abc-Alphabet-and-Languages)
-— it turned out to be the disc's character-repertoire/supported-language
-table. Its own `0x54`-header byte was `0x1c` (28), for reference against
-the still-unexamined files' own values below.)
+(`eeu.abc` and `eeu.aff`, previously listed here, are now cracked — see
+[Alphabet/Languages](eeu-abc-Alphabet-and-Languages) and
+[Affix Table](eeu-aff-Affix-Table). Investigating `eeu.aff`'s header led
+to cracking 3 more fields shared by every NOT_COMPRESSED file's header —
+see [Header Trailer Fields](Header-Trailer-Fields) — used below to derive
+real record-size candidates for 6 of these still-unexamined files.)
 
 ## They all share the same known container
 
@@ -17,62 +20,67 @@ Every one of these starts with the identical 94-byte `SIEMENS`/
 [`eeu.rd`](eeu-rd-Road-Routing-Graph)/[`.il`](eeu-il-Name-Intersection-Index)/
 [`.iof`](eeu-iof-Parallel-Road-Array)/[`.typ`](eeu-typ-Street-Type-Dictionary)/
 [`.ctr`](eeu-ctr-Country-Table)/[`.cty`](eeu-cty-and-Place-Search) — so the
-outer container is a known quantity for all of them. (Every `eeuz.*`
-compressed file, by contrast, has at least been triaged once — see
-[Home](Home) — so the fully-unexamined set is entirely the small-to-medium
-NOT_COMPRESSED files.)
+outer container is a known quantity for all of them, including 3 more
+fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
-A single byte at header offset `0x54` (84) varies per file and looks like
-a per-file-type code (plausibly tied to `files.cfg`'s own logical file
-type registry) — **not decoded**, just noted as a lead:
-
-| File | Size | Byte @ 0x54 |
-|---|---|---|
-| `eeu.aff` | 138 B | `0x02` |
-| `eeu.cal` | 22.8 KB | `0x2e` (46) |
-| `eeu.cat` | 759 B | `0x33` (51) |
-| `eeu.cny` | 400 KB | `0x0c` (12) |
-| `eeu.mod` | 40 KB | `0x11` (17) |
-| `eeu.pcl` | 94 B | `0x30` (48) |
-| `eeu.pmc` | 16.3 MB | `0x40` (64) |
-| `eeu.pmm` | 16.3 MB | `0x3f` (63) |
-| `eeu.pmp` | 94 B | `0x41` (65) |
-| `eeu.pol` | 94 B | `0x3d` (61) |
-| `eeu.pot` | 94 B | `0x3e` (62) |
-| `eeu.si` | 195 KB | `0x0a` (10) |
-| `eeu.stt` | 79 KB | `0x0d` (13) |
-| `eeu.ti` | 485 B | `0x2f` (47) |
-| `eeu.tmc` | 25.8 MB | `0x10` (16) |
+| File | Size | `file_type` | `record_count_lo16` | Derived record size |
+|---|---|---|---|---|
+| `eeu.cal` | 22.8 KB | 46 | 484 | **48 bytes** (exact) |
+| `eeu.cat` | 759 B | 51 | 35 | **19 bytes** (exact) |
+| `eeu.cny` | 400 KB | 12 | 2,326 | **176 bytes** (exact) |
+| `eeu.mod` | 40 KB | 17 | 0 | — (variable-length? see below) |
+| `eeu.pcl` | 94 B | 48 | 0 | — (empty, no body) |
+| `eeu.pmc` | 16.3 MB | 64 | 20,872 | not clean at k=0..4 |
+| `eeu.pmm` | 16.3 MB | 63 | 20,872 | not clean at k=0..4 |
+| `eeu.pmp` | 94 B | 65 | 0 | — (empty, no body) |
+| `eeu.pol` | 94 B | 61 | 0 | — (empty, no body) |
+| `eeu.pot` | 94 B | 62 | 0 | — (empty, no body) |
+| `eeu.si` | 195 KB | 10 | 24,353 | **8 bytes** (exact) |
+| `eeu.stt` | 79 KB | 13 | 691 | **114 bytes** (exact) |
+| `eeu.ti` | 485 B | 47 | 17 | **23 bytes** (exact) |
+| `eeu.tmc` | 25.8 MB | 16 | 0 | — (variable-length? see below) |
 
 ## Worth investigating first
 
+- **`eeu.cal`, `.cat`, `.cny`, `.si`, `.stt`, `.ti`** now have a strong, exact
+  candidate fixed record size (see table) — the natural next step for any
+  of these is decoding that many bytes per record directly and looking for
+  plausible content (embedded coordinate int32s, name strings, etc.),
+  the same way `.rd`/`.typ`/`.ctr` were originally cracked.
 - **`eeu.pcl`, `.pmp`, `.pol`, `.pot`** are all exactly **94 bytes** — the
-  bare header with **zero body**. On this specific disc these files are
-  effectively empty placeholders. Worth checking whether a different
-  region/market disc has real content in these (would help confirm what
-  they're *for*), and whether `files.cfg` names them explicitly.
+  bare header with **zero body** (and `record_count_lo16 == 0`,
+  consistent). On this specific disc these files are effectively empty
+  placeholders. Worth checking whether a different region/market disc has
+  real content in these (would help confirm what they're *for*), and
+  whether `files.cfg` names them explicitly.
 - **`eeu.pmc` and `eeu.pmm`** are **byte-identical in size**
   (16,336,510 bytes) and share a `pm` prefix with the two empty `.pmp`
   files above — plausibly a related POI ("point of interest" /
   Personal-POI-adjacent?) file family, given the firmware's own
-  `EDB/POI/*.db3` convention noted in the README's firmware section. Pure
-  speculation — not cross-checked against any content yet.
+  `EDB/POI/*.db3` convention noted in the README's firmware section. Their
+  shared `record_count_lo16` (20,872) not dividing either file's body
+  cleanly suggests either a variable-length format or a real count that
+  needs a larger 65,536 wraparound multiple than tried. Pure speculation
+  on purpose — not cross-checked against any content yet.
 - **`eeu.tmc`** (25.8 MB) — the extension strongly suggests **TMC
   (Traffic Message Channel)** data, consistent with the firmware's known
-  Traffic/TMC menu screens. Worth checking against a standard TMC location
-  table format (ALERT-C) as a starting hypothesis.
-- **`eeu.cal`** — possibly a calendar/schedule-related table (event
-  restrictions, e.g. seasonal road closures)? Speculative, extension-only
-  guess.
+  Traffic/TMC menu screens. `record_count_lo16 == 0` is consistent with a
+  real TMC/ALERT-C location table, which typically isn't simple fixed
+  records — worth checking against that standard format as a starting
+  hypothesis.
+- **`eeu.mod`** also shows `record_count_lo16 == 0` despite having real
+  body content (40,929 bytes) — like `.il` (README/wiki: variable-length
+  entries), plausibly not a fixed-record file at all.
 - **`zone.cfg`** (81 bytes, plain text, not part of `files.cfg`'s
-  compressed-data model) — quick to just read directly with a text editor
-  before writing any decoder.
+  compressed-data model, no SIEMENS header) — quick to just read directly
+  with a text editor before writing any decoder.
 
 ## How to start
 
-`research/*.py` all follow the same pattern: read the 94-byte header,
-then try dividing `(filesize - 94)` by small candidate record sizes
-looking for an exact match (as worked for `.rd`/`.iof`/`.typ`/`.ctr`/
-`.cty`), or look for embedded plausible-range coordinate int32s (/100000,
-same convention used everywhere else on this disc) if a fixed record size
-doesn't divide evenly.
+`research/*.py` all follow the same pattern: read the 94-byte header
+(now including the 3 trailer fields, see
+[Header Trailer Fields](Header-Trailer-Fields)), then try dividing
+`(filesize - 94)` by the derived record size above (or small candidate
+sizes if `record_count_lo16` was 0 or didn't divide cleanly), or look for
+embedded plausible-range coordinate int32s (/100000, same convention used
+everywhere else on this disc) if a fixed record size doesn't pan out.

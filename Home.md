@@ -85,19 +85,21 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.pca` | 2.9 KB | FLAT_COMPRESSED | 🟡 | Decompresses to a small phoneme/name catalog (`EUROPE`, `AUSTRIA`, ...) — container cracked, content only skimmed. |
 | `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | 🟡 | Phonetic pronunciation catalog for CITY names (major places, multi-language) — record format cracked and validated at full file scale (649,956 records); the trailing field reliably groups a place's name variants across languages, but the value's own derivation is still open. [Details](eeuz-pct-Phonetic-City-Names) |
 | `eeu.abc` | 897 B | NOT_COMPRESSED | ✅ | "Alphabet" — the 125-character uppercase glyph repertoire used across every supported language, plus an 86-record table of 52 supported languages, each tagged with 1-3 of exactly 3 fixed flag-pairs (meaning not fully confirmed). [Details](eeu-abc-Alphabet-and-Languages) |
+| `eeu.aff` | 138 B | NOT_COMPRESSED | ✅ | "Affix" table — structurally fully cracked (1 record of 44 bytes), but that one record is all zero on this disc; plausibly a Hunspell-style affix-stripping rule set this dataset simply doesn't need. [Details](eeu-aff-Affix-Table) |
 
 ### Never examined
 
 Every one of these shares the identical 94-byte `SIEMENS`/`(C) SIEMENS AG`
 NOT_COMPRESSED header already cracked for `eeu.rd`/`.il`/`.iof`/`.typ`/
-`.ctr`/`.cty` — so the container is a known quantity, but nobody has
-looked at what's actually inside any of them yet. See
-[Unexamined Files](Unexamined-Files) for a byte-level first look (header
-field values, size pairings) to give a future session a head start.
+`.ctr`/`.cty` — so the container is a known quantity, and since
+[3 more fields in that shared header](Header-Trailer-Fields) were cracked
+(record count, most files' total size), a candidate fixed record SIZE is
+now derivable for 5 of these without touching their actual content — see
+[Unexamined Files](Unexamined-Files) for the full byte-level first look
+and those derived candidates, to give a future session a head start.
 
 | File | Size |
 |---|---|
-| `eeu.aff` | 138 B |
 | `eeu.cal` | 22.8 KB |
 | `eeu.cat` | 759 B |
 | `eeu.cny` | 400 KB |
@@ -118,5 +120,6 @@ field values, size pairings) to give a future session a head start.
 
 - [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
 - [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
+- [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)
 - [ISO Container Handling](ISO-Container-Handling) — reading/writing the disc image itself
 - [Map Viewer Tool](Map-Viewer-Tool) — the visualization/debugging GUI built on top of all of the above
