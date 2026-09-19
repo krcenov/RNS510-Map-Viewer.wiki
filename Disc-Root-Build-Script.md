@@ -247,6 +247,28 @@ category picker; `ICONS`/`ICONS810` (381 real PNG files,
 self-explanatory POI-category names like `AIRPORT`/`ALL_RESTAURANTS`/
 `ATM_EUR`) and `IMAGES` (22 GIF UI-chrome files) round out the system.
 
+**A later session opened the one file under `tpd/` that had never
+actually been read: `TPD3.DIC`.** Despite the `.DIC` extension, it's
+NOT a binary word/phrase dictionary — just 60 bytes of plain text, a
+3rd disc-root-level product manifest, one directory above
+`INFO25.PSC`/`LPOI.TXT`:
+
+```
+TPD-DBID	2019060000
+TPD-UPI	eue_0	25	/nscWeu_eue_20190607 D
+```
+
+`TPD-DBID` matches the same `2019060000` build stamp already confirmed
+3 ways above — now a 4th independent confirmation. `TPD-UPI` ("Update
+Package Info", by the obvious reading, not independently confirmed)
+names the one real product instance shipped on this disc: `eue_0` (a
+product code), the real `/nscWeu_eue_20190607` path (byte-exact), and a
+trailing `D` flag (plausibly "Directory"/"Data", not confirmed). The
+middle field, `25`, was tested against every other count already known
+for this disc and matches none of them — not `TPD-CNTRY`'s 33
+countries, not `TPD-LAN`'s 8 languages, not any individual language
+code (`1 2 3 4 5 6 15 20`) — real, unexplained.
+
 ## Reader code
 
 `research/create_cd_reader.py`, `research/poi_db_reader.py`,
