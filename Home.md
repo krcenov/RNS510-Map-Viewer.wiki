@@ -88,6 +88,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeu.aff` | 138 B | NOT_COMPRESSED | ✅ | "Affix" table — structurally fully cracked (1 record of 44 bytes), but that one record is all zero on this disc; plausibly a Hunspell-style affix-stripping rule set this dataset simply doesn't need. [Details](eeu-aff-Affix-Table) |
 | `eeu.cal` | 22.8 KB | NOT_COMPRESSED | ✅ | Multi-language country/continent name catalog — 484 records, every field explained and validated exhaustively (all 35 groups, not sampled). [Details](eeu-cal-Country-Names) |
 | `eeu.cat` | 759 B | NOT_COMPRESSED | ✅ | Per-country (+ Europe) real-world bounding-box table, same country numbering as `eeu.cal` — validated directly against real geography (Germany/Austria/Switzerland/Italy near-exact, 3 microstates correctly tiny). One unresolved anomaly (Denmark's western edge). [Details](eeu-cat-Country-Bounding-Boxes) |
+| `eeu.cny` | 400 KB | NOT_COMPRESSED | 🟡 | County catalog — real sub-national divisions (Italian provinces, Swiss canton districts, Greek prefectures), a level between `eeu.cal`'s countries and `eeu.cty`'s cities. Structure and content identity cracked; 2 numeric fields not fully explained. [Details](eeu-cny-County-Catalog) |
 
 ### Never examined
 
@@ -99,15 +100,15 @@ NOT_COMPRESSED header already cracked for `eeu.rd`/`.il`/`.iof`/`.typ`/
 now derivable for several of these without touching their actual content —
 see [Unexamined Files](Unexamined-Files) for the full byte-level first
 look and those derived candidates, to give a future session a head start.
-(`eeu.cal` and `eeu.cat`, previously listed here with derived record-size
-candidates of 48 and 19 bytes, are now fully cracked —
-[Country Names](eeu-cal-Country-Names) /
-[Country Bounding Boxes](eeu-cat-Country-Bounding-Boxes) — both
-candidates were exactly right.)
+(`eeu.cal`, `eeu.cat`, and `eeu.cny`, previously listed here with derived
+record-size candidates of 48, 19, and 176 bytes, are now cracked —
+[Country Names](eeu-cal-Country-Names),
+[Country Bounding Boxes](eeu-cat-Country-Bounding-Boxes), and
+[County Catalog](eeu-cny-County-Catalog) — all three candidates were
+exactly right.)
 
 | File | Size |
 |---|---|
-| `eeu.cny` | 400 KB |
 | `eeu.mod` | 40 KB |
 | `eeu.pcl` | 94 B (header only, no body) |
 | `eeu.pmc` | 16.3 MB |

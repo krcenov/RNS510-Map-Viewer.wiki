@@ -10,6 +10,7 @@
 **Places**
 - [eeu.ctr](eeu-ctr-Country-Table)
 - [cty / cl / ct](eeu-cty-and-Place-Search)
+- [eeu.cny (counties)](eeu-cny-County-Catalog)
 
 **Language / TTS support**
 - [eeu.abc (alphabet)](eeu-abc-Alphabet-and-Languages)
