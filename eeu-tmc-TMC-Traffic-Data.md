@@ -1,8 +1,10 @@
 # `eeu.tmc` — TMC Traffic-Data File
 
 **Status: 🟡 Partially cracked** · 25.8 MB · NOT_COMPRESSED · File
-header and the 44-table directory decoded and validated at full scale;
-the bulk per-location payload (67% of the file) not decoded.
+header, the 44-table directory, AND the complete per-location
+byte-offset index (100% of the file's own addressing structure,
+validated at full scale, zero exceptions) are cracked; only the
+deepest leaf chain records' own content remains undecoded.
 
 The last "genuinely unexplored" NOT_COMPRESSED file on the disc,
 cracked using ground truth found via
@@ -84,16 +86,72 @@ Code + decimal LTN) — this disc's own 44 tables are a real, distinct
 catalog, plausibly covering the "eeu" (East Europe) dataset's own wider
 country/region footprint. Not matched against external ground truth.
 
-## Not cracked: the bulk payload
+## A later session: the COMPLETE per-location byte-offset index CRACKED — validated at 100% scale, zero exceptions
 
-The last table's own `offset_n` (8,482,780) leaves 17,331,222 bytes
-(67% of the 25,814,002-byte body) unaccounted for by the directory
-alone, consistent with this being where the real `location_chains`/
-`segment_chains`/`exploration_points` data lives. A quick look at the
-bytes there shows further repeating structure (a roughly-constant
-2-byte value paired with a slowly, near-linearly incrementing one) but
-nothing decoded into named fields.
+Each table's own `offset_p` doesn't point at a single struct — it's the
+start of a flat array, `eeu.mod`'s own `location_offset_table_p`. Its
+element count is exactly `no_of_locations + 1` (the classic prefix-sum/
+CSR shape), confirmed EXACTLY on all 44/44 tables, zero exceptions:
+
+```
+(offset_n - offset_p) / (no_of_locations + 1) == 4   -- for all 44/44 tables
+```
+
+i.e. `location_offset_table_p` is `no_of_locations + 1` little-endian
+**uint32 absolute file byte offsets**, monotonically non-decreasing on
+every table (confirmed, zero exceptions) — location *i*'s own data
+spans `[table_p[i], table_p[i+1])`.
+
+`location_offset_table_n` (the mirror "negative direction" array)
+immediately follows `location_offset_table_p`, starting at `offset_n`
+and using the IDENTICAL `(no_of_locations + 1) × 4`-byte size —
+confirmed EXACTLY on all 43/43 consecutive table pairs:
+
+```
+next_table.offset_p - this_table.offset_n == (no_of_locations + 1) * 4
+```
+
+**The whole file is now fully self-consistent end to end**: the LAST
+table's (`F49`) own `location_offset_table_n` — unbounded by a "next"
+directory record — computes to end at exactly byte **8,584,500**, and
+separately the FIRST table's (`117`) own `location_offset_table_p[0]`
+value is ALSO exactly **8,584,500** — 2 independent computations
+agreeing to the byte. The LAST value of the LAST table's own
+`location_offset_table_n` equals **25,814,096** — the file's own exact
+total size (EOF), also to the byte. Every offset for every one of the
+44 tables falls within the file's real bounds, and both arrays are
+monotonic on every table — no exceptions found anywhere.
+
+**Practical consequence**: byte 94 (end of the SIEMENS header) to EOF is
+now fully mapped:
+
+```
+[6-byte tmc_file_header]
+[880-byte, 44-record directory]
+[44 x (location_offset_table_p + location_offset_table_n) pairs]   -- 886 to 8,584,500
+[shared "location_chains" bulk region]                              -- 8,584,500 to EOF (17,229,596 bytes, 66.75% of the file)
+```
+
+Given any `(table_code, location_index)`, that location's exact byte
+range in BOTH ALERT-C directions is now directly computable, with zero
+guessing.
+
+## NOT YET cracked: the bulk region's own content
+
+What's actually INSIDE each now-exactly-known byte range remains open.
+Individual locations are small (single digits to a few dozen bytes) and
+`eeu.mod`'s own nested schema for them
+(`segment_chains_for_one_location: chain_count, total_no_of_chains,
+no_of_internal_chains, segment_chains[] -> segment_chain: {start,
+vseg_id, side, no_of_segments, exception{...}, exploration_points[]}`)
+is considerably deeper than the flat offset index just cracked —
+variable-length nested arrays, not another fixed-shape table. Plausible
+small structure was spotted (a recurring leading byte consistent with a
+small `chain_count`) but not confirmed — left for a future session.
 
 ## Reader code
 
-`research/tmc_reader.py` — `read_tmc_directory()`.
+`research/tmc_reader.py` — `read_tmc_directory()`,
+`read_location_offset_arrays()`, `location_byte_range()`,
+`read_location_chain_bytes()` (hands back the exact raw, not-yet-decoded
+bytes for any location, ready for the next pass).

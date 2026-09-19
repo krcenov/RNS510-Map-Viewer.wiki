@@ -75,7 +75,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.prl` | 248 MB | FLAT_COMPRESSED | ✅ | Road-name-search string catalog (not deduplicated, sort-key rewritten). [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prd` | 279 MB | FLAT_COMPRESSED | ✅ | Phonetic pronunciation catalog for road names (TTS voice guidance) — record format, `eeu.rd` linkage, and a real `minNumber`/`maxNumber` house-number address range all cracked and validated at full file scale (11.96M records, zero exceptions). [Details](eeuz-prd-Phonetic-Pronunciation-Data) |
 | `eeu.si` | 195 KB | NOT_COMPRESSED | ✅ | Segment classification table ("seginfo") — fixed 8-byte records, 24,353 of them. All 20 real leaf fields positioned in exact schema order; the final 11 single-bit flags rest on position + schema-order match (2 of them additionally corroborated by a joint-exclusivity signature). [Details](eeu-si-Segment-Classification-Table) |
-| `eeu.tmc` | 25.8 MB | NOT_COMPRESSED | 🟡 | TMC/ALERT-C traffic-data file — the file header + 44-table directory (`code`, `offset_p`/`offset_n` into the bulk payload) cracked and validated at full scale, using ground truth found via `telemat/tmc2/TMCCONFIG.ini`. The bulk per-location payload (67% of the file) is not decoded. [Details](eeu-tmc-TMC-Traffic-Data) |
+| `eeu.tmc` | 25.8 MB | NOT_COMPRESSED | 🟡 | TMC/ALERT-C traffic-data file — the file header, 44-table directory, AND the complete per-location byte-offset index (100% of the file's own addressing structure, every table's `location_offset_table_p`/`_n` arrays) cracked and validated at full scale, zero exceptions. Only the deepest leaf chain records' own content remains undecoded. [Details](eeu-tmc-TMC-Traffic-Data) |
 
 ### Places (cities, towns, countries)
 
