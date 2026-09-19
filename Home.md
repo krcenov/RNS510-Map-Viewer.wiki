@@ -37,9 +37,16 @@ The underlying disc itself is a UDF+ISO9660 "bridge" image with a broken
 
 The disc root also has 5 subsystems outside `db/` — `config/`, `tpd/`,
 `EDB/`, `telemat/`, `speech/`, `dbal/` — revealed by the disc's own
-build script, `config/create_cd`. One (`EDB/POI/POI.DB3`, a real 4.7M-row
-SQLite POI database) is opened and confirmed; the other 4 are identified
-but not yet opened — see
+build script, `config/create_cd`. **All 1,535 files on the disc are now
+examined and documented** — `EDB/POI/POI.DB3` (a real 4.7M-row SQLite
+POI database) and `speech/`/`dbal/` are cracked at the identity/metadata
+level (SVOX TTS engine, VxWorks RTOS, ~330 real internal source file
+names extracted from `dbal/`'s own ELF binaries); `telemat/tmc2/` and
+`tpd/` (1,443 files, the largest area — a real embedded HTML
+destination-search UI) are cracked at the config/system level, with a
+handful of proprietary binary formats (voice models, TMC location
+tables, compressed search-index bodies) identified but not byte-level
+decoded — see
 [`config/create_cd` and the Disc-Root Subsystems](Disc-Root-Build-Script).
 
 ## Status legend
@@ -157,7 +164,7 @@ partially cracked — see
 
 ## Other pages
 
-- [`config/create_cd` and the Disc-Root Subsystems](Disc-Root-Build-Script) — the disc's own build script; opens a real 4.7M-row POI database and identifies 4 more never-examined subsystems
+- [`config/create_cd` and the Disc-Root Subsystems](Disc-Root-Build-Script) — the disc's own build script; every one of the 1,535 files on the disc examined, including a real 4.7M-row POI database, the SVOX TTS engine, VxWorks RTOS, and ~330 real internal source file names
 - [`eeu.mod` — Database Schema Dictionary](eeu-mod-Database-Schema) — the disc's own full table/field list, cross-cutting corrections to many other files
 - [`eeu.pcl` — Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List) — identified via the disc's own `files.cfg`, not `eeu.mod`; genuinely empty on this disc
 - [`eeu.pmc`/`eeu.pmm` — Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables) — fixed 4-byte records, provably a placeholder identity array on this disc

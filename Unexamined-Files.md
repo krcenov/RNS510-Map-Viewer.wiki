@@ -146,7 +146,11 @@ byte offsets).
   finds a plausible sequence of real ALERT-C Location Code numbers (117,
   118, 225, 259, ..., up to 951) — not yet cross-checked against any
   country's own `.lt` table content or decomposed into a full record
-  structure.
+  structure. `dbal/`'s own embedded real source-file list (also found via
+  `config/create_cd`, see [Disc-Root Subsystems](Disc-Root-Build-Script))
+  names BOTH `db_tmc.cpp` and `db_tmc_deprecated.cpp` — suggesting the
+  on-disc TMC format changed between DBAL versions, a real detail worth
+  keeping in mind for a future session.
 - **`zone.cfg`** (81 bytes, plain text, not part of `files.cfg`'s
   compressed-data model, no SIEMENS header, and not in `eeu.mod`'s schema
   either) — quick to just read directly with a text editor before writing
