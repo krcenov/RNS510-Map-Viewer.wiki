@@ -35,7 +35,8 @@ no further write-up, now have a full page reconstructing their intended
 design from `eeu.mod`'s schema — see
 [Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).
 `eeu.si`, whose 8-byte derived record size below was already exact, is
-also now partially cracked — see
+also now fully cracked (all 20 real leaf fields positioned in exact
+schema order) — see
 [Segment Classification Table](eeu-si-Segment-Classification-Table),
 which also corrects this page's own "strong lead for `eeu.rd`'s
 `bytes[1:5]`" claim below — that cross-reference doesn't hold up.
@@ -109,11 +110,15 @@ byte offsets).
   `eeu.mod`'s schema, while comprehensive, isn't the *only* source of
   ground truth on this disc.
 - **`eeu.si`** was flagged here as "a strong lead for `eeu.rd`'s own
-  long-unresolved `bytes[1:5]`". Opened and partially cracked (`rank`/
-  `class`/`divided` and `route_num_type`/`paved`, in exact schema order)
-  — but the `eeu.rd` cross-reference itself doesn't hold up: `eeu.rd`'s
-  `bytes[1:5]` has only ~5 distinct patterns, far too few to index
-  `eeu.si`'s 20,381 distinct records. See
+  long-unresolved `bytes[1:5]`". Opened and fully cracked — all 20 real
+  leaf fields positioned in exact schema order (`rank`/`class`/`divided`,
+  `route_num_type`/`paved`, and 15 more including the last 11 single-bit
+  flags assigned by position in a later pass) — but the `eeu.rd`
+  cross-reference itself doesn't hold up: even at full-file scale
+  (`eeu.rd`'s `bytes[1:5]` actually has 6,174 distinct values, a since-
+  corrected earlier session's claim of "~5 distinct patterns"), decoding
+  `eeu.rd`'s own bytes with `eeu.si`'s bit layout produces values outside
+  `eeu.si`'s own bounded ranges. See
   [Segment Classification Table](eeu-si-Segment-Classification-Table) for
   the corrected lead (the real `seginfoID` FK more likely lives on the
   MAP_COMPRESSED tile format's own segment records instead).

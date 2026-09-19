@@ -1,10 +1,14 @@
 # `eeu.si` — Segment Classification Table
 
-**Status: 🟡 Partially cracked** · 195 KB · NOT_COMPRESSED · Record
-framing cracked and validated at full file scale; 2 of 5 bytes fully
-decomposed (byte 0, byte 4's low nibble) plus 3 more sub-fields
-positioned within the remaining bytes; 11 single-bit flags remain
-unassigned to a specific name.
+**Status: ✅ Cracked** · 195 KB · NOT_COMPRESSED · Record framing
+cracked and validated at full file scale; all 20 real leaf fields
+positioned in exact `eeu.mod` schema order across the record's 5 real
+bytes. 2 of the 20 fields (`rank`/`class`/`divided` and `route_num_type`/
+`paved`) plus 3 more (`driveable_lower`/`drivable_upper`,
+`tollbooth_direction`, `restclass`) have a joint-exclusivity or fully-
+saturated-range validation signal; the final 11 single-bit flags rest on
+position + schema-order match alone (2 of those 11 have an extra
+corroborating joint-distribution signal — see below).
 
 A real road-segment classification/attribute table — road rank, class,
 whether it's divided, tolled, paved, and more. Not previously examined —
@@ -78,7 +82,7 @@ Both crackings are validated by:
 **Not independently confirmed against ground truth** — no populated
 cross-reference was available this session (see below).
 
-## Bytes 1-3 (24 bits), 15 more named fields — 3 more sub-fields positioned
+## Bytes 1-3 (24 bits), all 15 remaining named fields, in exact schema order throughout
 
 `driveable_lower`, `drivable_upper`, `toll_vignette`, `toll_road`,
 `tollbooth_direction`, `hwy_complex_bit`, `restclass`, `landmark`,
@@ -116,16 +120,59 @@ tightly-packed enum field with no wasted bit (stronger than the 5-bit
 interpretation tried first, which only used 30/32 values — bit 7
 doesn't belong to this field).
 
-### Not assigned to a specific name
+### Cracked (position, later pass): the remaining 11 single-bit flags, assigned by exact schema order
 
-The remaining 11 single-bit flags (`toll_vignette`, `toll_road`,
-`hwy_complex_bit`, `landmark`, `dbldig`, `detailedcity`, `urban`,
-`bifurcation_left`, `bifurcation_right`, `rnc`, `truck_digitized`)
-occupy the remaining 11 real bits (byte 1's bits[2:4]+bit[6], byte 2's
-bit[7], byte 3's bits[0:7]). The aggregate bit budget matches exactly
-(11 fields, 11 bits, every field 1 bit wide), but no comparably clean
-joint-exclusivity signature was found among them to anchor a confident
-1:1 assignment to a specific field name.
+The same technique already validated for byte 0 and byte 4:
+[`eeu.mod`](eeu-mod-Database-Schema) lists exactly 11 more single-bit
+leaf fields after `restclass`, and exactly 11 real bits remain
+unassigned, in the same relative order:
+
+```
+byte 1  bit[2]   toll_vignette      -- 11.62% (2,831/24,353)
+byte 1  bit[3]   toll_road          -- 14.72% (3,584/24,353)
+byte 1  bit[6]   hwy_complex_bit    --  2.66%   (647/24,353)
+byte 2  bit[7]   landmark           -- 10.84% (2,639/24,353)
+byte 3  bit[0]   dbldig             -- 24.19% (5,891/24,353)
+byte 3  bit[1]   detailedcity       -- 26.69% (6,499/24,353)
+byte 3  bit[2]   urban              -- 56.84% (13,842/24,353)
+byte 3  bit[3]   bifurcation_left   -- 46.69% (11,371/24,353)
+byte 3  bit[4]   bifurcation_right  --  3.75%   (914/24,353)
+byte 3  bit[5]   rnc                --  3.95%   (961/24,353)
+byte 3  bit[6]   truck_digitized    --  4.98% (1,212/24,353)
+```
+
+`toll_vignette`/`toll_road` are schema-adjacent and land in the only 2
+bits available in byte 1's gap between `drivable_upper` and
+`tollbooth_direction`; `hwy_complex_bit` is the schema's next field
+after `tollbooth_direction` and lands on byte 1's only remaining real
+bit; `landmark` is the schema's next field after `restclass` and lands
+on byte 2's only remaining real bit; the final 7 fields (`dbldig`
+through `truck_digitized`) match byte 3's 7 real bits (bit[7] confirmed
+always zero) 1:1 in schema order with zero slack.
+
+Two independent signals beyond position:
+- **`rnc`/`truck_digitized` are NEVER both set**: joint distribution
+  `(0,0)`=22,180, `(0,1)`=1,212, `(1,0)`=961, `(1,1)`=**0** — the same
+  clean joint-exclusivity signature already used for
+  `tollbooth_direction` and `driveable_lower`/`drivable_upper`.
+- **`toll_vignette`/`toll_road` are almost always mutually exclusive**:
+  `(0,0)`=17,975, `(0,1)`=3,547, `(1,0)`=2,794, `(1,1)`=37 (0.15% of
+  records) — weaker than a hard rule, but consistent with 2
+  closely-related "toll payment method" flags that are usually, not
+  always, exclusive (a road could plausibly require both a vignette AND
+  direct tolling in rare cases).
+
+The other 9 fields' individual semantics are **not** independently
+cross-validated — confidence rests on position + exact schema-order
+match + plausible value-rate ranges only, the same standard already
+accepted for `rank`/`class`/`divided`/`route_num_type`/`paved`.
+
+**Tested and refuted**: `dbldig` ("double digitized" — the real Navteq
+term for a divided highway modeled as 2 separate carriageway
+geometries) was hypothesized to tightly track `divided` (byte 0 bit 7).
+Joint distribution `(divided, dbldig)`: `(0,0)`=15,301, `(1,0)`=3,161,
+`(0,1)`=5,082, `(1,1)`=809 shows no such coupling — `dbldig` is a real,
+distinct field, not a redundant re-encoding of `divided`.
 
 ## Corrects a previous session's lead: `eeu.rd`'s `bytes[1:5]` is NOT a direct index into this file
 

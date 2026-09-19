@@ -74,7 +74,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.rl` | 203 MB | FLAT_COMPRESSED | ✅ | Road-name-search "pointer" records, → `eeu.rd` + `eeuz.prl`. [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prl` | 248 MB | FLAT_COMPRESSED | ✅ | Road-name-search string catalog (not deduplicated, sort-key rewritten). [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prd` | 279 MB | FLAT_COMPRESSED | ✅ | Phonetic pronunciation catalog for road names (TTS voice guidance) — record format, `eeu.rd` linkage, and a real `minNumber`/`maxNumber` house-number address range all cracked and validated at full file scale (11.96M records, zero exceptions). [Details](eeuz-prd-Phonetic-Pronunciation-Data) |
-| `eeu.si` | 195 KB | NOT_COMPRESSED | 🟡 | Segment classification table ("seginfo") — fixed 8-byte records, 24,353 of them. `rank`/`class`/`divided`/`route_num_type`/`paved`/`driveable_lower`/`drivable_upper`/`tollbooth_direction`/`restclass` cracked; 11 single-bit flags remain unassigned to a specific name. [Details](eeu-si-Segment-Classification-Table) |
+| `eeu.si` | 195 KB | NOT_COMPRESSED | ✅ | Segment classification table ("seginfo") — fixed 8-byte records, 24,353 of them. All 20 real leaf fields positioned in exact schema order; the final 11 single-bit flags rest on position + schema-order match (2 of them additionally corroborated by a joint-exclusivity signature). [Details](eeu-si-Segment-Classification-Table) |
 | `eeu.tmc` | 25.8 MB | NOT_COMPRESSED | 🟡 | TMC/ALERT-C traffic-data file — the file header + 44-table directory (`code`, `offset_p`/`offset_n` into the bulk payload) cracked and validated at full scale, using ground truth found via `telemat/tmc2/TMCCONFIG.ini`. The bulk per-location payload (67% of the file) is not decoded. [Details](eeu-tmc-TMC-Traffic-Data) |
 
 ### Places (cities, towns, countries)
@@ -147,9 +147,10 @@ placeholders, are also now cracked (identified) in the same sense as
 though there's no content to open — see
 [Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).
 `eeu.si`, whose derived 8-byte record size was already exact here, is now
-partially cracked — 2 of its 5 real data bytes decoded, and the "likely
-lead for `eeu.rd`'s `bytes[1:5]`" noted below turned out not to hold up —
-see [Segment Classification Table](eeu-si-Segment-Classification-Table).
+fully cracked — all 20 real leaf fields positioned in exact schema
+order — and the "likely lead for `eeu.rd`'s `bytes[1:5]`" noted below
+turned out not to hold up — see
+[Segment Classification Table](eeu-si-Segment-Classification-Table).
 `eeu.stt`, the real "region/canton" table `eeu.cny`'s own `stateID`
 refers to, is also now cracked — see
 [State/Region Catalog](eeu-stt-State-Region-Catalog), which closes the
@@ -175,7 +176,7 @@ file on the whole disc has now been examined at least once** — see
 - [`eeu.pcl` — Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List) — identified via the disc's own `files.cfg`, not `eeu.mod`; genuinely empty on this disc
 - [`eeu.pmc`/`eeu.pmm` — Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables) — fixed 4-byte records, provably a placeholder identity array on this disc
 - [`eeu.pol`/`eeu.pot`/`eeu.pmp` — Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files) — genuinely empty, but `eeu.mod`'s schema reconstructs the intended design
-- [`eeu.si` — Segment Classification Table](eeu-si-Segment-Classification-Table) — road rank/class/divided/paved cracked; corrects a previous `eeu.rd` cross-reference lead
+- [`eeu.si` — Segment Classification Table](eeu-si-Segment-Classification-Table) — all 20 real fields cracked (rank/class/divided/paved plus 11 more single-bit flags); corrects a previous `eeu.rd` cross-reference lead
 - [`eeu.stt` — State/Region Catalog](eeu-stt-State-Region-Catalog) — the real "state" table `eeu.cny`'s `state_id` points into, confirmed by full set equality
 - [`eeu.ti` — Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table) — a real DST/UTC-offset table, confirmed by joining every county to its real country and checking against Russia's actual 11 time zones
 - [`eeuz.pca` — Country/Continent Phoneme Catalog](eeuz-pca-Country-Phoneme-Catalog) — record framing cracked at full scale; `cityOffset`/`cityCount`'s target file still unresolved
