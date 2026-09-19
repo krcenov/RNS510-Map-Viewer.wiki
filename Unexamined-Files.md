@@ -1,6 +1,6 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 9 files have never had any
+**Status: ⚪ Not examined.** These 7 files have never had any
 reverse-engineering attempted on their actual content. This page is a
 cheap first look — the shared header's now-cracked fields, a size
 comparison, and honest speculation clearly labeled as such — to save a
@@ -24,7 +24,11 @@ now the single biggest lead for every file remaining on this page — see
 [Database Schema](eeu-mod-Database-Schema) and the per-file notes below.
 `eeu.pcl`, the one file `eeu.mod` couldn't identify at all, is also now
 cracked — not through `eeu.mod`, but through the disc's own `files.cfg`
-— see [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List).)
+— see [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List). `eeu.pmc`/
+`eeu.pmm`, previously listed here as "not clean at k=0..4", are now
+cracked too — the real wraparound multiple was just larger (k=62) than
+the small search range originally tried — see
+[Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).)
 
 ## They all share the same known container
 
@@ -38,8 +42,6 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
 | File | Size | `file_type` | `record_count_lo16` | Derived record size | [`eeu.mod`](eeu-mod-Database-Schema) schema table |
 |---|---|---|---|---|---|
-| `eeu.pmc` | 16.3 MB | 64 | 20,872 | not clean at k=0..4 | `postalcodeListMergeCity` (13 fields) |
-| `eeu.pmm` | 16.3 MB | 63 | 20,872 | not clean at k=0..4 | `postalcodeListSeparate` (15 fields) |
 | `eeu.pmp` | 94 B | 65 | 0 | — (empty, no body) | `postalcodeListMergePostalcode` (13 fields) |
 | `eeu.pol` | 94 B | 61 | 0 | — (empty, no body) | `postalcodeList` (17 fields) |
 | `eeu.pot` | 94 B | 62 | 0 | — (empty, no body) | `postalcodeTree` (24 fields) |
@@ -79,22 +81,19 @@ byte offsets).
   `bytes[1:5]` "candidate road-class flags" — 24,353 records at an exact
   8-byte candidate record size is a tight fit for that many small flag/
   enum fields.
-- **`eeu.pmc` and `.pmm`** — schema names `postalcodeListMergeCity` (13
-  fields) and `postalcodeListSeparate` (15 fields) respectively — real
-  postal-code list variants, not a POI file family as originally
-  speculated (see below). Their shared `record_count_lo16` (20,872) still
-  doesn't divide either file's body cleanly at small `k`, consistent with
-  variable-length records (plausible for a name-bearing postal-code list)
-  rather than the wraparound-multiple explanation first guessed.
 
 ## Files whose original speculation was superseded by `eeu.mod`
 
 - **`eeu.pmc`/`.pmm`** were originally guessed to be a POI
   ("point of interest") file family based on the shared `pm` prefix and
-  the firmware's own `EDB/POI/*.db3` convention. `eeu.mod`'s schema shows
-  this was wrong — they're real postal-code list variants
-  (`postalcodeListMergeCity`/`postalcodeListSeparate`), siblings of the
-  three confirmed-empty `.pmp`/`.pol`/`.pot` files, not POI data.
+  the firmware's own `EDB/POI/*.db3` convention. `eeu.mod`'s schema
+  already showed this was wrong — real postal-code list variants
+  (`postalcodeListMergeCity`/`postalcodeListSeparate`) — and both files
+  are now fully cracked: fixed 4-byte records (the real wraparound
+  multiple needed `k=62`, not the small `k=0..4` range tried here), and
+  the content is a provable placeholder identity array, confirming these
+  are siblings of the three confirmed-empty `.pmp`/`.pol`/`.pot` files —
+  see [Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).
 - **`eeu.mod` itself** was originally just another unexamined file in
   this table, guessed to be "variable-length" from its zero
   `record_count_lo16` alone (correctly, as it turned out) — now fully

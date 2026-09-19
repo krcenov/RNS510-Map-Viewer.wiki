@@ -11,6 +11,7 @@
 - [eeu.ctr](eeu-ctr-Country-Table)
 - [cty / cl / ct](eeu-cty-and-Place-Search)
 - [eeu.cny (counties)](eeu-cny-County-Catalog)
+- [pmc / pmm (postal-code merge)](eeu-pmc-Postal-Code-Merge-Tables)
 
 **Language / TTS support**
 - [eeu.abc (alphabet)](eeu-abc-Alphabet-and-Languages)
