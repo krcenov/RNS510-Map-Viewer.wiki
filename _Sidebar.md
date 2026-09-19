@@ -25,6 +25,7 @@
 - [prd (road phonetics)](eeuz-prd-Phonetic-Pronunciation-Data)
 - [pct (city phonetics)](eeuz-pct-Phonetic-City-Names)
 - [pcl (phoneme cluster list)](eeu-pcl-Phoneme-Cluster-List)
+- [pca (country phonemes)](eeuz-pca-Country-Phoneme-Catalog)
 
 **Map tiles**
 - [MAP_COMPRESSED container](MAP_COMPRESSED-Container-Format)

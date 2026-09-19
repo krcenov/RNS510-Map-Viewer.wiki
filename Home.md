@@ -86,7 +86,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 
 | File | Size | Type | Status | Summary |
 |---|---|---|---|---|
-| `eeuz.pca` | 2.9 KB | FLAT_COMPRESSED | 🟡 | Decompresses to a small phoneme/name catalog (`EUROPE`, `AUSTRIA`, ...) — container cracked, content only skimmed. |
+| `eeuz.pca` | 2.9 KB | FLAT_COMPRESSED | 🟡 | Phoneme catalog for country/continent names (`EUROPE`, `AUSTRIA`, ...) — record framing cracked and validated at full file scale (188 records); `clusterOffset`/`clusterCount` confirmed always-zero (matches `eeu.pcl` empty); `cityOffset`/`cityCount`'s target file not identified. [Details](eeuz-pca-Country-Phoneme-Catalog) |
 | `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | ✅ | Phonetic pronunciation catalog for CITY names (major places, multi-language) — record format cracked and validated at full file scale (649,956 records); the trailing field is a `phonemeRoadOffset`/`phonemeRoadCount` pointer into `eeuz.prd`, naming that city's own road phonetics. [Details](eeuz-pct-Phonetic-City-Names) |
 | `eeu.abc` | 897 B | NOT_COMPRESSED | ✅ | "Alphabet" — the 125-character uppercase glyph repertoire used across every supported language, plus an 86-record table of 52 supported languages, each tagged with 1-3 of exactly 3 fixed flag-pairs (meaning not fully confirmed). [Details](eeu-abc-Alphabet-and-Languages) |
 | `eeu.aff` | 138 B | NOT_COMPRESSED | ✅ | "Affix" table — structurally fully cracked (1 record of 44 bytes), but that one record is all zero on this disc; plausibly a Hunspell-style affix-stripping rule set this dataset simply doesn't need. [Details](eeu-aff-Affix-Table) |
@@ -157,6 +157,7 @@ partially cracked — see
 - [`eeu.si` — Segment Classification Table](eeu-si-Segment-Classification-Table) — road rank/class/divided/paved cracked; corrects a previous `eeu.rd` cross-reference lead
 - [`eeu.stt` — State/Region Catalog](eeu-stt-State-Region-Catalog) — the real "state" table `eeu.cny`'s `state_id` points into, confirmed by full set equality
 - [`eeu.ti` — Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table) — the real "timeinfo" table `eeu.cny`'s `timeinfo_id` points into, confirmed by exact id-frequency correspondence
+- [`eeuz.pca` — Country/Continent Phoneme Catalog](eeuz-pca-Country-Phoneme-Catalog) — record framing cracked at full scale; `cityOffset`/`cityCount`'s target file still unresolved
 - [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
 - [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)
