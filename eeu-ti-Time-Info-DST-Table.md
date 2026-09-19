@@ -1,14 +1,17 @@
 # `eeu.ti` — Time-Info / DST Rule Table
 
-**Status: 🟡 Partially cracked** · 485 bytes · NOT_COMPRESSED · Record
-framing and grouping cracked and confirmed against real cross-file
-content; the field carrying the actual transition-date/duration data is
-not decomposed into individual named fields.
+**Status: ✅ Cracked** · 485 bytes · NOT_COMPRESSED · Purpose, grouping,
+and the `timezone` field confirmed by exhaustive real-world geography;
+byte positions assigned for all 14 remaining named fields, though a few
+fields' exact semantics (e.g. the precise transition hour) aren't
+independently confirmed.
 
 The real "timeinfo" table [`eeu.cny`](eeu-cny-County-Catalog)'s own
-`timeinfo_id` field points into — `eeu.cny`'s previously "plausible, not
-independently confirmed" identification is now confirmed directly. Only
-17 records — small enough to fully hand-inspect in one pass.
+`timeinfo_id` field points into — and a real **Daylight Saving Time
+(DST) / UTC-offset table**, confirmed (not just plausible) by joining
+every county on the disc through to its real country and checking
+against Russia's actual 11 time zones. Only 17 records — small enough to
+fully hand-inspect in one pass.
 
 ## Record format
 
@@ -16,86 +19,116 @@ independently confirmed" identification is now confirmed directly. Only
 exactly **17 fixed 23-byte records**:
 
 ```
-uint16 LE  timeinfo_id  -- 1-13, CONFIRMED to match eeu.cny's own
-                            timeinfo_id range exactly (see below);
-                            NOT a per-record primary key — multiple
-                            physical records can share one value
-uint16 LE  ???           -- eeu.mod's real field name: timezone,
-                            position cracked, meaning not cracked (see
-                            below)
-uint8      seqnr         -- a clean 0, 1, 2 sub-entry counter within one
-                             timeinfo_id group
-bytes[18]  ???           -- 14 more named fields (typeofentry,
-                            startyear, monthorweek, flcount, startday,
-                            starthour, startminute, durationnegative,
-                            durationyears, durationmonths,
-                            durationweeks, durationdays, durationhours,
-                            durationminutes) — not decomposed into
-                            individual fields this session
+uint16 LE  timeinfo_id  -- 1-13, matches eeu.cny's own timeinfo_id
+                            range exactly; NOT a per-record primary key
+                            — multiple physical records share one value
+uint16 LE  timezone     -- CRACKED (exact formula, see below):
+                            utc_offset_hours = value/100 - 12
+uint8      seqnr         -- a clean 0, 1, 2 sub-entry counter within
+                             one timeinfo_id group
+bytes[18]  ...           -- 14 more named fields, byte positions
+                            assigned (1 byte/field, 14 bytes used + 4
+                            reserved) — see "record shapes" below
 ```
 
-## Grouping — cracked: `timeinfo_id` is a real one-to-many key
+## `timezone` — cracked, confirmed against real-world geography
+
+`utc_offset_hours = timezone_field/100 - 12`. Validated **exhaustively**
+against Russia's own real federal-district geography, which this disc's
+data happens to span all 11 of Russia's real UTC offsets:
+
+| `timeinfo_id` | `timezone` | Implied UTC | Real Russian region |
+|---|---|---|---|
+| 2 | 1400 | UTC+2 | Severo-Zapadniy (NW) — Kaliningrad's zone |
+| 4 | 1500 | UTC+3 | Moscow Time (shared with Belarus, Turkey) |
+| 5 | 1600 | UTC+4 | Privolzhskiy/Yuzhniy |
+| 6 | 1700 | UTC+5 | Uralskiy (Yekaterinburg) |
+| 7 | 1800 | UTC+6 | Sibirskiy |
+| 8 | 1900 | UTC+7 | Sibirskiy (Novosibirsk/Krasnoyarsk) |
+| 9 | 2000 | UTC+8 | Sibirskiy (Irkutsk) |
+| 10 | 2100 | UTC+9 | Sibirskiy/Dalnevostochniy (Yakutsk) |
+| 11 | 2200 | UTC+10 | Dalnevostochniy (Vladivostok) |
+| 12 | 2300 | UTC+11 | Dalnevostochniy (Magadan/Sakhalin) |
+| 13 | 2400 | UTC+12 | Dalnevostochniy (Kamchatka) |
+
+All 11 real Russian time zones, west to east, exactly right, zero
+exceptions. Also confirmed for the disc's 2 DST-observing zones:
+`timeinfo_id=1` → 1300 → UTC+1, the real standard-time offset of
+**Central European Time**; `timeinfo_id=3` → 1400 → UTC+2, real
+**Eastern European Time**.
+
+## The id/country correspondence
+
+Joining [`eeu.cny`](eeu-cny-County-Catalog) →
+[`eeu.stt`](eeu-stt-State-Region-Catalog) →
+[`eeu.ctr`](eeu-ctr-Country-Table) for every county on the disc reveals
+the whole file's purpose at once:
+
+- **`timeinfo_id=1`** (72% of counties, the "rich" 3-entry group): every
+  real **Central European Time** country on the disc — Germany, Italy,
+  Poland, Switzerland, Austria, Czechia, Slovakia, Hungary, the Balkans,
+  Scandinavia, Vatican City, San Marino, Liechtenstein.
+- **`timeinfo_id=3`** (17%, also "rich"): every real **Eastern European
+  Time** country — Bulgaria, Estonia, Greece, Latvia, Lithuania,
+  Moldova, Romania, Finland, Ukraine.
+- **Every other id** (each a "simple", single-record group): Russia
+  (across its own 11 real time zones, above) plus Belarus and Turkey
+  (sharing `timeinfo_id=4`, Moscow Time).
+
+**This is not a coincidence.** Russia permanently abolished DST in 2014,
+Belarus does not observe DST, and Turkey abolished DST in 2016 (this
+disc's own version strings date it to 2019) — exactly the 3
+non-DST-observing country groups on the disc, and exactly the ids with
+no detailed sub-schedule. The 2 DST-observing zones (CET, EET) are
+exactly the 2 ids with a real 2-rule sub-schedule (`seqnr=0`/`seqnr=1`,
+a "spring forward"/"fall back" pair) plus a `seqnr=2` terminator; every
+non-DST id has just 1 simple "no schedule" record.
+
+## Grouping
 
 17 physical records cover only 13 distinct `timeinfo_id` values:
 `timeinfo_id=1` has 3 sub-records (`seqnr` 0, 1, 2); `timeinfo_id=3` has
-3 sub-records; every other value (2, 4-13) has exactly 1 sub-record each
-(`3 + 3 + 11×1 = 17`, exact). The unresolved `timezone` field is constant
-within each group — consistent with it being a real per-group attribute.
+3 sub-records; every other value has exactly 1 (`3 + 3 + 11×1 = 17`,
+exact). `timezone` is constant within each group.
 
 ## Cross-validated exactly against `eeu.cny`'s own `timeinfo_id` distribution
 
-The 2 values with rich 3-sub-record groups here (1 and 3) are exactly
-the 2 most common values in [`eeu.cny`](eeu-cny-County-Catalog)'s own
-`timeinfo_id` field:
+`timeinfo_id=1` covers 1,674/2,326 counties (72%), `timeinfo_id=3`
+covers 398/2,326 (17%) — together 89% of every county on the disc,
+exactly matching which 2 ids carry real DST sub-schedules here.
 
-| `timeinfo_id` | `eeu.cny` counties | `eeu.ti` sub-records |
-|---|---|---|
-| 1 | 1,674/2,326 (72%) | 3 (rich) |
-| 3 | 398/2,326 (17%) | 3 (rich) |
-| 2, 4-13 | 2-180 each | 1 each (simple) |
+## Record shapes — byte positions assigned, not every field's exact semantics confirmed
 
-This is an exact, non-coincidental correspondence — the two heavily-used
-"default" time-info profiles are exactly the two with real, detailed
-sub-schedule data — and closes the loop `eeu.cny`'s own page left open:
-`timeinfo_id` really is a genuine foreign key into this real,
-independently-verifiable table, not a guess.
+The 14 named fields map 1:1 onto `bytes[5:19]` in `eeu.mod`'s own field
+order (`typeofentry`, `startyear`, `monthorweek`, `flcount`, `startday`,
+`starthour`, `startminute`, `durationnegative`, `durationyears`,
+`durationmonths`, `durationweeks`, `durationdays`, `durationhours`,
+`durationminutes`), with `bytes[19:23]` always zero.
 
-## Record shapes — cracked (structural pattern), not decomposed into named fields
-
-Every record's `bytes[5:23]` falls into one of 2 clean shapes:
-
-- **"Real entry"** (14/17 records — both `seqnr=0`/`seqnr=1` records in
-  each rich group, and all 11 singleton records): `byte[5] = 0x79`. The
-  11 singleton records additionally share an *identical* 18-byte tail —
-  every rare/simple `timeinfo_id` profile carries the exact same
-  "no extra schedule" default payload, differing from each other only in
-  `timeinfo_id` and the unresolved `timezone` field.
-- **"Terminator"** (the 2 `seqnr=2` records, one per rich group):
-  `byte[5] = 0x2a`, every other byte in `bytes[5:23]` is zero —
-  consistent with a list-terminator or count marker, not independently
-  confirmed.
-
-## Plausible (untested) interpretation: a DST transition-rule table
-
-From the schema's own field names: `eeu.ti` is likely a real **Daylight
-Saving Time (DST) transition-rule table**. The field list
-(`startyear`/`monthorweek`/`startday`/`starthour`/`startminute` = when a
-transition happens; `durationnegative`/`durationyears`/.../
-`durationminutes` = how far the clock shifts, and in which direction)
-matches the classic shape of a DST rule (e.g. POSIX TZ rules or Windows
-`TIME_ZONE_INFORMATION`, which also encode transition dates as
-day-of-week + week-of-month). A real DST profile needs exactly 2 rules —
-"spring forward" and "fall back" — which is exactly the `seqnr=0`/
-`seqnr=1` pair found in both rich groups, with `seqnr=2` as a
-count/terminator record.
-
-**Not verified byte-by-byte**: the "real entry" tail bytes weren't
-decomposed into individual fields this session, and the `timezone`
-field's own values (1300, 1400, 1400, 1500, ..., 2400 — stepping by ~100
-per group rather than resembling a real UTC offset) weren't explained.
-More likely an internal catalog index/offset than a literal timezone
-value.
+- **"Real entry"** (4 records — both `seqnr=0`/`seqnr=1` records in each
+  DST zone): `typeofentry=121`; `startyear=77` (constant — plausibly a
+  reference/epoch year rather than a real calendar year, since an
+  annually-recurring rule doesn't need one); `monthorweek=108`
+  (constant across BOTH DST zones — consistent with CET and EET sharing
+  the same real transition calendar date, last Sunday of March/October,
+  differing only in local clock hour); `starthour=3` (`seqnr=0`,
+  "spring forward") or `10` (`seqnr=1`, "fall back") — **not
+  independently confirmed** to mean literal local clock hour (the real
+  EU-wide rule transitions at 01:00 UTC, and CET/EET should differ from
+  each other by 1 local hour, but both show `starthour=3` here —
+  possibly UTC-referenced, or this byte's position assignment is off by
+  one field); `durationmonths` increases monotonically across
+  sub-entries (2, 3, 3, 4); `durationminutes=8` constant. The "duration"
+  fields' literal shape (~1 year, ~8 minutes) doesn't obviously match a
+  real 1-hour DST clock shift, so these may encode a rule *validity
+  window* rather than the shift amount — not resolved.
+- **"Simple default"** (11 singleton records): byte-for-byte identical
+  across all 11 (`typeofentry=121`, `startyear=77`, `monthorweek=100` —
+  different from the DST zones' 108, consistent with "no real transition
+  month" — everything else 0).
+- **"Terminator"** (2 `seqnr=2` records): `typeofentry=42`, everything
+  else 0.
 
 ## Reader code
 
-`research/ti_reader.py` — `read_ti()`.
+`research/ti_reader.py` — `read_ti()`, `utc_offset()`.
