@@ -36,7 +36,7 @@ strong corroboration the extraction is correct, not coincidental:
 |---|---|
 | `Arriba`/... (character repertoire + language table) | [`eeu.abc`](eeu-abc-Alphabet-and-Languages) |
 | `country`/... | [`eeu.ctr`](eeu-ctr-Country-Table) |
-| `state`/... | `eeu.stt` (still unexamined) |
+| `state`/... | [`eeu.stt`](eeu-stt-State-Region-Catalog) |
 | `county`/... | [`eeu.cny`](eeu-cny-County-Catalog) |
 | `city`/... | [`eeu.cty`](eeu-cty-and-Place-Search) |
 | `road`/... | [`eeu.rd`](eeu-rd-Road-Routing-Graph) |

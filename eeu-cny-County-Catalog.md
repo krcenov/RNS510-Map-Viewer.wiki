@@ -2,9 +2,9 @@
 
 **Status: ✅ Cracked** · 400 KB · NOT_COMPRESSED
 
-A real sub-national administrative catalog — one level below `eeu.stt`'s
-"state" table (regions/cantons — `eeu.stt` itself is still unexamined,
-only its own schema-declared fields are known), one level above
+A real sub-national administrative catalog — one level below
+[`eeu.stt`](eeu-stt-State-Region-Catalog)'s "state" table
+(regions/cantons — cracked in a later session), one level above
 [`eeu.cty`](eeu-cty-and-Place-Search)'s cities/localities.
 
 > **Field names corrected**: this page originally called the first two
@@ -52,19 +52,26 @@ Not a country reference — [`eeu.cal`](eeu-cal-Country-Names)/
 [`eeu.cat`](eeu-cat-Country-Bounding-Boxes)'s own `country_id` tops out at
 34; this reaches 690. [`eeu.mod`](eeu-mod-Database-Schema)'s schema
 confirms `stateID` is a real foreign key into `eeu.stt` (region/canton
-records with their own bounding box and county-id range — `eeu.stt`
-itself not yet opened).
+records with their own bounding box and county-id range).
 
-Validated directly against real geography regardless: every county with
+Validated directly against real geography: every county with
 `state_id=4` is a real Valais district; `state_id=6` is Vaud; `state_id=8`
 is Fribourg; `state_id=3` groups Piedmont's 8 provinces; `state_id=39`
 groups Liguria's (Imperia, Savona). **691 distinct values** total —
 plausible for ~34 countries' real regional/cantonal subdivisions.
 
+**Confirmed directly in a later session, against `eeu.stt`'s own real
+content** (not just plausibility) — see
+[`eeu.stt` — State/Region Catalog](eeu-stt-State-Region-Catalog): this
+file's 691 distinct `state_id` values are the exact same *set* as
+`eeu.stt`'s own 691 `state_id` values, and `CHANIA`→`KRITI`/Greece,
+`IMPERIA`→`LIGURIA`/Italy, and `SION`→`WALLIS`/Switzerland all resolve
+exactly right against `eeu.stt`'s own content.
+
 Not allocated in the file's own record order — the first-seen sequence
 (by increasing `county_id`) is `0, 39, 3, 1, 4, 2, 5, 6, ...`, not
 `0, 1, 2, 3, ...` — consistent with it being a real foreign key assigned
-by `eeu.stt`'s own record order (not yet checked directly).
+by `eeu.stt`'s own record order (confirmed).
 
 ## `timeinfo_id` (byte 66) — a real foreign key into `eeu.ti`
 
@@ -106,9 +113,10 @@ from this file's own content alone).
 ## Practical use
 
 Combine with [`eeu.cal`](eeu-cal-Country-Names)/
-[`eeu.cat`](eeu-cat-Country-Bounding-Boxes) and `eeu.stt` (unopened) for a
-4-level administrative hierarchy (country → state → county → city), and
-with [`eeu.cty`](eeu-cty-and-Place-Search) for the city level itself.
+[`eeu.cat`](eeu-cat-Country-Bounding-Boxes) and
+[`eeu.stt`](eeu-stt-State-Region-Catalog) for a 4-level administrative
+hierarchy (country → state → county → city), and with
+[`eeu.cty`](eeu-cty-and-Place-Search) for the city level itself.
 
 ## Reader code
 
