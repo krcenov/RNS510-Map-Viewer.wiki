@@ -95,6 +95,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeu.mod` | 40 KB | NOT_COMPRESSED | ✅ | The disc's own **database schema dictionary** — names and orders every one of the 36 real tables/files on the disc, authored by tool `Arriba` 5.3. The single most valuable file examined this project; resolved several previously-open mysteries in other files. [Details](eeu-mod-Database-Schema) |
 | `eeu.pcl` | 94 B (header only, no body) | NOT_COMPRESSED | ✅ | "Phoneme cluster list" per the disc's own `files.cfg` (id 27) — genuinely empty on this disc; no `eeu.mod` schema block exists for it, so its identity came from `files.cfg` directly, not byte-level reversing. [Details](eeu-pcl-Phoneme-Cluster-List) |
 | `eeu.pmc` / `eeu.pmm` | 16.3 MB each | NOT_COMPRESSED | ✅ | "Postal-code merge city"/"merge separator" tables — fixed 4-byte records, real count 4,084,104. Content is a perfect identity function on this disc (value == index, no exceptions) and the two files are byte-identical — confirms the whole postal-code subsystem (`.pol`/`.pot`/`.pmm`/`.pmc`/`.pmp`) is unpopulated. [Details](eeu-pmc-Postal-Code-Merge-Tables) |
+| `eeu.pol` / `eeu.pot` / `eeu.pmp` | 94 B each (header only, no body) | NOT_COMPRESSED | ✅ | Postal-code list/tree/merge files — genuinely empty on this disc; `eeu.mod`'s schema reconstructs the intended design (`.pot` = same character-trie template as `eeuz.rt`/`.ct`; `.pol` = postalcode+lat/lon+list-index record; `.pmp` = the third "merge" sibling of `.pmc`/`.pmm`). [Details](eeu-pol-pot-pmp-Postal-Code-Empty-Files) |
 
 ### Never examined
 
@@ -121,13 +122,15 @@ now cracked — its real name and purpose came from the disc's own
 `files.cfg` instead, see [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List).
 `eeu.pmc`/`eeu.pmm`, whose derived record size looked "not clean" here,
 are now cracked too — the real wraparound multiple was just larger than
-tried, see [Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).)
+tried, see [Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).
+`eeu.pmp`/`eeu.pol`/`eeu.pot`, previously listed here as confirmed-empty
+placeholders, are also now cracked (identified) in the same sense as
+`eeu.pcl` — `eeu.mod`'s schema reconstructs their intended design even
+though there's no content to open — see
+[Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).)
 
 | File | Size | Known from `eeu.mod`'s schema |
 |---|---|---|
-| `eeu.pmp` | 94 B (header only, no body) | `postalcodeListMergePostalcode` (13 fields) — empty on this disc |
-| `eeu.pol` | 94 B (header only, no body) | `postalcodeList` (17 fields) — empty on this disc |
-| `eeu.pot` | 94 B (header only, no body) | `postalcodeTree` (24 fields) — empty on this disc |
 | `eeu.si` | 195 KB | `seginfo` (36 fields) — real road-classification fields (`rank`, `class`, `toll_road`, `restclass`, `urban`, `paved`, ...); a likely lead for `eeu.rd`'s unresolved `bytes[1:5]` |
 | `eeu.stt` | 79 KB | `state` (26 fields) — the real "region/canton" table `eeu.cny`'s own `stateID` refers to |
 | `eeu.ti` | 485 B | `timeinfo` (30 fields) — timezone/start-date/duration; the real table `eeu.cny`'s own `timeinfoID` refers to |
@@ -139,6 +142,7 @@ tried, see [Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).)
 - [`eeu.mod` — Database Schema Dictionary](eeu-mod-Database-Schema) — the disc's own full table/field list, cross-cutting corrections to many other files
 - [`eeu.pcl` — Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List) — identified via the disc's own `files.cfg`, not `eeu.mod`; genuinely empty on this disc
 - [`eeu.pmc`/`eeu.pmm` — Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables) — fixed 4-byte records, provably a placeholder identity array on this disc
+- [`eeu.pol`/`eeu.pot`/`eeu.pmp` — Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files) — genuinely empty, but `eeu.mod`'s schema reconstructs the intended design
 - [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
 - [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)

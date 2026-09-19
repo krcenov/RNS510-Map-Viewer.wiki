@@ -49,29 +49,49 @@ byte (`63` for `.pmm` vs. `64` for `.pmc`) differs between the two files.
 
 ## This confirms the whole postal-code subsystem is unpopulated
 
-Combined with the already-confirmed-empty
-[`eeu.pcl`](eeu-pcl-Phoneme-Cluster-List)'s siblings `eeu.pmp`
-(`postalcodeListMergePostalcode`), `eeu.pol` (`postalcodeList`), and
-`eeu.pot` (`postalcodeTree`) — all bare 94-byte headers with zero body —
-**the entire postal-code subsystem (`.pol`/`.pot`/`.pmm`/`.pmc`/`.pmp`)
-is unpopulated on this specific EU East V17 disc.** Plausibly this
+Combined with the confirmed-empty
+[`eeu.pmp`, `eeu.pol`, and `eeu.pot`](eeu-pol-pot-pmp-Postal-Code-Empty-Files)
+— all bare 94-byte headers with zero body, same family as
+[`eeu.pcl`](eeu-pcl-Phoneme-Cluster-List) — **the entire postal-code
+subsystem (`.pol`/`.pot`/`.pmm`/`.pmc`/`.pmp`) is unpopulated on this
+specific EU East V17 disc.** Plausibly this
 East-Europe dataset's country set didn't have licensed/available postal
 code data at build time, or the feature wasn't enabled for this
 particular release — not independently confirmed (no other region/market
 disc was available this session to compare against a populated
 postal-code subsystem).
 
-## Open question — not resolved
+## Resolved: why a 4-byte record when `eeu.mod`'s schema declares 13/15 fields?
 
-Why a 4-byte record when `eeu.mod`'s schema declares 13/15 named fields?
-`eeu.mod`'s own exact per-field binary type/width encoding was never
-fully cracked (see [Database Schema](eeu-mod-Database-Schema)), so this
-isn't a contradiction so much as an unresolved gap — plausibly most of
-those logical fields are zero-width/flag-only in the compiled physical
-layout when unpopulated, and only the one physically-fixed field (this
-uint32) actually exists on disc; or the schema describes a richer
-pre-compaction data model than the final physical format. Not testable
-without a populated postal-code disc to compare against.
+**Solved in a later session**, while investigating
+[`eeu.pmp`/`.pol`/`.pot`](eeu-pol-pot-pmp-Postal-Code-Empty-Files). The
+"13"/"15" counts include 11 shared boilerplate strings every `eeu.mod`
+table block carries (the table name, its `...Header` struct name, and
+the `stamp`/`copyright`/`db_release`/`db_version`/`comp_version`/`dbID`/
+`fileID`/`rec_cnt`/`byte_cnt` header-struct fields) plus 1 more
+struct-name wrapper — **not** 13/15 independent per-record data fields.
+Pulling each block's real field list directly
+(`research/mod_reader.py`'s `extract_blocks()`) shows the actual
+per-record payload is:
+
+- `eeu.pmc` (`postalcodeListMergeCity`): **`mergedListIndex`** (1 field)
+- `eeu.pmm` (`postalcodeListSeparate`): **`type`, `listIndex`** (2 fields,
+  under wrapper struct name `type_and_listIndex` — strongly suggesting
+  they're bit-packed into one physical word, not stored separately)
+
+Both resolve cleanly to the single 4-byte field found by direct
+inspection above. `eeu.pmp` (`postalcodeListMergePostalcode`) — the third
+sibling in this file family — independently confirms the pattern: its
+own real payload is a lone `mergedListIndex` field too, same shape as
+`eeu.pmc` exactly.
+
+`type_and_listIndex`'s packed-bitfield naming also cleanly explains why
+`eeu.pmm`'s placeholder content is still a pure identity sequence despite
+nominally carrying 2 logical fields: a `type` field packed into unused
+high bits reads as `0` for every value in a `0..4,084,103` range (needs
+only 22 of 32 bits), consistent with `type` defaulting to an unset/zero
+sentinel while `listIndex` fills the low bits with the placeholder
+sequence.
 
 ## Also superseded: the original POI speculation
 

@@ -1,6 +1,6 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 7 files have never had any
+**Status: ⚪ Not examined.** These 4 files have never had any
 reverse-engineering attempted on their actual content. This page is a
 cheap first look — the shared header's now-cracked fields, a size
 comparison, and honest speculation clearly labeled as such — to save a
@@ -28,7 +28,11 @@ cracked — not through `eeu.mod`, but through the disc's own `files.cfg`
 `eeu.pmm`, previously listed here as "not clean at k=0..4", are now
 cracked too — the real wraparound multiple was just larger (k=62) than
 the small search range originally tried — see
-[Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).)
+[Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables). `eeu.pmp`,
+`eeu.pol`, and `eeu.pot`, previously listed here as confirmed-empty with
+no further write-up, now have a full page reconstructing their intended
+design from `eeu.mod`'s schema — see
+[Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).)
 
 ## They all share the same known container
 
@@ -42,9 +46,6 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
 | File | Size | `file_type` | `record_count_lo16` | Derived record size | [`eeu.mod`](eeu-mod-Database-Schema) schema table |
 |---|---|---|---|---|---|
-| `eeu.pmp` | 94 B | 65 | 0 | — (empty, no body) | `postalcodeListMergePostalcode` (13 fields) |
-| `eeu.pol` | 94 B | 61 | 0 | — (empty, no body) | `postalcodeList` (17 fields) |
-| `eeu.pot` | 94 B | 62 | 0 | — (empty, no body) | `postalcodeTree` (24 fields) |
 | `eeu.si` | 195 KB | 10 | 24,353 | **8 bytes** (exact) | `seginfo` (36 fields) |
 | `eeu.stt` | 79 KB | 13 | 691 | **114 bytes** (exact) | `state` (26 fields) |
 | `eeu.ti` | 485 B | 47 | 17 | **23 bytes** (exact) | `timeinfo` (30 fields) |
@@ -94,6 +95,14 @@ byte offsets).
   the content is a provable placeholder identity array, confirming these
   are siblings of the three confirmed-empty `.pmp`/`.pol`/`.pot` files —
   see [Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).
+- **`eeu.pmp`/`.pol`/`.pot`** were confirmed empty early on but never
+  given a full write-up; `eeu.mod`'s schema reconstructs each one's
+  intended design (`.pot` uses the identical character-trie field
+  template as `eeuz.rt`/`.ct`; `.pol` is a postalcode+lat/lon+list-index
+  lookup record; `.pmp` is the third "merge" sibling of `.pmc`/`.pmm`,
+  which is also what resolved `.pmc`/`.pmm`'s own open question about
+  their field count) — see
+  [Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).
 - **`eeu.mod` itself** was originally just another unexamined file in
   this table, guessed to be "variable-length" from its zero
   `record_count_lo16` alone (correctly, as it turned out) — now fully
