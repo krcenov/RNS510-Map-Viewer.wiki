@@ -6,7 +6,14 @@ entire project.** · 40 KB · NOT_COMPRESSED
 This file is the disc's own **full database schema / data dictionary**,
 built by the original authoring tool. Its own first two strings are
 literally `Arriba` and `5.3` — almost certainly the real internal name
-of Navteq/Siemens/Continental's own map-database compiler.
+of Navteq/Siemens/Continental's own map-database compiler. **Independently
+corroborated in a later session**, from a completely different angle:
+[`EDB/POI/POI.DB3`](Disc-Root-Build-Script)'s own build metadata names
+the real internal codebase `arriba2`/`arriba2_VW` directly (ClearCase
+source-control paths) — the tool that built that database, not the map
+compiler that built this one, confirming `Arriba` is Siemens/
+Continental's real name for the whole navigation-core toolchain, not
+just this specific component.
 
 ## Container
 

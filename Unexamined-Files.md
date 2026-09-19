@@ -136,7 +136,17 @@ byte offsets).
   `record_count_lo16 == 0` is consistent with a real TMC/ALERT-C location
   table, which typically isn't simple fixed records — worth checking
   against that standard format as a starting hypothesis, now with a real
-  74-field schema to check candidate offsets against.
+  74-field schema to check candidate offsets against. **A real, strong
+  new lead**: the disc's own `telemat/tmc2/` folder (found via
+  [`config/create_cd`](Disc-Root-Build-Script), the disc's build script)
+  carries real, standard ALERT-C location tables for 14 countries with a
+  plain-text, self-documenting config (`TMCCONFIG.ini` — real Country
+  Code/Location Table Number/ISO code/bounding box per country). A quick
+  scan of `eeu.tmc`'s own first ~20KB for short ASCII-digit runs already
+  finds a plausible sequence of real ALERT-C Location Code numbers (117,
+  118, 225, 259, ..., up to 951) — not yet cross-checked against any
+  country's own `.lt` table content or decomposed into a full record
+  structure.
 - **`zone.cfg`** (81 bytes, plain text, not part of `files.cfg`'s
   compressed-data model, no SIEMENS header, and not in `eeu.mod`'s schema
   either) — quick to just read directly with a text editor before writing

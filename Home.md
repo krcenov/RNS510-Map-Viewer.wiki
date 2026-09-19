@@ -35,6 +35,13 @@ compression types:
 The underlying disc itself is a UDF+ISO9660 "bridge" image with a broken
 (vestigial) UDF layer — see [ISO Container Handling](ISO-Container-Handling).
 
+The disc root also has 5 subsystems outside `db/` — `config/`, `tpd/`,
+`EDB/`, `telemat/`, `speech/`, `dbal/` — revealed by the disc's own
+build script, `config/create_cd`. One (`EDB/POI/POI.DB3`, a real 4.7M-row
+SQLite POI database) is opened and confirmed; the other 4 are identified
+but not yet opened — see
+[`config/create_cd` and the Disc-Root Subsystems](Disc-Root-Build-Script).
+
 ## Status legend
 
 | Symbol | Meaning |
@@ -150,6 +157,7 @@ partially cracked — see
 
 ## Other pages
 
+- [`config/create_cd` and the Disc-Root Subsystems](Disc-Root-Build-Script) — the disc's own build script; opens a real 4.7M-row POI database and identifies 4 more never-examined subsystems
 - [`eeu.mod` — Database Schema Dictionary](eeu-mod-Database-Schema) — the disc's own full table/field list, cross-cutting corrections to many other files
 - [`eeu.pcl` — Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List) — identified via the disc's own `files.cfg`, not `eeu.mod`; genuinely empty on this disc
 - [`eeu.pmc`/`eeu.pmm` — Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables) — fixed 4-byte records, provably a placeholder identity array on this disc
