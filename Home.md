@@ -95,7 +95,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.mg2` | 113 MB | MAP_COMPRESSED | ✅ | Generalized tiles, 2 levels up. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
 | `eeuz.mg3` | 46 MB | MAP_COMPRESSED | ✅ | Generalized tiles, 3 levels up. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
 | `eeuz.mg4` | 16.5 MB | MAP_COMPRESSED | ✅ | Most-generalized (lowest zoom) tiles. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
-| `eeuz.fea` | 553 MB | FEATURE_COMPRESSED | 🟡 | Multi-language gazetteer (cities/seas/islands/route shields) — *not* road geometry. What each entry contains is cracked; the directory and per-entry coordinates are not. [Details](eeuz-fea-Place-Name-Gazetteer) |
+| `eeuz.fea` | 553 MB | FEATURE_COMPRESSED | 🟡 | Multi-language gazetteer (cities/seas/islands/route shields) — *not* road geometry. What each entry contains is cracked, and so is the directory format (a big-endian offset/length index, 4 of its tables located and validated); per-entry coordinates remain uncracked. [Details](eeuz-fea-Place-Name-Gazetteer) |
 
 ### Speech / misc small files
 

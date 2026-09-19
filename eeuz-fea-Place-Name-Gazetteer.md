@@ -2,7 +2,9 @@
 
 **Status: 🟡 Partially cracked** · 553 MB · FEATURE_COMPRESSED
 (compressionType `3` — a different directory encoding from MAP_COMPRESSED,
-despite sharing the same 80-byte header and zlib-stream-packing shell)
+despite sharing the same 80-byte header and zlib-stream-packing shell) ·
+4 of the file's directory tables now located and validated (T1–T4);
+per-record coordinates remain the main open problem.
 
 This is the file that answers "why has no cracked road tile ever shown a
 lake, river, park, or coastline" — it's **not** road/water-polygon
@@ -65,16 +67,58 @@ variants exist (`[declen,complen,offset]` and `[offset,declen,complen]`)
 of consecutive records are byte-identical (collision/padding runs), only
 57% of values are distinct, and a directory table can index an entry far
 outside its own physical byte range (one table at 306–311MB indexes an
-entry at 363MB). 3 test cities (Turku, Trondheim, Oslo, all ~550MB) have
-no record in either located directory table at all — evidence of at
-least one more, unlocated directory-table-shaped region.
+entry at 363MB).
 
 **Also found**: this same 12-byte-record directory shape recurs *inside
 the payload* too — a full-file enumeration hit a 5,001,156-byte gap
 (exactly `416,763 × 12 + 0`) with the identical structural signature,
 most likely marking a section/region boundary. So this file is not
-`[header][one directory][one payload run]` — it embeds at least one more
-directory-shaped region mid-payload.
+`[header][one directory][one payload run]` — it embeds several more
+directory-shaped regions mid-payload (see the next section — 2 more were
+found and confirmed).
+
+## A later session: tables T3 and T4 found — resolves Turku/Trondheim/Oslo completely
+
+The open item above (3 test cities — Turku, Trondheim, Oslo, all
+~550MB — had no record in either known table, evidence of at least one
+more unlocated directory region) is now resolved. A **whole-file
+stride-12 self-similarity scan** (`arr[:-12] == arr[12:]`, blocked and
+averaged with numpy — a few seconds over the whole 553MB file, far
+faster than sequential entry-by-entry walking) located every
+directory-shaped region in one pass:
+
+| Table | Byte range | Density | Records |
+|---|---|---|---|
+| T1 (known) | 80 – 11,800,000 | ~0.865 | 977,308 |
+| T2 (known) | 306,200,000 – 311,200,000 | ~0.838 | 416,763 |
+| **T4 (new)** | 529,687,345 – 529,889,749 | ~0.75 | 16,867 |
+| **T3 (new)** | 546,882,678 – 547,158,126 | ~0.63–0.79 | 22,954 |
+
+Both new tables share T1/T2's exact structure — real zlib-entry chain
+walking confirms a genuine non-payload gap at each, with a real zlib
+header resuming immediately after — plus a small twist: each starts with
+an undecoded 6-byte prefix before its 12-byte-aligned records begin
+(`gap_len - 6` divides evenly by 12 for both). Both verify at HIGH rates
+with the existing `decode_directory_table()`/`verify_index_triple()`
+machinery, no new code needed: **T3: 17,107/22,954 (74.5%)**, **T4:
+9,968/16,867 (59.1%)** — both well above T1's own average (2.7%–73.5%
+per block).
+
+**Direct resolution**: the payload immediately following T3 contains
+Turku (offset 550,612,987), Trondheim (550,725,854), and Oslo
+(550,550,064) — the exact 3 cities confirmed absent from T1/T2.
+`find_index_record_for_offset()` against T3 alone finds all 3
+immediately, and the found `(declen, complen)` fields match a REAL
+decompression at each city's own offset EXACTLY, 3/3, both fields —
+Turku (16,028/10,596), Trondheim (34,972/24,283), Oslo (40,665/28,358),
+no tolerance needed. This was never a hole in the offset/declen/complen
+model, just an unlocated table.
+
+A **5th, weaker candidate** at the very end of the file (~551.16M–EOF,
+where real zlib chaining genuinely stops for good) was also found by the
+same scan but does NOT verify cleanly at any byte phase tried (best:
+3.4%, vs. 59–75% for T3/T4) — left as an honest, low-confidence lead,
+not claimed as a validated 5th table.
 
 ## What's NOT cracked
 
@@ -85,9 +129,10 @@ directory-shaped region mid-payload.
   both directly refuted, not just unconfirmed. A `.fea` entry can
   currently only be geolocated via its embedded name (cross-referenced
   against real-world geography or `eeu.cty`), not a stored position.
-- **How many directory/section-boundary regions exist in total**, and
-  what the small non-directory-shaped non-zlib gaps between ordinary
-  entries actually are.
+- **How many directory/section-boundary regions exist in total** — 4 are
+  now confirmed (T1/T2/T3/T4) plus a 5th weaker, unconfirmed candidate at
+  EOF — and what the small non-directory-shaped non-zlib gaps between
+  ordinary entries actually are.
 
 ## A later session's new lead: `eeu.mod`'s own schema, in tension with the hash-table finding
 
@@ -127,11 +172,13 @@ the independently well-evidenced "hash table, no locatable coordinate"
 finding above. Possible reconciliations, none tested: this disc's build
 may use only a subset of the schema's full generality (matching the
 pattern seen elsewhere, e.g. [`eeuz.pca`](eeuz-pca-Country-Phoneme-Catalog)'s
-always-zero `clusterOffset`/`clusterCount`); the schema's grid/coordinate
-fields may belong to the still-unlocated 3rd+ directory-table region
-covering Turku/Trondheim/Oslo; or the entries tested so far
-(Mediterranean Sea, Iași, ...) may be a `type`/`category` that doesn't
-carry the `point`/`road` geometry sub-structure at all.
+always-zero `clusterOffset`/`clusterCount`) — note that T3/T4 (found and
+confirmed above, including the Turku/Trondheim/Oslo table) show the same
+offset/declen/complen index-triple shape as T1/T2, not a grid/delta-
+coordinate one, so this reconciliation option remains open rather than
+resolved; or the entries tested so far (Mediterranean Sea, Iași, ...) may
+be a `type`/`category` that doesn't carry the `point`/`road` geometry
+sub-structure at all.
 
 ## Practical fallback (validated, useful on its own)
 
