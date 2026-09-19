@@ -1,9 +1,10 @@
 # `eeu.si` — Segment Classification Table
 
 **Status: 🟡 Partially cracked** · 195 KB · NOT_COMPRESSED · Record
-framing cracked and validated at full file scale; 2 of 5 real data bytes
-decoded in exact schema order; 3 bytes not yet assigned to specific
-fields.
+framing cracked and validated at full file scale; 2 of 5 bytes fully
+decomposed (byte 0, byte 4's low nibble) plus 3 more sub-fields
+positioned within the remaining bytes; 11 single-bit flags remain
+unassigned to a specific name.
 
 A real road-segment classification/attribute table — road rank, class,
 whether it's divided, tolled, paved, and more. Not previously examined —
@@ -77,20 +78,54 @@ Both crackings are validated by:
 **Not independently confirmed against ground truth** — no populated
 cross-reference was available this session (see below).
 
-## Not cracked: bytes 1-3 (24 bits), 15 more named fields
+## Bytes 1-3 (24 bits), 15 more named fields — 3 more sub-fields positioned
 
 `driveable_lower`, `drivable_upper`, `toll_vignette`, `toll_road`,
 `tollbooth_direction`, `hwy_complex_bit`, `restclass`, `landmark`,
 `dbldig`, `detailedcity`, `urban`, `bifurcation_left`,
 `bifurcation_right`, `rnc`, `truck_digitized` — 15 real fields, 24 real
-bits, no per-field bit assignment determined.
+bits, of which bits[8:11] (byte 2's low 3 bits) and bit[23] (byte 3's
+top bit) are always zero — 20 real bits of storage for 15 fields.
 
-One clean structural fact, not yet tied to a name: byte 2's low 3 bits
-are always zero on every record (every observed byte-2 value is a
-multiple of 8), leaving a clean 5-bit sub-field (values 0-30, 30/32
-possible values used) — high cardinality, more consistent with a
-multi-value code than a boolean flag, but not assigned to a specific
-field name. Bytes 1 and 3 show no comparably clean internal boundary.
+### Cracked: `driveable_lower`/`drivable_upper` = byte 1, bits[0:2]
+
+Joint distribution across all 24,353 records: `(1,1)`=9,258, `(0,1)`=
+7,548, `(1,0)`=7,547, `(0,0)`=**0** — these two bits are NEVER both
+clear. Exactly matches real-world expectation for a "drivable in the
+lower-numbered direction" / "drivable in the upper-numbered direction"
+pair: a real road segment must be traversable in at least one direction
+(a segment nobody can drive is not a real road), while bidirectional
+`(1,1)` and the two single-direction cases are all real, distinct
+possibilities. The near-identical `(0,1)`/`(1,0)` counts are consistent
+with "lower"/"upper" being an arbitrary node-order label rather than a
+real-world-meaningful compass direction.
+
+### Cracked (identity): `tollbooth_direction` = byte 1, bits[4:6]
+
+Joint distribution: `(0,0)`=23,729 (97.4%), `(1,0)`=314, `(0,1)`=310,
+`(1,1)`=**0** — mutually exclusive, both rare (~1.3% each). Matches a
+real "which direction requires toll payment" state: not a toll booth;
+tolled one way; tolled the other way — never both.
+
+### Cracked (position, plausible identity): `restclass` = byte 2, bits[3:7]
+
+The 4 bits directly following byte 2's confirmed-always-zero bits[0:3].
+All 16 of 16 possible 4-bit values are used across the file — a
+fully-saturated range, the cleanest possible signal for a genuine,
+tightly-packed enum field with no wasted bit (stronger than the 5-bit
+interpretation tried first, which only used 30/32 values — bit 7
+doesn't belong to this field).
+
+### Not assigned to a specific name
+
+The remaining 11 single-bit flags (`toll_vignette`, `toll_road`,
+`hwy_complex_bit`, `landmark`, `dbldig`, `detailedcity`, `urban`,
+`bifurcation_left`, `bifurcation_right`, `rnc`, `truck_digitized`)
+occupy the remaining 11 real bits (byte 1's bits[2:4]+bit[6], byte 2's
+bit[7], byte 3's bits[0:7]). The aggregate bit budget matches exactly
+(11 fields, 11 bits, every field 1 bit wide), but no comparably clean
+joint-exclusivity signature was found among them to anchor a confident
+1:1 assignment to a specific field name.
 
 ## Corrects a previous session's lead: `eeu.rd`'s `bytes[1:5]` is NOT a direct index into this file
 

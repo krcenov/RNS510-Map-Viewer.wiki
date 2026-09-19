@@ -60,7 +60,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.rl` | 203 MB | FLAT_COMPRESSED | ✅ | Road-name-search "pointer" records, → `eeu.rd` + `eeuz.prl`. [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prl` | 248 MB | FLAT_COMPRESSED | ✅ | Road-name-search string catalog (not deduplicated, sort-key rewritten). [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prd` | 279 MB | FLAT_COMPRESSED | 🟡 | Phonetic pronunciation catalog for road names (TTS voice guidance) — record format + `eeu.rd` linkage cracked and validated at full file scale (11.96M records), two other per-record fields still open. [Details](eeuz-prd-Phonetic-Pronunciation-Data) |
-| `eeu.si` | 195 KB | NOT_COMPRESSED | 🟡 | Segment classification table ("seginfo") — fixed 8-byte records, 24,353 of them. `rank`/`class`/`divided` and `route_num_type`/`paved` cracked (real bounded values, exact schema-order match); 15 more named fields in the middle 3 bytes not yet assigned. [Details](eeu-si-Segment-Classification-Table) |
+| `eeu.si` | 195 KB | NOT_COMPRESSED | 🟡 | Segment classification table ("seginfo") — fixed 8-byte records, 24,353 of them. `rank`/`class`/`divided`/`route_num_type`/`paved`/`driveable_lower`/`drivable_upper`/`tollbooth_direction`/`restclass` cracked; 11 single-bit flags remain unassigned to a specific name. [Details](eeu-si-Segment-Classification-Table) |
 
 ### Places (cities, towns, countries)
 
