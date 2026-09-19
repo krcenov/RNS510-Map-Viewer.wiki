@@ -6,6 +6,7 @@
 - [eeu.iof](eeu-iof-Parallel-Road-Array)
 - [eeu.typ](eeu-typ-Street-Type-Dictionary)
 - [rt / rl / prl](Name-Search-Catalog-rt-rl-prl)
+- [eeu.si (segment classification)](eeu-si-Segment-Classification-Table)
 
 **Places**
 - [eeu.ctr](eeu-ctr-Country-Table)

@@ -16,7 +16,7 @@ coordinates and name.
 | Bytes | Field | Status |
 |---|---|---|
 | `[0]` | — | Unresolved (high entropy) |
-| `[1:5]` | candidate road-class / one-way flags | Unresolved — ~5 distinct patterns observed; cross-checked against `eeu.typ`, no match found |
+| `[1:5]` | candidate road-class / one-way flags | Unresolved — ~5 distinct patterns observed; cross-checked against `eeu.typ`, no match found. Also checked against [`eeu.si`](eeu-si-Segment-Classification-Table)'s `seginfo` table (a real road-classification table, since cracked) — that cross-reference doesn't hold up either: `eeu.si` has 20,381 distinct records, far too many for these ~5 patterns to index directly. |
 | `[5:8]` | 3-byte LE, candidate shared-geometry pointer | Unresolved — often shared across same-name records |
 | `[8:12]` | **longitude**, int32 LE, degrees = value / 100000 | ✅ Verified |
 | `[12:16]` | **latitude**, int32 LE, degrees = value / 100000 | ✅ Verified |

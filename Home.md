@@ -60,6 +60,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.rl` | 203 MB | FLAT_COMPRESSED | ✅ | Road-name-search "pointer" records, → `eeu.rd` + `eeuz.prl`. [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prl` | 248 MB | FLAT_COMPRESSED | ✅ | Road-name-search string catalog (not deduplicated, sort-key rewritten). [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.prd` | 279 MB | FLAT_COMPRESSED | 🟡 | Phonetic pronunciation catalog for road names (TTS voice guidance) — record format + `eeu.rd` linkage cracked and validated at full file scale (11.96M records), two other per-record fields still open. [Details](eeuz-prd-Phonetic-Pronunciation-Data) |
+| `eeu.si` | 195 KB | NOT_COMPRESSED | 🟡 | Segment classification table ("seginfo") — fixed 8-byte records, 24,353 of them. `rank`/`class`/`divided` and `route_num_type`/`paved` cracked (real bounded values, exact schema-order match); 15 more named fields in the middle 3 bytes not yet assigned. [Details](eeu-si-Segment-Classification-Table) |
 
 ### Places (cities, towns, countries)
 
@@ -127,11 +128,14 @@ tried, see [Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables).
 placeholders, are also now cracked (identified) in the same sense as
 `eeu.pcl` — `eeu.mod`'s schema reconstructs their intended design even
 though there's no content to open — see
-[Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).)
+[Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).
+`eeu.si`, whose derived 8-byte record size was already exact here, is now
+partially cracked — 2 of its 5 real data bytes decoded, and the "likely
+lead for `eeu.rd`'s `bytes[1:5]`" noted below turned out not to hold up —
+see [Segment Classification Table](eeu-si-Segment-Classification-Table).)
 
 | File | Size | Known from `eeu.mod`'s schema |
 |---|---|---|
-| `eeu.si` | 195 KB | `seginfo` (36 fields) — real road-classification fields (`rank`, `class`, `toll_road`, `restclass`, `urban`, `paved`, ...); a likely lead for `eeu.rd`'s unresolved `bytes[1:5]` |
 | `eeu.stt` | 79 KB | `state` (26 fields) — the real "region/canton" table `eeu.cny`'s own `stateID` refers to |
 | `eeu.ti` | 485 B | `timeinfo` (30 fields) — timezone/start-date/duration; the real table `eeu.cny`'s own `timeinfoID` refers to |
 | `eeu.tmc` | 25.8 MB | `"tmc file"` (74 fields) |
@@ -143,6 +147,7 @@ though there's no content to open — see
 - [`eeu.pcl` — Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List) — identified via the disc's own `files.cfg`, not `eeu.mod`; genuinely empty on this disc
 - [`eeu.pmc`/`eeu.pmm` — Postal-Code Merge Tables](eeu-pmc-Postal-Code-Merge-Tables) — fixed 4-byte records, provably a placeholder identity array on this disc
 - [`eeu.pol`/`eeu.pot`/`eeu.pmp` — Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files) — genuinely empty, but `eeu.mod`'s schema reconstructs the intended design
+- [`eeu.si` — Segment Classification Table](eeu-si-Segment-Classification-Table) — road rank/class/divided/paved cracked; corrects a previous `eeu.rd` cross-reference lead
 - [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
 - [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)

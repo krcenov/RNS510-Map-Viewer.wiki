@@ -43,7 +43,7 @@ strong corroboration the extraction is correct, not coincidental:
 | `rtype`/... | [`eeu.typ`](eeu-typ-Street-Type-Dictionary) |
 | `affix`/... | `eeu.aff` |
 | `"Ordinary Map File"`/... (parcels, segments, nodes, shapes, turn restrictions, lanes, ADAS/truck speed limits, intersection+junction views, traffic signs, ...) | [`eeuz.mp0`/`.mg1`-`.mg4`](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) (+`mpa`/`mpb`, not present as real files here) |
-| `seginfo`/... | `eeu.si` (still unexamined) |
+| `seginfo`/... | [`eeu.si`](eeu-si-Segment-Classification-Table) |
 | `feature`/... | [`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer) |
 | `catalogList`/... | [`eeu.cal`](eeu-cal-Country-Names) |
 | `cityTree`/... | [`eeuz.ct`](eeu-cty-and-Place-Search) |
@@ -107,11 +107,15 @@ elsewhere resolved several previously-open questions:
   its own.
 - **`eeu.si` is named `seginfo`**, with real fields `rank`, `class`,
   `divided`, `toll_vignette`, `toll_road`, `restclass`, `urban`,
-  `route_num_type`, `paved`, ... — a genuine road-classification table,
-  and a strong, not-yet-pursued lead for
-  [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own long-unresolved
-  `bytes[1:5]` "candidate road-class flags." `eeu.si` itself was not
-  opened this session.
+  `route_num_type`, `paved`, ... — a genuine road-classification table.
+  **Opened in a later session**:
+  [`rank`/`class`/`divided` and `route_num_type`/`paved` were
+  cracked](eeu-si-Segment-Classification-Table), but the hoped-for link
+  to `eeu.rd`'s own `bytes[1:5]` turned out not to hold up structurally
+  — `eeu.rd`'s ~5 distinct patterns there are far too few to index
+  `eeu.si`'s 20,381 distinct records. The real `seginfoID` foreign key
+  more likely lives on the MAP_COMPRESSED tile format's own segment
+  records instead (see that page for the corrected lead).
 
 ## What's not cracked
 

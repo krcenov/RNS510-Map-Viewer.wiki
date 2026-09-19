@@ -1,6 +1,6 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 4 files have never had any
+**Status: ⚪ Not examined.** These 3 files have never had any
 reverse-engineering attempted on their actual content. This page is a
 cheap first look — the shared header's now-cracked fields, a size
 comparison, and honest speculation clearly labeled as such — to save a
@@ -32,7 +32,12 @@ the small search range originally tried — see
 `eeu.pol`, and `eeu.pot`, previously listed here as confirmed-empty with
 no further write-up, now have a full page reconstructing their intended
 design from `eeu.mod`'s schema — see
-[Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).)
+[Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files).
+`eeu.si`, whose 8-byte derived record size below was already exact, is
+also now partially cracked — see
+[Segment Classification Table](eeu-si-Segment-Classification-Table),
+which also corrects this page's own "strong lead for `eeu.rd`'s
+`bytes[1:5]`" claim below — that cross-reference doesn't hold up.)
 
 ## They all share the same known container
 
@@ -46,7 +51,6 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
 | File | Size | `file_type` | `record_count_lo16` | Derived record size | [`eeu.mod`](eeu-mod-Database-Schema) schema table |
 |---|---|---|---|---|---|
-| `eeu.si` | 195 KB | 10 | 24,353 | **8 bytes** (exact) | `seginfo` (36 fields) |
 | `eeu.stt` | 79 KB | 13 | 691 | **114 bytes** (exact) | `state` (26 fields) |
 | `eeu.ti` | 485 B | 47 | 17 | **23 bytes** (exact) | `timeinfo` (30 fields) |
 | `eeu.tmc` | 25.8 MB | 16 | 0 | — (variable-length? see below) | `"tmc file"` (74 fields) |
@@ -74,15 +78,6 @@ byte offsets).
   into (currently only a schema-consistent, not independently confirmed,
   identification). Only 17 records (23-byte exact candidate) — small
   enough to fully hand-inspect in one pass.
-- **`eeu.si`** — schema name `seginfo` (36 fields), with real
-  road-classification field names: `rank`, `class`, `divided`,
-  `toll_vignette`, `toll_road`, `restclass`, `urban`, `route_num_type`,
-  `paved`, and more. A strong lead for
-  [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own long-unresolved
-  `bytes[1:5]` "candidate road-class flags" — 24,353 records at an exact
-  8-byte candidate record size is a tight fit for that many small flag/
-  enum fields.
-
 ## Files whose original speculation was superseded by `eeu.mod`
 
 - **`eeu.pmc`/`.pmm`** were originally guessed to be a POI
@@ -116,6 +111,15 @@ byte offsets).
   [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List). A reminder that
   `eeu.mod`'s schema, while comprehensive, isn't the *only* source of
   ground truth on this disc.
+- **`eeu.si`** was flagged here as "a strong lead for `eeu.rd`'s own
+  long-unresolved `bytes[1:5]`". Opened and partially cracked (`rank`/
+  `class`/`divided` and `route_num_type`/`paved`, in exact schema order)
+  — but the `eeu.rd` cross-reference itself doesn't hold up: `eeu.rd`'s
+  `bytes[1:5]` has only ~5 distinct patterns, far too few to index
+  `eeu.si`'s 20,381 distinct records. See
+  [Segment Classification Table](eeu-si-Segment-Classification-Table) for
+  the corrected lead (the real `seginfoID` FK more likely lives on the
+  MAP_COMPRESSED tile format's own segment records instead).
 
 ## Still genuinely unexplained
 
