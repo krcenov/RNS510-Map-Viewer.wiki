@@ -135,6 +135,22 @@ against each city's own real, padded metro bbox — **9,988/10,000
 disc's usual precision standard, but correct in shape, sign, and bulk
 placement.
 
+**POI category icons — CRACKED (a later session)**: a clean, fully
+self-documenting chain, real standard PNG images throughout.
+`PoiPartition_BaseAttributes.Icon_ID` → `Image_BaseAttributes.Image_ID`
+(validated: every partition's own real category name matches its
+linked image's own real name — `"gas station"` → an image itself named
+`"gas station"`) → `Image_ImageBlob_Relation` (filtered to
+`ImageSet_ID=1`, `"2D.34.39.PNG.Day"` — `ImageSet_BaseAttributes` names
+4 real sets, 2D/3D × plain/shadow) → `ImageBlob_BaseAttributes.
+ImageData`, a REAL, STANDARD PNG FILE (confirmed via its own magic
+bytes, `89 50 4E 47 0D 0A 1A 0A`). Every icon is exactly 34×39 pixels —
+the SAME dimensions as `tpd/`'s own `ICONS/` PNG folder above,
+consistent with a shared/sibling icon set. Visually confirmed real,
+recognizable icons by decoding and inspecting several directly: a gas
+pump, an airplane, a pharmacy cross. `research/poi_db_reader.py`'s
+`load_poi_icons()` implements the whole chain.
+
 ## `telemat/tmc2/` — config and event-text content cracked, binary tables identified but not fully decoded
 
 Real, standard ALERT-C (ISO 14819) TMC traffic location tables for 14

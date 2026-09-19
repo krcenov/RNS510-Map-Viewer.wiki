@@ -33,7 +33,8 @@ Run with `py rns510_map_viewer.py`.
   cracking the database's own `Coordinate` field. Zoom-gated by each
   category's own real, disc-designed `MapZoomLevel` (airports visible
   from far away, "downtown area" markers only up close), toggleable with
-  a "Show POIs" checkbox.
+  a "Show POIs" checkbox, and drawn with the disc's own real category
+  icons (gas pump, airplane, pharmacy cross, ...) — not plain dots.
 
 ## Architecture
 
@@ -46,12 +47,30 @@ thousand points.
 
 ## Full changelog
 
-This tool has gone through many iterations (v1 → v20+), each one
+This tool has gone through many iterations (v1 → v21+), each one
 documented with real before/after numbers, root-caused bugs, and
 validation evidence. See the main README's **§10 "Map viewer
 (visualization/validation tool)"** section for the complete history.
 
-**Latest ("v19 → v20")**: real POI display, unlocked by cracking
+**Latest ("v20 → v21")**: real POI category icons, not plain dots.
+`POI.DB3`'s own icon schema — `PoiPartition.Icon_ID` →
+`Image_BaseAttributes` → `Image_ImageBlob_Relation` →
+`ImageBlob.ImageData` — turned out to be real, standard 34×39 PNG files
+the whole way through (confirmed via PNG magic bytes), with every
+category name matching its own linked image's real name (`"gas
+station"` → an image named `"gas station"`). Visually confirmed real,
+recognizable icons (gas pump, airplane, pharmacy cross) by decoding and
+inspecting them directly. Pasted into the same rasterized bitmap as
+road dots (~0.0056ms/paste — a whole-EEU 500km-span redraw with POIs on
+still takes only 0.150s). **A real clutter bug found and fixed on the
+actual ISO**: a dense real area (central Sofia) first rendered as an
+unreadable wall of overlapping icons — confirmed by inspecting a real
+screenshot, not assumed — fixed with a grid-occupancy declutter (52px
+cells) that caps rendered density regardless of true POI count;
+re-rendered and visually confirmed the fix produces genuinely readable
+icons.
+
+**Also this session ("v19 → v20")**: real POI display, unlocked by cracking
 `POI.DB3`'s own `Coordinate` field the same session (a 64-bit Morton/
 Z-order code). All 4,733,183 real POIs are extracted + decoded in the
 background (~8.6s total, never blocks opening the disc) and filtered
