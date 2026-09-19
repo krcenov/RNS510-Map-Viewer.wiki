@@ -28,6 +28,12 @@ Run with `py rns510_map_viewer.py`.
   on the real unit's own on-screen keyboard.
 - Discrete, real-hardware-style zoom levels (500km down to 25m) and
   bezel/hardware-button chrome matching the physical unit's layout.
+- **Real POIs** from [`EDB/POI/POI.DB3`](Disc-Root-Build-Script) — 4.73M
+  real points of interest, gas stations to airports, unlocked by
+  cracking the database's own `Coordinate` field. Zoom-gated by each
+  category's own real, disc-designed `MapZoomLevel` (airports visible
+  from far away, "downtown area" markers only up close), toggleable with
+  a "Show POIs" checkbox.
 
 ## Architecture
 
@@ -40,17 +46,33 @@ thousand points.
 
 ## Full changelog
 
-This tool has gone through many iterations (v1 → v19+), each one
+This tool has gone through many iterations (v1 → v20+), each one
 documented with real before/after numbers, root-caused bugs, and
 validation evidence. See the main README's **§10 "Map viewer
 (visualization/validation tool)"** section for the complete history.
 
-**Latest ("v18 → v19")**: 2 real, measured performance fixes. Road-name
-matching was being fully re-run over the entire pooled feature set on
-every single pan/zoom, even for tiles already matched by an earlier,
-overlapping load — now cached per `(tile_id, tol_m)` (`MapData.
-name_caches`), 293x faster on a real repeat-view test. `App._to_canvas()`
-was re-querying Tk for the canvas size on every single point/vertex it
-projects — now cached once per redraw. Both verified against the real
-ISO with before/after correctness checks (byte-identical results vs.
-ground truth), not just "didn't crash".
+**Latest ("v19 → v20")**: real POI display, unlocked by cracking
+`POI.DB3`'s own `Coordinate` field the same session (a 64-bit Morton/
+Z-order code). All 4,733,183 real POIs are extracted + decoded in the
+background (~8.6s total, never blocks opening the disc) and filtered
+per-viewport with the disc's own real `MapZoomLevel` visibility design
+— confirmed directly: a Sofia-area query returns a sensible real
+category mix (826 restaurants, 811 ATMs, 95 gas stations, ...) at a
+close zoom, correctly dropping to only long-range categories (airports,
+etc.) at a continent-wide zoom. Markers rasterize into the same bitmap
+as road dots (a wide-but-in-range viewport can cover 100k+ POIs,
+confirmed at 185,520 — individual canvas items at that count would risk
+the exact freeze "v17 → v18" already fixed for roads); only labels are
+real canvas items, capped like city labels already are. Verified with a
+real running-app test: rendered pixels match the POI marker color
+exactly, and drop to zero after unchecking "Show POIs".
+
+**Also this session ("v18 → v19")**: 2 real, measured performance
+fixes. Road-name matching was being fully re-run over the entire pooled
+feature set on every single pan/zoom, even for tiles already matched by
+an earlier, overlapping load — now cached per `(tile_id, tol_m)`
+(`MapData.name_caches`), 293x faster on a real repeat-view test.
+`App._to_canvas()` was re-querying Tk for the canvas size on every
+single point/vertex it projects — now cached once per redraw. Both
+verified against the real ISO with before/after correctness checks
+(byte-identical results vs. ground truth), not just "didn't crash".
