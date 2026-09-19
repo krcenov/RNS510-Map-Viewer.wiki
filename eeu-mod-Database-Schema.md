@@ -58,15 +58,15 @@ strong corroboration the extraction is correct, not coincidental:
 | `roadTree`/... | [`eeuz.rt`](Name-Search-Catalog-rt-rl-prl) |
 | `roadList`/... | [`eeuz.rl`](Name-Search-Catalog-rt-rl-prl) |
 | `roadListNames`/... | [`eeuz.prl`](Name-Search-Catalog-rt-rl-prl) |
-| `postalcodeTree`/... | `eeu.pot` (empty on this disc) |
-| `postalcodeList`/... | `eeu.pol` (empty on this disc) |
-| `postalcodeListSeparate`/... | `eeu.pmm` (still unexamined) |
-| `postalcodeListMergeCity`/... | `eeu.pmc` (still unexamined) |
-| `postalcodeListMergePostalcode`/... | `eeu.pmp` (empty on this disc) |
+| `postalcodeTree`/... | [`eeu.pot`](eeu-pol-pot-pmp-Postal-Code-Empty-Files) (empty on this disc) |
+| `postalcodeList`/... | [`eeu.pol`](eeu-pol-pot-pmp-Postal-Code-Empty-Files) (empty on this disc) |
+| `postalcodeListSeparate`/... | [`eeu.pmm`](eeu-pmc-Postal-Code-Merge-Tables) |
+| `postalcodeListMergeCity`/... | [`eeu.pmc`](eeu-pmc-Postal-Code-Merge-Tables) |
+| `postalcodeListMergePostalcode`/... | [`eeu.pmp`](eeu-pol-pot-pmp-Postal-Code-Empty-Files) (empty on this disc) |
 | `timeinfo`/... | [`eeu.ti`](eeu-ti-Time-Info-DST-Table) |
 | `intersectionOffsetFile`/... | [`eeu.iof`](eeu-iof-Parallel-Road-Array) |
 | `intersectionListFile`/... | [`eeu.il`](eeu-il-Name-Intersection-Index) |
-| `"tmc file"`/... | `eeu.tmc` (still unexamined) |
+| `"tmc file"`/... | [`eeu.tmc`](eeu-tmc-TMC-Traffic-Data) |
 | `catalog`/... | [`eeu.cat`](eeu-cat-Country-Bounding-Boxes) |
 | `phCatalog`/... | [`eeuz.pca`](eeuz-pca-Country-Phoneme-Catalog) |
 | `phCity`/... | [`eeuz.pct`](eeuz-pct-Phonetic-City-Names) |

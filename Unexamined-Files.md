@@ -1,10 +1,11 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** This 1 file (`eeu.tmc`) has never had any
-reverse-engineering attempted on its actual content. This page is a
-cheap first look — the shared header's now-cracked fields, a size
-comparison, and honest speculation clearly labeled as such — to save a
-future session some setup time.
+**Status: ✅ Historical — every file on the disc has now been examined
+at least once.** `eeu.tmc` (partially cracked — see
+[TMC Traffic-Data File](eeu-tmc-TMC-Traffic-Data)) and `zone.cfg`
+(identified — see [Disc-Root Subsystems](Disc-Root-Build-Script)) were
+the last two. This page is kept as a historical record of how each file
+got there, and for its still-useful "how to start" methodology below.
 
 (`eeu.abc`, `eeu.aff`, `eeu.cal`, `eeu.cat`, and `eeu.cny`, previously
 listed here, are now cracked — see
@@ -41,27 +42,33 @@ which also corrects this page's own "strong lead for `eeu.rd`'s
 `eeu.stt`, previously the top "worth investigating first" candidate
 below, is now fully cracked — see
 [State/Region Catalog](eeu-stt-State-Region-Catalog), which also closes
-the loop on `eeu.cny`'s own `state_id` field. `eeu.ti`, the last
+the loop on `eeu.cny`'s own `state_id` field. `eeu.ti`, then the last
 remaining "worth investigating first" candidate, is now partially
 cracked — see
 [Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table), which closes
-the loop on `eeu.cny`'s own `timeinfo_id` field.)
+the loop on `eeu.cny`'s own `timeinfo_id` field. `eeu.tmc`, then the
+last "still genuinely unexplained" file below, is also now partially
+cracked — see [TMC Traffic-Data File](eeu-tmc-TMC-Traffic-Data), using
+ground truth found via [`config/create_cd`](Disc-Root-Build-Script).
+`zone.cfg` has also since been opened and identified — see
+[Disc-Root Subsystems](Disc-Root-Build-Script).)
 
 ## They all share the same known container
 
-Every one of these starts with the identical 94-byte `SIEMENS`/
+Every one of these started with the identical 94-byte `SIEMENS`/
 `(C) SIEMENS AG` NOT_COMPRESSED header already cracked for
 [`eeu.rd`](eeu-rd-Road-Routing-Graph)/[`.il`](eeu-il-Name-Intersection-Index)/
 [`.iof`](eeu-iof-Parallel-Road-Array)/[`.typ`](eeu-typ-Street-Type-Dictionary)/
 [`.ctr`](eeu-ctr-Country-Table)/[`.cty`](eeu-cty-and-Place-Search) — so the
-outer container is a known quantity for all of them, including 3 more
-fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
+outer container was a known quantity for all of them, including 3 more
+fields in the header's own tail ([full write-up](Header-Trailer-Fields)).
+`eeu.tmc` was `file_type` 16, `record_count_lo16` 0 (correctly
+consistent with the variable-length directory it turned out to have —
+see [TMC Traffic-Data File](eeu-tmc-TMC-Traffic-Data)), and
+[`eeu.mod`](eeu-mod-Database-Schema)'s own schema had already named its
+real table `"tmc file"` (74 fields) before it was opened.
 
-| File | Size | `file_type` | `record_count_lo16` | Derived record size | [`eeu.mod`](eeu-mod-Database-Schema) schema table |
-|---|---|---|---|---|---|
-| `eeu.tmc` | 25.8 MB | 16 | 0 | — (variable-length? see below) | `"tmc file"` (74 fields) |
-
-Every remaining file's real table name and full field count is now known
+Every file's real table name and full field count was known
 from `eeu.mod` — none of these are actually unidentified anymore, only
 un-opened. `research/mod_reader.py`'s `extract_blocks()` prints each
 table's ordered field-name list directly and is the fastest way to start
@@ -128,33 +135,26 @@ byte offsets).
   DST rule) weren't decomposed — see
   [Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table).
 
-## Still genuinely unexplained
+## Formerly "still genuinely unexplained" — both since resolved
 
-- **`eeu.tmc`** (25.8 MB) — schema name `"tmc file"` (74 fields), and the
-  extension still strongly suggests **TMC (Traffic Message Channel)**
-  data, consistent with the firmware's known Traffic/TMC menu screens.
-  `record_count_lo16 == 0` is consistent with a real TMC/ALERT-C location
-  table, which typically isn't simple fixed records — worth checking
-  against that standard format as a starting hypothesis, now with a real
-  74-field schema to check candidate offsets against. **A real, strong
-  new lead**: the disc's own `telemat/tmc2/` folder (found via
-  [`config/create_cd`](Disc-Root-Build-Script), the disc's build script)
-  carries real, standard ALERT-C location tables for 14 countries with a
-  plain-text, self-documenting config (`TMCCONFIG.ini` — real Country
-  Code/Location Table Number/ISO code/bounding box per country). A quick
-  scan of `eeu.tmc`'s own first ~20KB for short ASCII-digit runs already
-  finds a plausible sequence of real ALERT-C Location Code numbers (117,
-  118, 225, 259, ..., up to 951) — not yet cross-checked against any
-  country's own `.lt` table content or decomposed into a full record
-  structure. `dbal/`'s own embedded real source-file list (also found via
-  `config/create_cd`, see [Disc-Root Subsystems](Disc-Root-Build-Script))
-  names BOTH `db_tmc.cpp` and `db_tmc_deprecated.cpp` — suggesting the
-  on-disc TMC format changed between DBAL versions, a real detail worth
-  keeping in mind for a future session.
-- **`zone.cfg`** (81 bytes, plain text, not part of `files.cfg`'s
-  compressed-data model, no SIEMENS header, and not in `eeu.mod`'s schema
-  either) — quick to just read directly with a text editor before writing
-  any decoder.
+- **`eeu.tmc`** (25.8 MB) was flagged here as still fully unexamined,
+  with only a speculative "TMC/ALERT-C" guess and a real 74-field
+  schema name to go on. `config/create_cd` (the disc's own build
+  script, [Disc-Root Subsystems](Disc-Root-Build-Script)) revealed
+  `telemat/tmc2/`, whose real, self-documenting `TMCCONFIG.ini` gave
+  this investigation concrete ALERT-C ground truth to test against —
+  now partially cracked (the file's own header + 44-table directory,
+  fully validated) — see
+  [TMC Traffic-Data File](eeu-tmc-TMC-Traffic-Data).
+- **`zone.cfg`** (81 bytes, plain text) — was flagged here as "quick to
+  just read directly" but never actually was, until now: one line,
+  `eeu = 10.1/DB 01234 18408555 4444444444444443444111144444444421411
+  4442222444444` — the `18408555` token ends in `8555`, this disc's own
+  volume number. See [Disc-Root Subsystems](Disc-Root-Build-Script) for
+  the full picture.
+
+With these two, **every file on the whole disc — `db/` and all 5
+disc-root subsystems — has now been examined at least once.**
 
 ## Files declared by the format but not on this disc at all
 

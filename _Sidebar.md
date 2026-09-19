@@ -7,6 +7,7 @@
 - [eeu.typ](eeu-typ-Street-Type-Dictionary)
 - [rt / rl / prl](Name-Search-Catalog-rt-rl-prl)
 - [eeu.si (segment classification)](eeu-si-Segment-Classification-Table)
+- [eeu.tmc (TMC traffic data)](eeu-tmc-TMC-Traffic-Data)
 
 **Places**
 - [eeu.ctr](eeu-ctr-Country-Table)
