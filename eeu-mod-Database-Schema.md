@@ -56,7 +56,7 @@ strong corroboration the extraction is correct, not coincidental:
 | `postalcodeListSeparate`/... | `eeu.pmm` (still unexamined) |
 | `postalcodeListMergeCity`/... | `eeu.pmc` (still unexamined) |
 | `postalcodeListMergePostalcode`/... | `eeu.pmp` (empty on this disc) |
-| `timeinfo`/... | `eeu.ti` (still unexamined) |
+| `timeinfo`/... | [`eeu.ti`](eeu-ti-Time-Info-DST-Table) |
 | `intersectionOffsetFile`/... | [`eeu.iof`](eeu-iof-Parallel-Road-Array) |
 | `intersectionListFile`/... | [`eeu.il`](eeu-il-Name-Intersection-Index) |
 | `"tmc file"`/... | `eeu.tmc` (still unexamined) |

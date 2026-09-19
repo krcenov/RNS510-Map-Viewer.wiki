@@ -13,6 +13,7 @@
 - [cty / cl / ct](eeu-cty-and-Place-Search)
 - [eeu.cny (counties)](eeu-cny-County-Catalog)
 - [eeu.stt (states/regions)](eeu-stt-State-Region-Catalog)
+- [eeu.ti (time-info/DST)](eeu-ti-Time-Info-DST-Table)
 - [pmc / pmm (postal-code merge)](eeu-pmc-Postal-Code-Merge-Tables)
 - [pol / pot / pmp (postal-code, empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files)
 

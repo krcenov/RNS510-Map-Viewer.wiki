@@ -92,9 +92,10 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeu.aff` | 138 B | NOT_COMPRESSED | ✅ | "Affix" table — structurally fully cracked (1 record of 44 bytes), but that one record is all zero on this disc; plausibly a Hunspell-style affix-stripping rule set this dataset simply doesn't need. [Details](eeu-aff-Affix-Table) |
 | `eeu.cal` | 22.8 KB | NOT_COMPRESSED | ✅ | Multi-language country/continent name catalog — 484 records, every field explained and validated exhaustively (all 35 groups, not sampled). [Details](eeu-cal-Country-Names) |
 | `eeu.cat` | 759 B | NOT_COMPRESSED | ✅ | Per-country (+ Europe) real-world bounding-box table, same country numbering as `eeu.cal` — validated directly against real geography (Germany/Austria/Switzerland/Italy near-exact, 3 microstates correctly tiny). One unresolved anomaly (Denmark's western edge). [Details](eeu-cat-Country-Bounding-Boxes) |
-| `eeu.cny` | 400 KB | NOT_COMPRESSED | ✅ | County catalog — real sub-national divisions (Italian provinces, Swiss canton districts, Greek prefectures), a level between `eeu.cal`'s countries and `eeu.cty`'s cities. `stateID` validated against real geography AND directly against `eeu.stt`'s own content; `timeinfoID` is a plausible, schema-confirmed foreign key into `eeu.ti`, not independently confirmed. [Details](eeu-cny-County-Catalog) |
+| `eeu.cny` | 400 KB | NOT_COMPRESSED | ✅ | County catalog — real sub-national divisions (Italian provinces, Swiss canton districts, Greek prefectures), a level between `eeu.cal`'s countries and `eeu.cty`'s cities. `stateID` validated against real geography AND directly against `eeu.stt`'s own content; `timeinfoID` confirmed directly against `eeu.ti`'s own content. [Details](eeu-cny-County-Catalog) |
 | `eeu.mod` | 40 KB | NOT_COMPRESSED | ✅ | The disc's own **database schema dictionary** — names and orders every one of the 36 real tables/files on the disc, authored by tool `Arriba` 5.3. The single most valuable file examined this project; resolved several previously-open mysteries in other files. [Details](eeu-mod-Database-Schema) |
 | `eeu.stt` | 79 KB | NOT_COMPRESSED | ✅ | State/region catalog — the real table `eeu.cny`'s `state_id` refers to, confirmed by full set equality (691 records both files). `country_id` is a real FK into `eeu.ctr`'s own row order — a 3rd distinct country-numbering scheme found on this disc. [Details](eeu-stt-State-Region-Catalog) |
+| `eeu.ti` | 485 B | NOT_COMPRESSED | 🟡 | Time-info/DST rule table — the real table `eeu.cny`'s `timeinfo_id` refers to, confirmed by exact id-frequency correspondence. `timeinfo_id`/`seqnr`/grouping cracked; the transition-date/duration data itself (14 more named fields) not decomposed. [Details](eeu-ti-Time-Info-DST-Table) |
 | `eeu.pcl` | 94 B (header only, no body) | NOT_COMPRESSED | ✅ | "Phoneme cluster list" per the disc's own `files.cfg` (id 27) — genuinely empty on this disc; no `eeu.mod` schema block exists for it, so its identity came from `files.cfg` directly, not byte-level reversing. [Details](eeu-pcl-Phoneme-Cluster-List) |
 | `eeu.pmc` / `eeu.pmm` | 16.3 MB each | NOT_COMPRESSED | ✅ | "Postal-code merge city"/"merge separator" tables — fixed 4-byte records, real count 4,084,104. Content is a perfect identity function on this disc (value == index, no exceptions) and the two files are byte-identical — confirms the whole postal-code subsystem (`.pol`/`.pot`/`.pmm`/`.pmc`/`.pmp`) is unpopulated. [Details](eeu-pmc-Postal-Code-Merge-Tables) |
 | `eeu.pol` / `eeu.pot` / `eeu.pmp` | 94 B each (header only, no body) | NOT_COMPRESSED | ✅ | Postal-code list/tree/merge files — genuinely empty on this disc; `eeu.mod`'s schema reconstructs the intended design (`.pot` = same character-trie template as `eeuz.rt`/`.ct`; `.pol` = postalcode+lat/lon+list-index record; `.pmp` = the third "merge" sibling of `.pmc`/`.pmm`). [Details](eeu-pol-pot-pmp-Postal-Code-Empty-Files) |
@@ -137,11 +138,13 @@ see [Segment Classification Table](eeu-si-Segment-Classification-Table).
 `eeu.stt`, the real "region/canton" table `eeu.cny`'s own `stateID`
 refers to, is also now cracked — see
 [State/Region Catalog](eeu-stt-State-Region-Catalog), which closes the
-loop this page's own `eeu.cny` entry left open.)
+loop this page's own `eeu.cny` entry left open. `eeu.ti`, the real
+"timeinfo" table `eeu.cny`'s own `timeinfoID` refers to, is also now
+partially cracked — see
+[Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table).)
 
 | File | Size | Known from `eeu.mod`'s schema |
 |---|---|---|
-| `eeu.ti` | 485 B | `timeinfo` (30 fields) — timezone/start-date/duration; the real table `eeu.cny`'s own `timeinfoID` refers to |
 | `eeu.tmc` | 25.8 MB | `"tmc file"` (74 fields) |
 | `zone.cfg` | 81 B (plain-text config, not a `files.cfg` data file) |
 
@@ -153,6 +156,7 @@ loop this page's own `eeu.cny` entry left open.)
 - [`eeu.pol`/`eeu.pot`/`eeu.pmp` — Postal-Code Files (Empty)](eeu-pol-pot-pmp-Postal-Code-Empty-Files) — genuinely empty, but `eeu.mod`'s schema reconstructs the intended design
 - [`eeu.si` — Segment Classification Table](eeu-si-Segment-Classification-Table) — road rank/class/divided/paved cracked; corrects a previous `eeu.rd` cross-reference lead
 - [`eeu.stt` — State/Region Catalog](eeu-stt-State-Region-Catalog) — the real "state" table `eeu.cny`'s `state_id` points into, confirmed by full set equality
+- [`eeu.ti` — Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table) — the real "timeinfo" table `eeu.cny`'s `timeinfo_id` points into, confirmed by exact id-frequency correspondence
 - [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
 - [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)

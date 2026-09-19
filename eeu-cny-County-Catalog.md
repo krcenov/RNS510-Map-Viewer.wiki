@@ -82,10 +82,10 @@ records; `3` is next-most-common (398, 17%). Constant within 681/691
 [`eeu.mod`](eeu-mod-Database-Schema)'s schema names the field immediately
 after `name` in the real "county" table `timeinfoID` — a foreign key into
 `eeu.ti`'s own "timeinfo" table (timezone, start year/month/day/hour,
-duration — a genuine time-dependent-restriction definition, e.g. seasonal
-or time-of-day access rules). This fits the value shape well (most
-counties share a common "default" profile) and directly explains why this
-page's two originally-tested hypotheses both failed:
+duration — plausibly a Daylight Saving Time rule definition). This fits
+the value shape well (most counties share a common "default" profile)
+and directly explains why this page's two originally-tested hypotheses
+both failed:
 
 - A direct country reference — doesn't match `eeu.cal`/`eeu.cat`'s
   numbering, and the same value recurs across clearly different countries.
@@ -94,10 +94,15 @@ page's two originally-tested hypotheses both failed:
   their own `timeinfo_id` values (3/3/3/1/1).
 
 It isn't counting or naming the county at all — it's pointing at a
-shared, county-independent time-rule catalog. **Not independently
-confirmed**: `eeu.ti` was not opened this session, so this rests on the
-schema's field ordering plus a plausible value shape, not a direct
-cross-file lookup (unlike `state_id`, validated against real geography).
+shared, county-independent time-rule catalog.
+
+**Confirmed directly in a later session, against `eeu.ti`'s own real
+content** — see
+[`eeu.ti` — Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table): the
+2 `timeinfo_id` values with rich, detailed sub-schedule data in `eeu.ti`
+(1 and 3, each with 3 sub-records) are exactly this field's own 2 most
+common values (72% and 17% of all counties respectively) — an exact,
+non-coincidental correspondence.
 
 ## The always-zero regions
 

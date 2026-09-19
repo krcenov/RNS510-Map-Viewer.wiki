@@ -1,7 +1,7 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 2 files have never had any
-reverse-engineering attempted on their actual content. This page is a
+**Status: ⚪ Not examined.** This 1 file (`eeu.tmc`) has never had any
+reverse-engineering attempted on its actual content. This page is a
 cheap first look — the shared header's now-cracked fields, a size
 comparison, and honest speculation clearly labeled as such — to save a
 future session some setup time.
@@ -41,7 +41,11 @@ which also corrects this page's own "strong lead for `eeu.rd`'s
 `eeu.stt`, previously the top "worth investigating first" candidate
 below, is now fully cracked — see
 [State/Region Catalog](eeu-stt-State-Region-Catalog), which also closes
-the loop on `eeu.cny`'s own `state_id` field.)
+the loop on `eeu.cny`'s own `state_id` field. `eeu.ti`, the last
+remaining "worth investigating first" candidate, is now partially
+cracked — see
+[Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table), which closes
+the loop on `eeu.cny`'s own `timeinfo_id` field.)
 
 ## They all share the same known container
 
@@ -55,7 +59,6 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
 | File | Size | `file_type` | `record_count_lo16` | Derived record size | [`eeu.mod`](eeu-mod-Database-Schema) schema table |
 |---|---|---|---|---|---|
-| `eeu.ti` | 485 B | 47 | 17 | **23 bytes** (exact) | `timeinfo` (30 fields) |
 | `eeu.tmc` | 25.8 MB | 16 | 0 | — (variable-length? see below) | `"tmc file"` (74 fields) |
 
 Every remaining file's real table name and full field count is now known
@@ -64,15 +67,6 @@ un-opened. `research/mod_reader.py`'s `extract_blocks()` prints each
 table's ordered field-name list directly and is the fastest way to start
 any of the entries below (know what you're looking for before guessing at
 byte offsets).
-
-## Worth investigating first
-
-- **`eeu.ti`** — schema name `timeinfo` (30 fields): timezone, start
-  year/month/day/hour, duration. The real table
-  [`eeu.cny`](eeu-cny-County-Catalog)'s own `timeinfoID` field points
-  into (currently only a schema-consistent, not independently confirmed,
-  identification). Only 17 records (23-byte exact candidate) — small
-  enough to fully hand-inspect in one pass.
 
 ## Files whose original speculation was superseded by `eeu.mod`
 
@@ -124,6 +118,15 @@ byte offsets).
   disc), and `eeu.cny`'s `state_id` is now confirmed a genuine FK into
   this table by full set equality, not just plausibility — see
   [State/Region Catalog](eeu-stt-State-Region-Catalog).
+- **`eeu.ti`** was the last "worth investigating first" candidate here
+  (17 records, 23-byte exact candidate, small enough to fully
+  hand-inspect). Opened and partially cracked: `timeinfo_id`/`seqnr`/
+  grouping confirmed, and `eeu.cny`'s own `timeinfo_id` field is now
+  confirmed a genuine FK into this table by an exact id-frequency
+  correspondence (not just schema-consistency) — but the 14 remaining
+  named fields (the actual transition-date/duration data, plausibly a
+  DST rule) weren't decomposed — see
+  [Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table).
 
 ## Still genuinely unexplained
 
