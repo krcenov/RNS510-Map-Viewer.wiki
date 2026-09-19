@@ -239,7 +239,28 @@ ID:A:6|POS:P:8|NAME:V:84|LKI:B:1|PHONE:V:19|IMPORTANCE:B
 
 — a real named+typed schema (the same ID+position+name+phone shape as
 `POI.DB3`'s own `Poi_BaseAttributes`) for a zlib-compressed
-(`compr-type=Z`) table — the compressed table body itself not decoded.
+(`compr-type=Z`) table.
+
+**A later session cracked the structure right after that header**,
+previously assumed to just be part of "the compressed body": a real
+per-block `(offset, lambda_hash)` index table — repeating 9-byte
+records (`[4-byte BE uint32][4-byte BE uint32]['|' delimiter]`), BOTH
+fields strictly monotonically increasing across every record. Confirmed
+on both a small per-form `.IDX` (30 records) and the much larger merged
+`TABLES/GENERIC.IDX` (136.9MB, 92,006 records — same shape at a larger
+scale, not a coincidence specific to the small file). This matches
+`order-type=lambda` exactly: a sorted hash-boundary table letting a real
+client binary-search for which single compressed block a query's own
+lambda hash falls into, instead of decompressing every block in order.
+
+**Tested and REFUTED**: the compressed block BODIES themselves are NOT
+standard zlib (RFC1950), raw DEFLATE (RFC1951), gzip, or bz2 —
+exhaustively scanned at every byte position in a small, fully-scanned
+`.IDX` file, zero real hits in any of these formats despite the file's
+own `compr-type=Z` label. A real but still unidentified proprietary
+encoding — left open for a future session (LZO, a custom Siemens/
+Continental scheme, and non-byte-aligned/bit-packed encodings are the
+untried candidates).
 
 `<LAN>.LSC` files are plain, self-documenting text naming a real
 category-group hierarchy (`TPD-GRP <group-id> <child ids>`) feeding the
