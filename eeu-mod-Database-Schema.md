@@ -66,7 +66,9 @@ strong corroboration the extraction is correct, not coincidental:
 | `phRoad`/... | [`eeuz.prd`](eeuz-prd-Phonetic-Pronunciation-Data) |
 
 `eeu.pcl` has **no corresponding block at all** — not just an empty one
-like `.pmp`/`.pol`/`.pot` get. Its real purpose is still unexplained.
+like `.pmp`/`.pol`/`.pot` get. Its real purpose was tracked down in a
+later session, not through this file but through the disc's own
+`files.cfg` — see [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List).
 
 ## Confirmed corrections and extensions to already-cracked files
 

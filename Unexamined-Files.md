@@ -1,6 +1,6 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 10 files have never had any
+**Status: ⚪ Not examined.** These 9 files have never had any
 reverse-engineering attempted on their actual content. This page is a
 cheap first look — the shared header's now-cracked fields, a size
 comparison, and honest speculation clearly labeled as such — to save a
@@ -21,7 +21,10 @@ real record-size candidates for the remaining still-unexamined files.
 `eeu.mod`, also previously listed here, turned out **not** to be a data
 file at all — it's the disc's own schema dictionary, and cracking it is
 now the single biggest lead for every file remaining on this page — see
-[Database Schema](eeu-mod-Database-Schema) and the per-file notes below.)
+[Database Schema](eeu-mod-Database-Schema) and the per-file notes below.
+`eeu.pcl`, the one file `eeu.mod` couldn't identify at all, is also now
+cracked — not through `eeu.mod`, but through the disc's own `files.cfg`
+— see [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List).)
 
 ## They all share the same known container
 
@@ -35,7 +38,6 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
 | File | Size | `file_type` | `record_count_lo16` | Derived record size | [`eeu.mod`](eeu-mod-Database-Schema) schema table |
 |---|---|---|---|---|---|
-| `eeu.pcl` | 94 B | 48 | 0 | — (empty, no body) | **no block at all** — see below |
 | `eeu.pmc` | 16.3 MB | 64 | 20,872 | not clean at k=0..4 | `postalcodeListMergeCity` (13 fields) |
 | `eeu.pmm` | 16.3 MB | 63 | 20,872 | not clean at k=0..4 | `postalcodeListSeparate` (15 fields) |
 | `eeu.pmp` | 94 B | 65 | 0 | — (empty, no body) | `postalcodeListMergePostalcode` (13 fields) |
@@ -97,15 +99,18 @@ byte offsets).
   this table, guessed to be "variable-length" from its zero
   `record_count_lo16` alone (correctly, as it turned out) — now fully
   cracked, see [Database Schema](eeu-mod-Database-Schema).
+- **`eeu.pcl`** was flagged here as having "no block at all" in
+  `eeu.mod`'s schema, purpose completely open. `eeu.mod` genuinely
+  couldn't identify it (confirmed: only appears as a prefix inside
+  unrelated MAP_COMPRESSED tile field names, `pcl_cnt`/`pcl_dir`/etc.) —
+  but the disc's own `files.cfg` names it directly (fileId 27, "phoneme
+  cluster list") and is now cracked — see
+  [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List). A reminder that
+  `eeu.mod`'s schema, while comprehensive, isn't the *only* source of
+  ground truth on this disc.
 
 ## Still genuinely unexplained
 
-- **`eeu.pcl`** — the one schema-declared file token
-  ([`files.cfg`](eeu-mod-Database-Schema) names it as a real file type)
-  that has **no block at all** in `eeu.mod`'s own schema dictionary — not
-  even an empty one, unlike `.pmp`/`.pol`/`.pot` (which get real, if
-  currently-unpopulated, table blocks). Its purpose remains completely
-  open; this is a new mystery `eeu.mod` surfaced rather than resolved.
 - **`eeu.tmc`** (25.8 MB) — schema name `"tmc file"` (74 fields), and the
   extension still strongly suggests **TMC (Traffic Message Channel)**
   data, consistent with the firmware's known Traffic/TMC menu screens.
@@ -117,6 +122,17 @@ byte offsets).
   compressed-data model, no SIEMENS header, and not in `eeu.mod`'s schema
   either) — quick to just read directly with a text editor before writing
   any decoder.
+
+## Files declared by the format but not on this disc at all
+
+Reading `files.cfg` in full (while tracking down `eeu.pcl`) surfaced 3
+more logical file types the format defines that this disc doesn't even
+create — not even as an empty 94-byte placeholder like `eeu.pcl`/
+`.pmp`/`.pol`/`.pot`: `7 = ptp` ("point types"), `15 = pdx` ("poi index
+file"), `16 = pti` ("point types international"). None of
+`eeu.ptp`/`eeu.pdx`/`eeu.pti` (or their `eeuz.` compressed forms) exist
+under `db/` on this reference disc. Not pursued further — noted here in
+case a different region/market disc does populate them.
 
 ## How to start
 

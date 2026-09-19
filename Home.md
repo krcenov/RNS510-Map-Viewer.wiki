@@ -19,8 +19,11 @@ the README (§2).
 
 Every logical file lives under `db/` as `eeu.<ext>` (uncompressed) or
 `eeuz.<ext>` (compressed, note the `z`), all for the East Europe (`eeu`)
-dataset. The disc's own `files.cfg` documents ~30 logical file types and
-4 compression types:
+dataset. The disc's own `files.cfg` (plain text, disc root) documents
+**39** logical file types (`numFileIds = 39`, each with its own
+one-line comment — not all 39 are actually populated on this specific
+disc, see [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List)) and 4
+compression types:
 
 | Code | Name | What it means |
 |---|---|---|
@@ -90,6 +93,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeu.cat` | 759 B | NOT_COMPRESSED | ✅ | Per-country (+ Europe) real-world bounding-box table, same country numbering as `eeu.cal` — validated directly against real geography (Germany/Austria/Switzerland/Italy near-exact, 3 microstates correctly tiny). One unresolved anomaly (Denmark's western edge). [Details](eeu-cat-Country-Bounding-Boxes) |
 | `eeu.cny` | 400 KB | NOT_COMPRESSED | ✅ | County catalog — real sub-national divisions (Italian provinces, Swiss canton districts, Greek prefectures), a level between `eeu.cal`'s countries and `eeu.cty`'s cities. `stateID` validated against real geography; `timeinfoID` is a plausible, schema-confirmed foreign key into `eeu.ti`, not independently confirmed. [Details](eeu-cny-County-Catalog) |
 | `eeu.mod` | 40 KB | NOT_COMPRESSED | ✅ | The disc's own **database schema dictionary** — names and orders every one of the 36 real tables/files on the disc, authored by tool `Arriba` 5.3. The single most valuable file examined this project; resolved several previously-open mysteries in other files. [Details](eeu-mod-Database-Schema) |
+| `eeu.pcl` | 94 B (header only, no body) | NOT_COMPRESSED | ✅ | "Phoneme cluster list" per the disc's own `files.cfg` (id 27) — genuinely empty on this disc; no `eeu.mod` schema block exists for it, so its identity came from `files.cfg` directly, not byte-level reversing. [Details](eeu-pcl-Phoneme-Cluster-List) |
 
 ### Never examined
 
@@ -110,13 +114,13 @@ exactly right. `eeu.mod`, also previously listed here, turned out to be
 the disc's own schema dictionary, not a data file at all — see
 [Database Schema](eeu-mod-Database-Schema); its own discovery gives every
 remaining file below a known, schema-declared field layout even though
-their bytes haven't been opened yet, noted per-file below. `eeu.pcl` is
-the one schema-declared file token that never got a real block in
-`eeu.mod` at all — a distinct, still-unexplained situation of its own.)
+their bytes haven't been opened yet, noted per-file below. `eeu.pcl`, the
+one schema-declared file token with no `eeu.mod` block at all, is also
+now cracked — its real name and purpose came from the disc's own
+`files.cfg` instead, see [Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List).)
 
 | File | Size | Known from `eeu.mod`'s schema |
 |---|---|---|
-| `eeu.pcl` | 94 B (header only, no body) | *(no block at all — not even declared empty, unlike `.pmp`/`.pol`/`.pot`)* |
 | `eeu.pmc` | 16.3 MB | `postalcodeListMergeCity` (13 fields) |
 | `eeu.pmm` | 16.3 MB (identical size to `eeu.pmc`) | `postalcodeListSeparate` (15 fields) |
 | `eeu.pmp` | 94 B (header only, no body) | `postalcodeListMergePostalcode` (13 fields) — empty on this disc |
@@ -131,6 +135,7 @@ the one schema-declared file token that never got a real block in
 ## Other pages
 
 - [`eeu.mod` — Database Schema Dictionary](eeu-mod-Database-Schema) — the disc's own full table/field list, cross-cutting corrections to many other files
+- [`eeu.pcl` — Phoneme Cluster List](eeu-pcl-Phoneme-Cluster-List) — identified via the disc's own `files.cfg`, not `eeu.mod`; genuinely empty on this disc
 - [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
 - [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)
