@@ -167,23 +167,35 @@ points`) — mean size also grows roughly linearly with `chain_count`
 (10.4, 19.5, 28.8, 39.4, 50.8, 57.5 bytes for nibble 1-6).
 
 **Byte-level characterization (statistical, NOT bit-pinned) of the
-minimal 7-byte `segment_chain`**, from 26,220 real `chain_count=1`,
-exactly-8-byte-total records:
+minimal 7-byte `segment_chain`**, from the FULL, true-scale
+`chain_count=1`, exactly-8-byte-total subset (310,888 records, all 44
+tables, both p/n directions).
+
+> **Self-correction (same session)**: an earlier pass of this exact
+> analysis used an accidentally truncated ~26,220-record sample (only
+> the first few tables scanned, due to an early-break condition) and
+> wrongly reported byte 4 as "mostly constant, bimodal 18/146" and byte
+> 6 as "always 0, refuted as an exploration_points count". Both are
+> corrected below, re-run without the early break. A reminder: always
+> verify a sample is representative before trusting a "mostly constant"
+> finding on this disc.
 
 - byte 0: only 2 distinct values (1, 17) — low nibble=`chain_count`,
-  bit 4 a 2nd flag, set on 12.4% of records
-- bytes 1-3: high entropy — candidate `start`/`vseg_id`
-- byte 4: heavily bimodal, 18 or 146 (=18|0x80) in >96% of records —
-  bit 7 a real flag (candidate `side`)
-- byte 5: power-law distributed, 81% == 1 — matches real-world
-  `no_of_segments` (most chains cover exactly 1 road segment)
-- byte 6: ALWAYS 0 across all 26,220 samples
-
-**Tested and REFUTED**: byte 6 as a literal `exploration_points` count
-that should vary with a record's own extra length past the 8-byte
-minimum — checked across 59,942 real `chain_count=1` records with extra
-length 0–47 bytes, byte 6 is constant 0 in every case. Whatever encodes
-exploration-point count isn't a simple fixed-position byte there.
+  bit 4 a 2nd flag, set on 72.1% of records
+- bytes 1-4: ALL high entropy (256/48/256/96 distinct values) —
+  candidate `start`/`vseg_id`; byte 4's own bit 7 is a real ~50/50 flag
+  (candidate `side`), but its low 7 bits are high-entropy too, not a
+  small constant
+- byte 5: power-law distributed, 78.6% == 1 (robust at full scale) —
+  matches real-world `no_of_segments` (most chains cover exactly 1 road
+  segment)
+- byte 6: 99.955% == 0, but a REAL, rare (325/724,059 = 0.045%) nonzero
+  signal exists (values 1-4) that correlates STRONGLY and
+  MONOTONICALLY with how much extra content the record has past the
+  8-byte minimum: mean extra bytes 2.41 (byte6=0), 41.88 (=1), 75.00
+  (=2 and =3, tied), 225.00 (=4, single sample) — consistent with a
+  real internal-chain- or exploration-point-related count that's simply
+  almost always 0, NOT refuted as the small sample originally suggested
 
 None of this reaches the same standard as this disc's fully bit-pinned
 fields elsewhere (e.g. [`eeu.si`](eeu-si-Segment-Classification-Table)'s
