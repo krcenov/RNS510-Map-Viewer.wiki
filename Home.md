@@ -54,7 +54,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 |---|---|---|---|---|
 | `eeu.rd` | 590 MB | NOT_COMPRESSED | ✅ | Road/routing graph — 67-byte records, coordinates + name. [Details](eeu-rd-Road-Routing-Graph) |
 | `eeu.il` | 39 MB | NOT_COMPRESSED | ✅ | Name/intersection index into `eeu.rd`. [Details](eeu-il-Name-Intersection-Index) |
-| `eeu.iof` | 52.8 MB | NOT_COMPRESSED | 🟡 | Parallel per-road array to `eeu.rd`; a "nearby street names" pointer into `eeu.il` is cracked for 0.36% of records (real route/highway-code anchors), the common-case field is still unknown. [Details](eeu-iof-Parallel-Road-Array) |
+| `eeu.iof` | 52.8 MB | NOT_COMPRESSED | 🟡 | Parallel per-road array to `eeu.rd`; a "nearby street names" pointer into `eeu.il` is cracked for 0.36% of records (real route/highway-code anchors). The common-case `count` field correlates with `eeu.il`'s own per-road reference count (real, moderate signal) but isn't fully pinned down. [Details](eeu-iof-Parallel-Road-Array) |
 | `eeu.typ` | 105 KB | NOT_COMPRESSED | ✅ | Localized street-type word dictionary (`VIA`, `RRUGA`, `SOKAK`, ...). [Details](eeu-typ-Street-Type-Dictionary) |
 | `eeuz.rt` | 62.1 MB | FLAT_COMPRESSED | ✅ | Road-name character-trie (search/autocomplete). [Details](Name-Search-Catalog-rt-rl-prl) |
 | `eeuz.rl` | 203 MB | FLAT_COMPRESSED | ✅ | Road-name-search "pointer" records, → `eeu.rd` + `eeuz.prl`. [Details](Name-Search-Catalog-rt-rl-prl) |

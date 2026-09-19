@@ -108,14 +108,14 @@ elsewhere resolved several previously-open questions:
 - **`eeu.si` is named `seginfo`**, with real fields `rank`, `class`,
   `divided`, `toll_vignette`, `toll_road`, `restclass`, `urban`,
   `route_num_type`, `paved`, ... — a genuine road-classification table.
-  **Opened in a later session**:
-  [`rank`/`class`/`divided` and `route_num_type`/`paved` were
+  **Opened in a later session**: [most of its 20 real fields were
   cracked](eeu-si-Segment-Classification-Table), but the hoped-for link
-  to `eeu.rd`'s own `bytes[1:5]` turned out not to hold up structurally
-  — `eeu.rd`'s ~5 distinct patterns there are far too few to index
-  `eeu.si`'s 20,381 distinct records. The real `seginfoID` foreign key
-  more likely lives on the MAP_COMPRESSED tile format's own segment
-  records instead (see that page for the corrected lead).
+  to `eeu.rd`'s own `bytes[1:5]` turned out not to hold up — decoding
+  that field with `eeu.si`'s own exact bit layout produces values
+  filling the full available range rather than `eeu.si`'s own bounded
+  ranges. The real `seginfoID` foreign key more likely lives on the
+  MAP_COMPRESSED tile format's own segment records instead (see that
+  page for the corrected lead).
 
 ## What's not cracked
 

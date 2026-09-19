@@ -132,13 +132,20 @@ joint-exclusivity signature was found among them to anchor a confident
 [`eeu.mod`'s write-up](eeu-mod-Database-Schema) flagged `eeu.si` as "a
 strong, not-yet-pursued lead" for
 [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own unresolved `bytes[1:5]`
-("candidate road-class flags"). Checked directly this session:
-`eeu.rd`'s `bytes[1:5]` has only **~5 distinct patterns** across the
-whole file — far too few to serve as a direct foreign-key index into
-`eeu.si`'s 20,381 distinct records (a real FK into a table that size
-needs on the order of 15 bits of entropy, not ~5 discrete states).
+("candidate road-class flags"). Originally checked against a since-
+corrected "~5 distinct patterns" claim for that field — a full-file
+scan actually finds **6,174 distinct values** — but even with the
+correct cardinality, decoding `eeu.rd`'s `bytes[1]` directly using this
+page's own exact `rank`/`class`/`divided` bit layout produces values
+filling the FULL 0-7/0-15 range rather than `eeu.si`'s own bounded
+0-4/0-12 ranges (and a 46.5% divided-equivalent rate vs. `eeu.si`'s own
+16.3%) — `eeu.rd` does not directly embed `eeu.si`-style flags using
+that encoding. Also tested (see
+[Parallel Road Array](eeu-iof-Parallel-Road-Array)): `eeu.rd`'s
+`bytes[1:5]` shows no correlation with `eeu.iof`'s own `count` field
+either (`r ≈ -0.02`).
 
-**This specific cross-reference does not hold up structurally.** More
+**This specific cross-reference does not hold up.** More
 likely: the real `seginfoID` foreign key lives on the MAP_COMPRESSED
 tile format's own segment records — [`eeu.mod`](eeu-mod-Database-Schema)'s
 "Ordinary Map File" block independently names a `seginfoID` field there,

@@ -53,21 +53,54 @@ UI need the [road name-search catalog](Name-Search-Catalog-rt-rl-prl)
 (`.rt`/`.rl`/`.prl`) hypothesis addresses. Which mechanism (if either) the
 real unit's own address-entry screen actually reads is unconfirmed.
 
+## `eeu.mod`'s real field names
+
+[`eeu.mod`](eeu-mod-Database-Schema) names this table
+`intersectionOffsetFile`, with 4 real leaf fields: `offset`,
+`countAndType` (a wrapper), `type`, `count`. Confirms/renames what was
+already found: `offset`=`zero4`, `count`=`vb`. `c80` is really `type`,
+and its value shape now makes clean sense as a discriminator:
+`type=0x80` (bit 7 set) is the "no real anchor" default; confirmed
+anchors show `type` in `{0, 1}` (bit 7 clear) — plausibly bit 7 = "is
+this a real offset/count pair", with 0/1 a genuine 2-valued sub-type for
+real anchors. Not independently confirmed beyond this value-shape
+observation.
+
+## A later session's cross-reference attempts for the common-case `count`
+
+**Tested and correlates (real, moderate, not a clean formula)**: `count`
+for `zero4==0` (non-anchor) records correlates positively with how many
+[`eeu.il`](eeu-il-Name-Intersection-Index) entries reference that same
+`eeu.rd` record elsewhere in the file — Pearson `r ≈ 0.21` over the
+739,211 `eeu.rd` records `eeu.il` references at least once. Records
+`eeu.il` references at all have roughly DOUBLE the mean/median `count`
+of records it never references (mean 7.23 vs. 3.82; median 5 vs. 2). A
+real, statistically significant signal — not noise — but not an exact
+per-record formula either.
+
+**Tested and refuted**: [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own
+unresolved `bytes[1:5]` does NOT correlate with `count` at full scale
+(`r ≈ -0.02`, essentially zero) — this also corrected that field's own
+"~5 distinct patterns" claim to **6,174 distinct values** at full scale
+(no single value covers more than 0.41% of records). Also tested and
+refuted: local road density (a coordinate-grid bucket count, ~100m
+cells, over all 8,809,081 `eeu.rd` records, as a proxy for a literal
+"intersection count" — this file's own real name is
+`intersectionOffsetFile`) shows only a weak correlation with `count`
+(`r ≈ 0.04-0.15`).
+
 ## Still open
 
-1. **The common-case `vb` byte** (~99.6% of records, `zero4==0`) is
-   completely unresolved. Its real range is 0–255 (not 0–18, the old
-   15-sample finding) — heavily skewed toward small values (2/1/3/0/4 are
-   the 5 most common, >70% of records combined). A weak old cross-check
-   against topology tag complexity (see
-   [Tile Geometry and Topology](Tile-Geometry-and-Topology)) was never
-   re-run at this file's real scale.
+1. **The common-case `count`'s exact meaning** beyond the `eeu.il`-
+   reference-count correlation above. Its real range is 0–255, heavily
+   skewed toward small values (2/1/3/0/4 are the 5 most common, >70% of
+   records combined).
 2. **Which ~31,318 of 8.8M records become anchors** isn't recovered — not
    a clean 1:1 with [`eeu.cty`](eeu-cty-and-Place-Search)'s 79,738
    top-level settlements either.
-3. **`c80`'s exact bit-level meaning** isn't pinned down (`0x80` common
-   case; `0` or `1` on confirmed anchors; rare 129–255 outliers,
-   uninvestigated).
+3. **`type`'s exact bit-level meaning** beyond the 0x80-vs-{0,1}
+   discriminator (rare 129–255 outliers on the common-case side, and 2-7
+   on a few confirmed anchors, aren't individually explained).
 4. **Whether an anchor's list is ordered by anything** — checked
    alphabetical (no, only 16/100 sampled); distance/on-disk-order not
    tested.
@@ -75,5 +108,6 @@ real unit's own address-entry screen actually reads is unconfirmed.
 ## Reader code
 
 `research/iof_reader.py` — `read_iof_records()`, `analyze_iof()`,
-`anchor_indices()`, `parse_il_entry()`, `nearby_street_entries()`. Full
-methodology and every validation number are in its module docstring.
+`anchor_indices()`, `parse_il_entry()`, `nearby_street_entries()`,
+`il_reference_counts()`. Full methodology and every validation number
+are in its module docstring.
