@@ -36,7 +36,9 @@ Run with `py rns510_map_viewer.py`.
   category's own real, disc-designed `MapZoomLevel` (airports visible
   from far away, "downtown area" markers only up close), toggleable with
   a "Show POIs" checkbox, and drawn with the disc's own real category
-  icons (gas pump, airplane, pharmacy cross, ...) — not plain dots.
+  icons (gas pump, airplane, pharmacy cross, ...) — not plain dots. The
+  same unified search box that already finds roads/cities also searches
+  real POI names (tagged `[POI]`, showing the real category).
 
 ## Architecture
 
@@ -49,12 +51,26 @@ thousand points.
 
 ## Full changelog
 
-This tool has gone through many iterations (v1 → v22+), each one
+This tool has gone through many iterations (v1 → v23+), each one
 documented with real before/after numbers, root-caused bugs, and
 validation evidence. See the main README's **§10 "Map viewer
 (visualization/validation tool)"** section for the complete history.
 
-**Latest ("v21 → v22")**: POI click-to-identify — the natural next gap
+**Latest ("v22 → v23")**: POI search — completes the POI feature arc
+(crack → display → icons → click-to-identify → search). The same
+unified search box that already merges road + city results now also
+searches real POI names, via a new `poi_db_reader.search_pois()` (a
+plain case-insensitive linear scan over a precomputed uppercase name
+list, ~0.20s per search — fine for an explicit "press Enter" search
+that already runs in a background task). `SearchHit` gained a `"poi"`
+kind and a proper breadcrumb branch (previously any non-city hit fell
+through to a hardcoded `"ROAD"` label, which would have mislabeled a
+POI). Verified end to end with a real running-app test: searching
+`"MCDONALD"` returns real POI hits alongside road/city results;
+selecting one and jumping lands exactly on its real coordinates, with
+the breadcrumb correctly reading `RESTAURANTS | POI | MCDONALD'S`.
+
+**Also this session ("v21 → v22")**: POI click-to-identify — the natural next gap
 once real icons landed ("v20 → v21"): clicking one did nothing. A real
 POI icon is now checked FIRST in the click-to-identify flow (wider pick
 radius than a road dot, matching a real 34×39 icon's on-screen size),
