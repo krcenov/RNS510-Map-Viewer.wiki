@@ -1,0 +1,125 @@
+# `eeu.mod` — Database Schema Dictionary
+
+**Status: ✅ Cracked — the single most valuable file examined in this
+entire project.** · 40 KB · NOT_COMPRESSED
+
+This file is the disc's own **full database schema / data dictionary**,
+built by the original authoring tool. Its own first two strings are
+literally `Arriba` and `5.3` — almost certainly the real internal name
+of Navteq/Siemens/Continental's own map-database compiler.
+
+## Container
+
+94-byte header (`record_count_lo16`, see
+[Header Trailer Fields](Header-Trailer-Fields), correctly reads `0` —
+this is **not** a fixed-record file, same situation as
+[`eeu.il`](eeu-il-Name-Intersection-Index)). The body is a dense run of
+NUL-terminated ASCII strings interleaved with short binary runs.
+
+## What it contains
+
+A plain printable-ASCII-run-terminated-by-NUL scan of the whole body
+finds exactly **1,605 strings**, organized as one block per real table:
+
+```
+[table name][fieldHeader]
+[stamp / copyright / db_release / db_version / comp_version / dbID / fileID / rec_cnt / byte_cnt]
+[...that table's own real data fields...]
+[short file-extension marker]
+```
+
+All **36 expected file-extension tokens** appear, in the same order this
+project already independently confirmed those files' identities in —
+strong corroboration the extraction is correct, not coincidental:
+
+| Block (table name) | → File |
+|---|---|
+| `Arriba`/... (character repertoire + language table) | [`eeu.abc`](eeu-abc-Alphabet-and-Languages) |
+| `country`/... | [`eeu.ctr`](eeu-ctr-Country-Table) |
+| `state`/... | `eeu.stt` (still unexamined) |
+| `county`/... | [`eeu.cny`](eeu-cny-County-Catalog) |
+| `city`/... | [`eeu.cty`](eeu-cty-and-Place-Search) |
+| `road`/... | [`eeu.rd`](eeu-rd-Road-Routing-Graph) |
+| `rtype`/... | [`eeu.typ`](eeu-typ-Street-Type-Dictionary) |
+| `affix`/... | `eeu.aff` |
+| `"Ordinary Map File"`/... (parcels, segments, nodes, shapes, turn restrictions, lanes, ADAS/truck speed limits, intersection+junction views, traffic signs, ...) | [`eeuz.mp0`/`.mg1`-`.mg4`](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) (+`mpa`/`mpb`, not present as real files here) |
+| `seginfo`/... | `eeu.si` (still unexamined) |
+| `feature`/... | [`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer) |
+| `catalogList`/... | [`eeu.cal`](eeu-cal-Country-Names) |
+| `cityTree`/... | [`eeuz.ct`](eeu-cty-and-Place-Search) |
+| `cityList`/... | [`eeuz.cl`](eeu-cty-and-Place-Search) |
+| `roadTree`/... | [`eeuz.rt`](Name-Search-Catalog-rt-rl-prl) |
+| `roadList`/... | [`eeuz.rl`](Name-Search-Catalog-rt-rl-prl) |
+| `roadListNames`/... | [`eeuz.prl`](Name-Search-Catalog-rt-rl-prl) |
+| `postalcodeTree`/... | `eeu.pot` (empty on this disc) |
+| `postalcodeList`/... | `eeu.pol` (empty on this disc) |
+| `postalcodeListSeparate`/... | `eeu.pmm` (still unexamined) |
+| `postalcodeListMergeCity`/... | `eeu.pmc` (still unexamined) |
+| `postalcodeListMergePostalcode`/... | `eeu.pmp` (empty on this disc) |
+| `timeinfo`/... | `eeu.ti` (still unexamined) |
+| `intersectionOffsetFile`/... | [`eeu.iof`](eeu-iof-Parallel-Road-Array) |
+| `intersectionListFile`/... | [`eeu.il`](eeu-il-Name-Intersection-Index) |
+| `"tmc file"`/... | `eeu.tmc` (still unexamined) |
+| `catalog`/... | [`eeu.cat`](eeu-cat-Country-Bounding-Boxes) |
+| `phCatalog`/... | [`eeuz.pca`](Home) |
+| `phCity`/... | [`eeuz.pct`](eeuz-pct-Phonetic-City-Names) |
+| `phRoad`/... | [`eeuz.prd`](eeuz-prd-Phonetic-Pronunciation-Data) |
+
+`eeu.pcl` has **no corresponding block at all** — not just an empty one
+like `.pmp`/`.pol`/`.pot` get. Its real purpose is still unexplained.
+
+## Confirmed corrections and extensions to already-cracked files
+
+Directly cross-referencing this schema against work already done
+elsewhere resolved several previously-open questions:
+
+- **[`eeuz.pct`](eeuz-pct-Phonetic-City-Names)'s "group" field mystery is
+  fully solved**: the real fields are `.../phonemeRoadOffset/
+  phonemeRoadCount` — a pointer into `eeuz.prd`, not a "language-variant
+  grouping key." Validated directly against real `eeuz.prd` content for 4
+  example cities.
+- **[`eeu.ctr`](eeu-ctr-Country-Table)'s 2 "trailing zero bytes"** are
+  named `speedUnit`/`drivingSide` (both zero-valued for every country on
+  this disc).
+- **[`eeuz.rl`](Name-Search-Catalog-rt-rl-prl)'s previously-unresolved
+  trailing flag byte and always-zero `bytes[4:7]`** are named
+  `hasHouseNumbers` and a packed `minNumber`/`maxNumber` range —
+  consistent with the flag's own already-measured 71%/29% split.
+- **[`eeu.il`](eeu-il-Name-Intersection-Index)'s 7 still-unresolved
+  prefix bytes** include a named `vnodeID` field — a real, disc-confirmed
+  "virtual node id" reference, and a promising, **not yet pursued** lead
+  for the long-standing topology node-id↔coordinate mapping problem,
+  since the MAP_COMPRESSED tile schema independently references
+  `left_node`/`right_node` on its own segment records.
+- **[`eeu.cal`](eeu-cal-Country-Names)'s always-`0xFFFFFFFF` trailer** is
+  named `cityTreeOffset`/`postalcodeTreeOffset` (2× uint16, both the
+  `0xFFFF` "unset" sentinel for every country/continent entry).
+- **[`eeu.cny`](eeu-cny-County-Catalog)** — corrected field names
+  (`countyID`/`stateID`/`timeinfoID`), see its own page.
+- **The "Ordinary Map File" block is the
+  [MAP_COMPRESSED](MAP_COMPRESSED-Container-Format) tile schema** and is
+  the largest single block (615 field names). **`left_node`/`right_node`
+  on a segment record is a strong, not-yet-pursued lead for finally
+  closing the [topology node-id↔coordinate mapping gap](Tile-Geometry-and-Topology)**
+  — not attempted this session, given the scope of that undertaking on
+  its own.
+- **`eeu.si` is named `seginfo`**, with real fields `rank`, `class`,
+  `divided`, `toll_vignette`, `toll_road`, `restclass`, `urban`,
+  `route_num_type`, `paved`, ... — a genuine road-classification table,
+  and a strong, not-yet-pursued lead for
+  [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own long-unresolved
+  `bytes[1:5]` "candidate road-class flags." `eeu.si` itself was not
+  opened this session.
+
+## What's not cracked
+
+The exact binary encoding surrounding each field name (hand inspection
+suggests a `[type/flag][size][size][...]`-style per-field descriptor —
+e.g. `stamp`/`copyright`/`db_release`/`db_version`/`comp_version` all
+share an identical trailing byte pattern, consistent with 5 identically-
+shaped fixed 16-byte string fields — but a complete, general parser for
+arbitrary fields wasn't built this session).
+
+## Reader code
+
+`research/mod_reader.py` — `extract_strings()`, `extract_blocks()`.

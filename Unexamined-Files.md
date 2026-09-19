@@ -1,6 +1,6 @@
 # Unexamined Files
 
-**Status: ⚪ Not examined.** These 11 files have never had any
+**Status: ⚪ Not examined.** These 10 files have never had any
 reverse-engineering attempted on their actual content. This page is a
 cheap first look — the shared header's now-cracked fields, a size
 comparison, and honest speculation clearly labeled as such — to save a
@@ -17,7 +17,11 @@ listed here, are now cracked — see
 right. Investigating `eeu.aff`'s header led to cracking 3 more fields
 shared by every NOT_COMPRESSED file's header — see
 [Header Trailer Fields](Header-Trailer-Fields) — used below to derive
-real record-size candidates for the remaining still-unexamined files.)
+real record-size candidates for the remaining still-unexamined files.
+`eeu.mod`, also previously listed here, turned out **not** to be a data
+file at all — it's the disc's own schema dictionary, and cracking it is
+now the single biggest lead for every file remaining on this page — see
+[Database Schema](eeu-mod-Database-Schema) and the per-file notes below.)
 
 ## They all share the same known container
 
@@ -29,54 +33,90 @@ Every one of these starts with the identical 94-byte `SIEMENS`/
 outer container is a known quantity for all of them, including 3 more
 fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 
-| File | Size | `file_type` | `record_count_lo16` | Derived record size |
-|---|---|---|---|---|
-| `eeu.mod` | 40 KB | 17 | 0 | — (variable-length? see below) |
-| `eeu.pcl` | 94 B | 48 | 0 | — (empty, no body) |
-| `eeu.pmc` | 16.3 MB | 64 | 20,872 | not clean at k=0..4 |
-| `eeu.pmm` | 16.3 MB | 63 | 20,872 | not clean at k=0..4 |
-| `eeu.pmp` | 94 B | 65 | 0 | — (empty, no body) |
-| `eeu.pol` | 94 B | 61 | 0 | — (empty, no body) |
-| `eeu.pot` | 94 B | 62 | 0 | — (empty, no body) |
-| `eeu.si` | 195 KB | 10 | 24,353 | **8 bytes** (exact) |
-| `eeu.stt` | 79 KB | 13 | 691 | **114 bytes** (exact) |
-| `eeu.ti` | 485 B | 47 | 17 | **23 bytes** (exact) |
-| `eeu.tmc` | 25.8 MB | 16 | 0 | — (variable-length? see below) |
+| File | Size | `file_type` | `record_count_lo16` | Derived record size | [`eeu.mod`](eeu-mod-Database-Schema) schema table |
+|---|---|---|---|---|---|
+| `eeu.pcl` | 94 B | 48 | 0 | — (empty, no body) | **no block at all** — see below |
+| `eeu.pmc` | 16.3 MB | 64 | 20,872 | not clean at k=0..4 | `postalcodeListMergeCity` (13 fields) |
+| `eeu.pmm` | 16.3 MB | 63 | 20,872 | not clean at k=0..4 | `postalcodeListSeparate` (15 fields) |
+| `eeu.pmp` | 94 B | 65 | 0 | — (empty, no body) | `postalcodeListMergePostalcode` (13 fields) |
+| `eeu.pol` | 94 B | 61 | 0 | — (empty, no body) | `postalcodeList` (17 fields) |
+| `eeu.pot` | 94 B | 62 | 0 | — (empty, no body) | `postalcodeTree` (24 fields) |
+| `eeu.si` | 195 KB | 10 | 24,353 | **8 bytes** (exact) | `seginfo` (36 fields) |
+| `eeu.stt` | 79 KB | 13 | 691 | **114 bytes** (exact) | `state` (26 fields) |
+| `eeu.ti` | 485 B | 47 | 17 | **23 bytes** (exact) | `timeinfo` (30 fields) |
+| `eeu.tmc` | 25.8 MB | 16 | 0 | — (variable-length? see below) | `"tmc file"` (74 fields) |
+
+Every remaining file's real table name and full field count is now known
+from `eeu.mod` — none of these are actually unidentified anymore, only
+un-opened. `research/mod_reader.py`'s `extract_blocks()` prints each
+table's ordered field-name list directly and is the fastest way to start
+any of the entries below (know what you're looking for before guessing at
+byte offsets).
 
 ## Worth investigating first
 
-- **`eeu.si`, `.stt`, `.ti`** now have a strong, exact
-  candidate fixed record size (see table) — the natural next step for any
-  of these is decoding that many bytes per record directly and looking for
-  plausible content (embedded coordinate int32s, name strings, etc.),
-  the same way `.rd`/`.typ`/`.ctr` were originally cracked.
-- **`eeu.pcl`, `.pmp`, `.pol`, `.pot`** are all exactly **94 bytes** — the
-  bare header with **zero body** (and `record_count_lo16 == 0`,
-  consistent). On this specific disc these files are effectively empty
-  placeholders. Worth checking whether a different region/market disc has
-  real content in these (would help confirm what they're *for*), and
-  whether `files.cfg` names them explicitly.
-- **`eeu.pmc` and `eeu.pmm`** are **byte-identical in size**
-  (16,336,510 bytes) and share a `pm` prefix with the two empty `.pmp`
-  files above — plausibly a related POI ("point of interest" /
-  Personal-POI-adjacent?) file family, given the firmware's own
-  `EDB/POI/*.db3` convention noted in the README's firmware section. Their
-  shared `record_count_lo16` (20,872) not dividing either file's body
-  cleanly suggests either a variable-length format or a real count that
-  needs a larger 65,536 wraparound multiple than tried. Pure speculation
-  on purpose — not cross-checked against any content yet.
-- **`eeu.tmc`** (25.8 MB) — the extension strongly suggests **TMC
-  (Traffic Message Channel)** data, consistent with the firmware's known
-  Traffic/TMC menu screens. `record_count_lo16 == 0` is consistent with a
-  real TMC/ALERT-C location table, which typically isn't simple fixed
-  records — worth checking against that standard format as a starting
-  hypothesis.
-- **`eeu.mod`** also shows `record_count_lo16 == 0` despite having real
-  body content (40,929 bytes) — like `.il` (README/wiki: variable-length
-  entries), plausibly not a fixed-record file at all.
+- **`eeu.stt`** — schema name `state` (26 fields), and by far the most
+  valuable of these to open next: it's the real "region/canton" table
+  that [`eeu.cny`](eeu-cny-County-Catalog)'s own `stateID` field already
+  points into (validated indirectly, against real geography, but never
+  against `eeu.stt`'s own content). 114-byte exact candidate record size,
+  691 records — matches `eeu.cny`'s own 691 distinct `state_id` values
+  exactly, strong independent confirmation the record-size candidate is
+  right before even opening it.
+- **`eeu.ti`** — schema name `timeinfo` (30 fields): timezone, start
+  year/month/day/hour, duration. The real table
+  [`eeu.cny`](eeu-cny-County-Catalog)'s own `timeinfoID` field points
+  into (currently only a schema-consistent, not independently confirmed,
+  identification). Only 17 records (23-byte exact candidate) — small
+  enough to fully hand-inspect in one pass.
+- **`eeu.si`** — schema name `seginfo` (36 fields), with real
+  road-classification field names: `rank`, `class`, `divided`,
+  `toll_vignette`, `toll_road`, `restclass`, `urban`, `route_num_type`,
+  `paved`, and more. A strong lead for
+  [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own long-unresolved
+  `bytes[1:5]` "candidate road-class flags" — 24,353 records at an exact
+  8-byte candidate record size is a tight fit for that many small flag/
+  enum fields.
+- **`eeu.pmc` and `.pmm`** — schema names `postalcodeListMergeCity` (13
+  fields) and `postalcodeListSeparate` (15 fields) respectively — real
+  postal-code list variants, not a POI file family as originally
+  speculated (see below). Their shared `record_count_lo16` (20,872) still
+  doesn't divide either file's body cleanly at small `k`, consistent with
+  variable-length records (plausible for a name-bearing postal-code list)
+  rather than the wraparound-multiple explanation first guessed.
+
+## Files whose original speculation was superseded by `eeu.mod`
+
+- **`eeu.pmc`/`.pmm`** were originally guessed to be a POI
+  ("point of interest") file family based on the shared `pm` prefix and
+  the firmware's own `EDB/POI/*.db3` convention. `eeu.mod`'s schema shows
+  this was wrong — they're real postal-code list variants
+  (`postalcodeListMergeCity`/`postalcodeListSeparate`), siblings of the
+  three confirmed-empty `.pmp`/`.pol`/`.pot` files, not POI data.
+- **`eeu.mod` itself** was originally just another unexamined file in
+  this table, guessed to be "variable-length" from its zero
+  `record_count_lo16` alone (correctly, as it turned out) — now fully
+  cracked, see [Database Schema](eeu-mod-Database-Schema).
+
+## Still genuinely unexplained
+
+- **`eeu.pcl`** — the one schema-declared file token
+  ([`files.cfg`](eeu-mod-Database-Schema) names it as a real file type)
+  that has **no block at all** in `eeu.mod`'s own schema dictionary — not
+  even an empty one, unlike `.pmp`/`.pol`/`.pot` (which get real, if
+  currently-unpopulated, table blocks). Its purpose remains completely
+  open; this is a new mystery `eeu.mod` surfaced rather than resolved.
+- **`eeu.tmc`** (25.8 MB) — schema name `"tmc file"` (74 fields), and the
+  extension still strongly suggests **TMC (Traffic Message Channel)**
+  data, consistent with the firmware's known Traffic/TMC menu screens.
+  `record_count_lo16 == 0` is consistent with a real TMC/ALERT-C location
+  table, which typically isn't simple fixed records — worth checking
+  against that standard format as a starting hypothesis, now with a real
+  74-field schema to check candidate offsets against.
 - **`zone.cfg`** (81 bytes, plain text, not part of `files.cfg`'s
-  compressed-data model, no SIEMENS header) — quick to just read directly
-  with a text editor before writing any decoder.
+  compressed-data model, no SIEMENS header, and not in `eeu.mod`'s schema
+  either) — quick to just read directly with a text editor before writing
+  any decoder.
 
 ## How to start
 
@@ -87,3 +127,7 @@ fields in the header's own tail ([full write-up](Header-Trailer-Fields)):
 sizes if `record_count_lo16` was 0 or didn't divide cleanly), or look for
 embedded plausible-range coordinate int32s (/100000, same convention used
 everywhere else on this disc) if a fixed record size doesn't pan out.
+Cross-check candidate field boundaries against
+[`eeu.mod`](eeu-mod-Database-Schema)'s own ordered field-name list for
+that table (`research/mod_reader.py`'s `extract_blocks()`) before
+guessing blind.

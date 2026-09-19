@@ -1,28 +1,32 @@
 # `eeu.cny` — County Catalog
 
-**Status: 🟡 Cracked (structure + content identity); 2 numeric fields not
-fully explained** · 400 KB · NOT_COMPRESSED
+**Status: ✅ Cracked** · 400 KB · NOT_COMPRESSED
 
-A real sub-national administrative catalog — one level below
-[`eeu.cal`](eeu-cal-Country-Names)'s countries, one level above
-[`eeu.cty`](eeu-cty-and-Place-Search)'s cities/localities. Previously
-entirely unexamined — only a candidate 176-byte record size had been
-derived from the shared header fields (see
-[Header Trailer Fields](Header-Trailer-Fields)).
+A real sub-national administrative catalog — one level below `eeu.stt`'s
+"state" table (regions/cantons — `eeu.stt` itself is still unexamined,
+only its own schema-declared fields are known), one level above
+[`eeu.cty`](eeu-cty-and-Place-Search)'s cities/localities.
+
+> **Field names corrected**: this page originally called the first two
+> fields `index`/`region_id`, guessed before
+> [`eeu.mod`](eeu-mod-Database-Schema) (the disc's own schema dictionary)
+> was found. The real names are `countyID`/`stateID`, and this file is
+> genuinely the schema's "county" table (not a "region" table itself, as
+> first guessed).
 
 ## Record format
 
 94-byte header (record count 2,326 read straight off its own header
-field), then exactly **2,326 fixed 176-byte records** — **validated at
-full scale**: every record parses cleanly, zero exceptions.
+field), then exactly **2,326 fixed 176-byte records** — validated at full
+scale: every record parses cleanly, zero exceptions.
 
 ```
-uint16 LE  index       -- plain ascending 0..2325
-uint16 LE  region_id   -- see below
-bytes[26]              -- always zero
-bytes[36]  name        -- NUL-padded
-uint8      level       -- see below
-bytes[109]             -- always zero
+uint16 LE  county_id    -- eeu.mod's real name: countyID
+uint16 LE  state_id     -- eeu.mod's real name: stateID, see below
+bytes[26]               -- always zero (see below)
+bytes[36]  name         -- NUL-padded
+uint8      timeinfo_id  -- eeu.mod's real name: timeinfoID, see below
+bytes[109]              -- always zero (see below)
 ```
 
 ## `name` — real administrative divisions
@@ -42,65 +46,69 @@ records include:
 - Real districts of **Fribourg**: `LA SARINE`, `LA GRUYÈRE`, `LA GLÂNE`,
   `SENSE`, ...
 
-## `region_id` — groups counties into their real region/canton/province
+## `state_id` — a real foreign key into `eeu.stt`'s "state" table
 
 Not a country reference — [`eeu.cal`](eeu-cal-Country-Names)/
 [`eeu.cat`](eeu-cat-Country-Bounding-Boxes)'s own `country_id` tops out at
-34; this reaches 690, a genuinely finer-grained identifier one level
-between country and county.
+34; this reaches 690. [`eeu.mod`](eeu-mod-Database-Schema)'s schema
+confirms `stateID` is a real foreign key into `eeu.stt` (region/canton
+records with their own bounding box and county-id range — `eeu.stt`
+itself not yet opened).
 
-Validated directly: every county with `region_id=4` is a real Valais
-district; `region_id=6` is Vaud; `region_id=8` is Fribourg; `region_id=3`
-groups Piedmont's 8 provinces; `region_id=39` groups Liguria's (Imperia,
-Savona). **691 distinct values** total — plausible for ~34 countries'
-real regional/cantonal subdivisions (Italy alone has 20 real regions
-further split into ~107 provinces; Switzerland has 26 cantons with
-further district splits).
+Validated directly against real geography regardless: every county with
+`state_id=4` is a real Valais district; `state_id=6` is Vaud; `state_id=8`
+is Fribourg; `state_id=3` groups Piedmont's 8 provinces; `state_id=39`
+groups Liguria's (Imperia, Savona). **691 distinct values** total —
+plausible for ~34 countries' real regional/cantonal subdivisions.
 
 Not allocated in the file's own record order — the first-seen sequence
-(by increasing `index`) is `0, 39, 3, 1, 4, 2, 5, 6, ...`, not
-`0, 1, 2, 3, ...` — and records sharing one `region_id` aren't necessarily
-contiguous (Liguria's two members, Imperia and Savona, are 11 records
-apart with unrelated Swiss/Italian counties in between). An opaque id
-assigned elsewhere in the source database, referenced here in whatever
-order the file's own real geographic clustering happens to produce.
+(by increasing `county_id`) is `0, 39, 3, 1, 4, 2, 5, 6, ...`, not
+`0, 1, 2, 3, ...` — consistent with it being a real foreign key assigned
+by `eeu.stt`'s own record order (not yet checked directly).
 
-## `level` (byte 66) — not fully cracked
+## `timeinfo_id` (byte 66) — a real foreign key into `eeu.ti`
 
 Range 1–13, heavily skewed: `1` alone covers 1,674/2,326 (72%) of all
-records; `3` is next-most-common (398, 17%); the rest are rare (2–180
-records each).
+records; `3` is next-most-common (398, 17%). Constant within 681/691
+(98.6%) of `state_id` groups.
 
-**Confirmed characterized**: constant within 681/691 (98.6%) of
-`region_id` groups — clearly tied to the same region/hierarchy concept
-`region_id` encodes, not an independent per-county property. The 10
-exceptions cluster at the highest `region_id` values (679–690) and
-weren't investigated further.
+[`eeu.mod`](eeu-mod-Database-Schema)'s schema names the field immediately
+after `name` in the real "county" table `timeinfoID` — a foreign key into
+`eeu.ti`'s own "timeinfo" table (timezone, start year/month/day/hour,
+duration — a genuine time-dependent-restriction definition, e.g. seasonal
+or time-of-day access rules). This fits the value shape well (most
+counties share a common "default" profile) and directly explains why this
+page's two originally-tested hypotheses both failed:
 
-**Hypotheses tested and refuted**:
 - A direct country reference — doesn't match `eeu.cal`/`eeu.cat`'s
-  numbering, and the same `level` value recurs across clearly different
-  real countries (both Italian and Swiss counties commonly show `level=1`).
+  numbering, and the same value recurs across clearly different countries.
 - A count of that county's own child localities in `eeu.cty` — real
-  sub-locality counts for 5 sample counties (Chania/Rethymno/Irakleio/
-  Imperia/Torino: 15/6/35/8/31) don't relate to their `level` values
-  (3/3/3/1/1).
+  sub-locality counts for 5 sample counties (15/6/35/8/31) don't relate to
+  their own `timeinfo_id` values (3/3/3/1/1).
 
-A plausible, untested idea: some kind of real administrative-depth
-indicator, since European countries genuinely differ in how many admin
-levels sit between "country" and "county" (e.g. Greece's nomoi vs. a
-Swiss canton's own districts) — `level=3` uniformly on the 4 (real,
-single-level) Greek prefectures sampled is at least consistent with this,
-not proof of it.
+It isn't counting or naming the county at all — it's pointing at a
+shared, county-independent time-rule catalog. **Not independently
+confirmed**: `eeu.ti` was not opened this session, so this rests on the
+schema's field ordering plus a plausible value shape, not a direct
+cross-file lookup (unlike `state_id`, validated against real geography).
+
+## The always-zero regions
+
+The 26 bytes between `state_id` and `name`, and the 109 bytes after
+`timeinfo_id`, match the schema's own remaining "county" fields
+(`zoneID`, `start_cityID`, `end_cityID`, `cover`, a `min_long`/`min_lat`/
+`max_long`/`max_lat` bounding box, `alpha_cities`, `cityID`) — all
+apparently unpopulated for every county on this disc, not incorrectly
+identified. Exact per-field byte boundaries weren't independently
+determined (every candidate field being zero makes the split unverifiable
+from this file's own content alone).
 
 ## Practical use
 
 Combine with [`eeu.cal`](eeu-cal-Country-Names)/
-[`eeu.cat`](eeu-cat-Country-Bounding-Boxes) for a 3-level administrative
-hierarchy (country → region → county), and with
-[`eeu.cty`](eeu-cty-and-Place-Search) for the 4th level down (city/
-locality) — though the exact cross-file key linking a `region_id` back to
-a specific country_id wasn't recovered this session.
+[`eeu.cat`](eeu-cat-Country-Bounding-Boxes) and `eeu.stt` (unopened) for a
+4-level administrative hierarchy (country → state → county → city), and
+with [`eeu.cty`](eeu-cty-and-Place-Search) for the city level itself.
 
 ## Reader code
 

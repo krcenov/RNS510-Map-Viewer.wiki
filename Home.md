@@ -83,12 +83,13 @@ Sizes are from the reference disc's extracted `db/` folder.
 | File | Size | Type | Status | Summary |
 |---|---|---|---|---|
 | `eeuz.pca` | 2.9 KB | FLAT_COMPRESSED | 🟡 | Decompresses to a small phoneme/name catalog (`EUROPE`, `AUSTRIA`, ...) — container cracked, content only skimmed. |
-| `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | 🟡 | Phonetic pronunciation catalog for CITY names (major places, multi-language) — record format cracked and validated at full file scale (649,956 records); the trailing field reliably groups a place's name variants across languages, but the value's own derivation is still open. [Details](eeuz-pct-Phonetic-City-Names) |
+| `eeuz.pct` | 15.7 MB | FLAT_COMPRESSED | ✅ | Phonetic pronunciation catalog for CITY names (major places, multi-language) — record format cracked and validated at full file scale (649,956 records); the trailing field is a `phonemeRoadOffset`/`phonemeRoadCount` pointer into `eeuz.prd`, naming that city's own road phonetics. [Details](eeuz-pct-Phonetic-City-Names) |
 | `eeu.abc` | 897 B | NOT_COMPRESSED | ✅ | "Alphabet" — the 125-character uppercase glyph repertoire used across every supported language, plus an 86-record table of 52 supported languages, each tagged with 1-3 of exactly 3 fixed flag-pairs (meaning not fully confirmed). [Details](eeu-abc-Alphabet-and-Languages) |
 | `eeu.aff` | 138 B | NOT_COMPRESSED | ✅ | "Affix" table — structurally fully cracked (1 record of 44 bytes), but that one record is all zero on this disc; plausibly a Hunspell-style affix-stripping rule set this dataset simply doesn't need. [Details](eeu-aff-Affix-Table) |
 | `eeu.cal` | 22.8 KB | NOT_COMPRESSED | ✅ | Multi-language country/continent name catalog — 484 records, every field explained and validated exhaustively (all 35 groups, not sampled). [Details](eeu-cal-Country-Names) |
 | `eeu.cat` | 759 B | NOT_COMPRESSED | ✅ | Per-country (+ Europe) real-world bounding-box table, same country numbering as `eeu.cal` — validated directly against real geography (Germany/Austria/Switzerland/Italy near-exact, 3 microstates correctly tiny). One unresolved anomaly (Denmark's western edge). [Details](eeu-cat-Country-Bounding-Boxes) |
-| `eeu.cny` | 400 KB | NOT_COMPRESSED | 🟡 | County catalog — real sub-national divisions (Italian provinces, Swiss canton districts, Greek prefectures), a level between `eeu.cal`'s countries and `eeu.cty`'s cities. Structure and content identity cracked; 2 numeric fields not fully explained. [Details](eeu-cny-County-Catalog) |
+| `eeu.cny` | 400 KB | NOT_COMPRESSED | ✅ | County catalog — real sub-national divisions (Italian provinces, Swiss canton districts, Greek prefectures), a level between `eeu.cal`'s countries and `eeu.cty`'s cities. `stateID` validated against real geography; `timeinfoID` is a plausible, schema-confirmed foreign key into `eeu.ti`, not independently confirmed. [Details](eeu-cny-County-Catalog) |
+| `eeu.mod` | 40 KB | NOT_COMPRESSED | ✅ | The disc's own **database schema dictionary** — names and orders every one of the 36 real tables/files on the disc, authored by tool `Arriba` 5.3. The single most valuable file examined this project; resolved several previously-open mysteries in other files. [Details](eeu-mod-Database-Schema) |
 
 ### Never examined
 
@@ -105,25 +106,31 @@ record-size candidates of 48, 19, and 176 bytes, are now cracked —
 [Country Names](eeu-cal-Country-Names),
 [Country Bounding Boxes](eeu-cat-Country-Bounding-Boxes), and
 [County Catalog](eeu-cny-County-Catalog) — all three candidates were
-exactly right.)
+exactly right. `eeu.mod`, also previously listed here, turned out to be
+the disc's own schema dictionary, not a data file at all — see
+[Database Schema](eeu-mod-Database-Schema); its own discovery gives every
+remaining file below a known, schema-declared field layout even though
+their bytes haven't been opened yet, noted per-file below. `eeu.pcl` is
+the one schema-declared file token that never got a real block in
+`eeu.mod` at all — a distinct, still-unexplained situation of its own.)
 
-| File | Size |
-|---|---|
-| `eeu.mod` | 40 KB |
-| `eeu.pcl` | 94 B (header only, no body) |
-| `eeu.pmc` | 16.3 MB |
-| `eeu.pmm` | 16.3 MB (identical size to `eeu.pmc`) |
-| `eeu.pmp` | 94 B (header only, no body) |
-| `eeu.pol` | 94 B (header only, no body) |
-| `eeu.pot` | 94 B (header only, no body) |
-| `eeu.si` | 195 KB |
-| `eeu.stt` | 79 KB |
-| `eeu.ti` | 485 B |
-| `eeu.tmc` | 25.8 MB |
+| File | Size | Known from `eeu.mod`'s schema |
+|---|---|---|
+| `eeu.pcl` | 94 B (header only, no body) | *(no block at all — not even declared empty, unlike `.pmp`/`.pol`/`.pot`)* |
+| `eeu.pmc` | 16.3 MB | `postalcodeListMergeCity` (13 fields) |
+| `eeu.pmm` | 16.3 MB (identical size to `eeu.pmc`) | `postalcodeListSeparate` (15 fields) |
+| `eeu.pmp` | 94 B (header only, no body) | `postalcodeListMergePostalcode` (13 fields) — empty on this disc |
+| `eeu.pol` | 94 B (header only, no body) | `postalcodeList` (17 fields) — empty on this disc |
+| `eeu.pot` | 94 B (header only, no body) | `postalcodeTree` (24 fields) — empty on this disc |
+| `eeu.si` | 195 KB | `seginfo` (36 fields) — real road-classification fields (`rank`, `class`, `toll_road`, `restclass`, `urban`, `paved`, ...); a likely lead for `eeu.rd`'s unresolved `bytes[1:5]` |
+| `eeu.stt` | 79 KB | `state` (26 fields) — the real "region/canton" table `eeu.cny`'s own `stateID` refers to |
+| `eeu.ti` | 485 B | `timeinfo` (30 fields) — timezone/start-date/duration; the real table `eeu.cny`'s own `timeinfoID` refers to |
+| `eeu.tmc` | 25.8 MB | `"tmc file"` (74 fields) |
 | `zone.cfg` | 81 B (plain-text config, not a `files.cfg` data file) |
 
 ## Other pages
 
+- [`eeu.mod` — Database Schema Dictionary](eeu-mod-Database-Schema) — the disc's own full table/field list, cross-cutting corrections to many other files
 - [Tile Geometry and Topology](Tile-Geometry-and-Topology) — how a rendered road polyline and its point-to-point connectivity graph are decoded from a tile
 - [Road Naming Join](Road-Naming-Join) — attaching real `eeu.rd` names to decoded tile geometry
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)
