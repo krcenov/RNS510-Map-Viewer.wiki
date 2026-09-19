@@ -116,6 +116,20 @@ elsewhere resolved several previously-open questions:
   ranges. The real `seginfoID` foreign key more likely lives on the
   MAP_COMPRESSED tile format's own segment records instead (see that
   page for the corrected lead).
+- **`eeuz.fea`'s own `feature` block is the single largest in the whole
+  schema** (~77 real fields) — a `MapHeader` (real bounding box +
+  parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
+  {offset, byteCnt, byteCntZip}` → `FeatureDataHeader` structure with
+  type-specific geometry (`line`/`poly`/`point`/`road`), each carrying
+  `delta_long`/`delta_lat` fields. `ParcelHeader`'s 3 uint32 fields
+  independently confirm and name the already-cracked 12-byte directory
+  index triple on [`eeuz.fea`'s own page](eeuz-fea-Place-Name-Gazetteer)
+  — found two different ways in the same session. The schema's
+  `delta_long`/`delta_lat` fields are also the most promising lead yet
+  for that file's own still-open coordinate problem (coordinates are
+  relative deltas, not absolute values) — though this sits in real
+  tension with that page's own "hash table, not a spatial grid"
+  finding, not yet reconciled. See that page for the full picture.
 
 ## What's not cracked
 

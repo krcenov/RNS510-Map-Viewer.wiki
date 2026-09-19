@@ -46,6 +46,36 @@ every one a genuine historical/foreign exonym for that same real city
 already validated via [`eeu.rd`](eeu-rd-Road-Routing-Graph) and
 [`eeu.cty`](eeu-cty-and-Place-Search).
 
+## The directory format — cracked (12-byte big-endian offset/length index)
+
+The ~11.7MB directory region divides exactly into 977,308 fixed 12-byte
+records plus an 8-byte trailer. **The crack**: each record is 3
+**big-endian** uint32 fields — `(offset, declen, complen)` — a keyed
+index into the file's own zlib entries, NOT little-endian and NOT a
+simple sequential/spatial array. Validated at scale: a dense 1,191-record
+run scores 1,008/1,191 (84.7%) exact byte-for-byte decompression-and-
+length matches; a random 5,000-record sample scores 1,478/5,000 (29.6%);
+searching for the LITERAL (offset, declen, complen) of 4 independently-
+verified real places (Mediterranean Sea, Iași, Bratislava, Nisyros) finds
+an exact, correctly-ordered 12-byte match every time. Two field-order
+variants exist (`[declen,complen,offset]` and `[offset,declen,complen]`)
+— a rotation, not a different encoding.
+
+**This is a hash/keyed index, not a spatial or sequential table**: 42.7%
+of consecutive records are byte-identical (collision/padding runs), only
+57% of values are distinct, and a directory table can index an entry far
+outside its own physical byte range (one table at 306–311MB indexes an
+entry at 363MB). 3 test cities (Turku, Trondheim, Oslo, all ~550MB) have
+no record in either located directory table at all — evidence of at
+least one more, unlocated directory-table-shaped region.
+
+**Also found**: this same 12-byte-record directory shape recurs *inside
+the payload* too — a full-file enumeration hit a 5,001,156-byte gap
+(exactly `416,763 × 12 + 0`) with the identical structural signature,
+most likely marking a section/region boundary. So this file is not
+`[header][one directory][one payload run]` — it embeds at least one more
+directory-shaped region mid-payload.
+
 ## What's NOT cracked
 
 - **Per-record coordinates.** Exhaustive scans for a plausible embedded
@@ -55,15 +85,53 @@ already validated via [`eeu.rd`](eeu-rd-Road-Routing-Graph) and
   both directly refuted, not just unconfirmed. A `.fea` entry can
   currently only be geolocated via its embedded name (cross-referenced
   against real-world geography or `eeu.cty`), not a stored position.
-- **The directory format.** The region divides exactly into 977,308 fixed
-  12-byte records plus an 8-byte trailer, but the natural 3×uint32
-  grouping doesn't produce a clean offset/count table. **Also found**: this
-  same 12-byte-record directory shape recurs *inside the payload* too — a
-  full-file enumeration hit a 5,001,156-byte gap (exactly
-  `416,763 × 12 + 0`) with the identical structural signature, most likely
-  marking a section/region boundary. So this file is not
-  `[header][one directory][one payload run]` — it embeds at least one
-  more directory-shaped region mid-payload, not yet mapped.
+- **How many directory/section-boundary regions exist in total**, and
+  what the small non-directory-shaped non-zlib gaps between ordinary
+  entries actually are.
+
+## A later session's new lead: `eeu.mod`'s own schema, in tension with the hash-table finding
+
+[`eeu.mod`](eeu-mod-Database-Schema)'s `feature` block (never checked
+against `eeuz.fea` specifically before) is the single largest in the
+whole schema — ~77 real fields, describing:
+
+```
+MapHeader{db_cover bbox, parcel_width/height/cnt_x/cnt_y/norm_x/norm_y grid,
+          feaType, scaleCnt, scales[]}
+  -> ParcelHeader{offset, byteCnt, byteCntZip}          -- 12 bytes!
+  -> FeatureDataHeader{category, type, flags, feaPointCnt, ...}
+     [geometry variant: line | poly | point | road, each with delta_long/delta_lat]
+```
+
+**`ParcelHeader{offset, byteCnt, byteCntZip}` independently confirms and
+names the already-cracked 12-byte directory triple above** — found two
+different ways in the same session (`offset`=`offset`, `byteCnt`=`declen`,
+`byteCntZip`=`complen`).
+
+**Tested and refuted**: the schema's `parcel_cnt_x`×`parcel_cnt_y`
+product, on the guess it should equal the directory's own 977,308-record
+count — `977,308 = 929 × 1,052` — neither value appears anywhere as a
+uint32 (either endianness) in the first 12MB of the file.
+
+**The single most actionable new lead, not yet tested**: the schema
+names `delta_long`/`delta_lat` as real per-geometry-point fields —
+coordinates in this format are RELATIVE deltas, not absolute values,
+directly explaining why the exhaustive absolute-coordinate search above
+found nothing. A future session should search for a small delta pair
+near an anchor (a parcel's own coordinate, or `eeu.cty`'s already-known
+real position for that place) rather than a standalone absolute value.
+
+**This is a genuine, unresolved tension, not a resolved contradiction**:
+the schema's parcel-grid/delta-coordinate design sits uneasily next to
+the independently well-evidenced "hash table, no locatable coordinate"
+finding above. Possible reconciliations, none tested: this disc's build
+may use only a subset of the schema's full generality (matching the
+pattern seen elsewhere, e.g. [`eeuz.pca`](eeuz-pca-Country-Phoneme-Catalog)'s
+always-zero `clusterOffset`/`clusterCount`); the schema's grid/coordinate
+fields may belong to the still-unlocated 3rd+ directory-table region
+covering Turku/Trondheim/Oslo; or the entries tested so far
+(Mediterranean Sea, Iași, ...) may be a `type`/`category` that doesn't
+carry the `point`/`road` geometry sub-structure at all.
 
 ## Practical fallback (validated, useful on its own)
 
@@ -72,9 +140,11 @@ walking with automatic (now escalating-window) gap recovery — reliably
 enumerates real entries across the whole file; `scan_names()` extracts the
 multi-language name table from any given entry. Together these are, right
 now, the only working way to enumerate and approximately geolocate
-`.fea` content (via names), without a byte-level directory crack.
+`.fea` content (via names), without a full coordinate decode.
 
 ## Reader code
 
 `research/feature_reader.py` (full validation numbers, every refuted
-hypothesis, and remaining candidate leads in its module docstring).
+hypothesis, and remaining candidate leads in its module docstring) —
+`decode_directory_table()`, `verify_index_triple()`,
+`find_index_record_for_offset()`, `enumerate_entries()`, `scan_names()`.
