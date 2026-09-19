@@ -2,7 +2,9 @@
 
 **Status: 🟡 Partially cracked** · 52.8 MB · NOT_COMPRESSED · A real
 "nearby street names" pointer mechanism is now cracked and validated for a
-0.36% subset of records; the common case remains open.
+0.36% subset of records; which records become that 0.36% is substantially
+narrowed (route-numbered roads strongly enriched); the common case's own
+`count` field remains open.
 
 A fixed per-record array parallel to `eeu.rd` — same 94-byte header, then
 one 6-byte record per road record, in the same order.
@@ -89,15 +91,66 @@ cells, over all 8,809,081 `eeu.rd` records, as a proxy for a literal
 `intersectionOffsetFile`) shows only a weak correlation with `count`
 (`r ≈ 0.04-0.15`).
 
+## A later session: which records become anchors, substantially narrowed
+
+**Tested and CONFIRMED (a real, strong, full-scale enrichment — not a
+clean 1:1 rule)**: anchor names were tested against a simple
+"route-code-like" pattern (short, mostly-numeric, optional 1-4 letter
+prefix — `B215`/`SP246`/`L1`/`SS18`/`331`-shaped). At FULL FILE SCALE:
+
+| | route-like | total | % |
+|---|---|---|---|
+| All `eeu.rd` records | 528,463 | 8,809,081 | 6.00% |
+| Anchor records | 14,031 | 31,318 | **44.80%** |
+| Non-anchor records | 514,432 | 8,777,763 | 5.86% |
+
+Anchors are **7.5x more likely** to have a route-code-like name — a
+real, large, full-scale-confirmed signal, visually obvious on
+inspection (a random 40-anchor sample: `B215`, `SP246`, `L551`, `L1`,
+`T1810`, `SS18`, `N23`, `B96`, `L675`, interleaved with genuine
+settlement/street names like `POBEDY`, `CHERNOMORSKIY`, `ROMA`,
+`ALEXANDRU IOAN CUZA`).
+
+**But NOT a clean 1:1 rule**: of the 528,463 route-like-named records in
+the whole file, only **2.66%** (14,031) are anchors — "has a route-code
+name" is far from sufficient alone. Combined with the already-confirmed
+geographic clustering and "anchor's own name almost never inside its
+own list" findings above, the most consistent picture: anchors are a
+curated, DEDUPLICATED subset — roughly one anchor per distinct
+real-world route/road identity, not one per `eeu.rd` SEGMENT (a single
+real route like `B215` gets many separate segment records along its
+length, only a small fraction of which become the area's anchor). The
+exact selection rule (which segment of a multi-segment route gets
+picked, and what determines the remaining ~55% of settlement-name
+anchors) is still not recovered.
+
+## A later session's 3rd `count` cross-reference, tested and refuted
+
+`eeuz.rl`'s own per-`eeu.rd`-index reference count (the
+[road name-search catalog](Name-Search-Catalog-rt-rl-prl)'s cracked
+`.rl` `bytes[0:4]` "candidate index into `eeu.rd`" field, built the same
+way as the `eeu.il`-reference-count correlation above — `np.bincount`
+over all 46,432,934 `.rl` records) shows, if anything, a slightly
+NEGATIVE correlation with the common-case `count` (`r ≈ -0.08` over all
+8,809,081 records) — weaker than even the weak `eeu.il` signal (`r ≈
+0.21`), and the wrong sign to be the same underlying quantity. `.rl`
+covers a much larger fraction of `eeu.rd` (95.0%, 8,372,058/8,809,081
+records referenced at least once) than `.il` (8.4%, 739,211 records) —
+consistent with `.rl` being a broad name-search index unrelated to
+whatever `count` is actually counting.
+
 ## Still open
 
 1. **The common-case `count`'s exact meaning** beyond the `eeu.il`-
-   reference-count correlation above. Its real range is 0–255, heavily
-   skewed toward small values (2/1/3/0/4 are the 5 most common, >70% of
-   records combined).
-2. **Which ~31,318 of 8.8M records become anchors** isn't recovered — not
-   a clean 1:1 with [`eeu.cty`](eeu-cty-and-Place-Search)'s 79,738
-   top-level settlements either.
+   reference-count correlation above (now 3 hypotheses tested: `eeu.il`
+   reference count — weak positive; local road density — weak; `eeuz.rl`
+   reference count — weak negative, refuted). Its real range is 0–255,
+   heavily skewed toward small values (2/1/3/0/4 are the 5 most common,
+   >70% of records combined).
+2. **The exact anchor-selection rule** beyond the route-number
+   enrichment above — which specific segment of a multi-segment route
+   becomes the anchor, and what determines the remaining ~55% of
+   settlement-name anchors.
 3. **`type`'s exact bit-level meaning** beyond the 0x80-vs-{0,1}
    discriminator (rare 129–255 outliers on the common-case side, and 2-7
    on a few confirmed anchors, aren't individually explained).
@@ -109,5 +162,5 @@ cells, over all 8,809,081 `eeu.rd` records, as a proxy for a literal
 
 `research/iof_reader.py` — `read_iof_records()`, `analyze_iof()`,
 `anchor_indices()`, `parse_il_entry()`, `nearby_street_entries()`,
-`il_reference_counts()`. Full methodology and every validation number
-are in its module docstring.
+`il_reference_counts()`, `is_route_like_name()`. Full methodology and
+every validation number are in its module docstring.
