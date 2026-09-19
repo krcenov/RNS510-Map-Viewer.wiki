@@ -136,22 +136,63 @@ Given any `(table_code, location_index)`, that location's exact byte
 range in BOTH ALERT-C directions is now directly computable, with zero
 guessing.
 
-## NOT YET cracked: the bulk region's own content
+## A later session: `chain_count` cracked, and the 7-byte-minimum `segment_chain` shape confirmed exactly
 
-What's actually INSIDE each now-exactly-known byte range remains open.
 Individual locations are small (single digits to a few dozen bytes) and
 `eeu.mod`'s own nested schema for them
 (`segment_chains_for_one_location: chain_count, total_no_of_chains,
 no_of_internal_chains, segment_chains[] -> segment_chain: {start,
 vseg_id, side, no_of_segments, exception{...}, exploration_points[]}`)
-is considerably deeper than the flat offset index just cracked —
-variable-length nested arrays, not another fixed-shape table. Plausible
-small structure was spotted (a recurring leading byte consistent with a
-small `chain_count`) but not confirmed — left for a future session.
+is considerably deeper than the flat offset index above — variable-
+length nested arrays, not another fixed-shape table.
+
+**CRACKED: byte 0's low nibble = `chain_count`, confirmed by an EXACT
+integer formula, not just a trend.** Grouping every non-empty location
+record by byte 0's low nibble and taking each group's own MINIMUM
+record size:
+
+| low nibble | n | min size | `1 + n×7` |
+|---|---|---|---|
+| 1 | 724,059 | 8 | 8 ✓ |
+| 2 | 493,817 | 15 | 15 ✓ |
+| 3 | 691 | 22 | 22 ✓ |
+| 4 | 83 | 29 | 29 ✓ |
+| 6 | 8 | 43 | 43 ✓ |
+
+Exact match on every group tested (the one gap, low_nibble=5 with only
+29 samples, missed the true minimum by 1 byte — a sampling gap, not a
+contradiction). This confirms a fixed 1-byte record header and a 7-byte
+MINIMUM footprint per `segment_chain` (reached at 0 `exploration_
+points`) — mean size also grows roughly linearly with `chain_count`
+(10.4, 19.5, 28.8, 39.4, 50.8, 57.5 bytes for nibble 1-6).
+
+**Byte-level characterization (statistical, NOT bit-pinned) of the
+minimal 7-byte `segment_chain`**, from 26,220 real `chain_count=1`,
+exactly-8-byte-total records:
+
+- byte 0: only 2 distinct values (1, 17) — low nibble=`chain_count`,
+  bit 4 a 2nd flag, set on 12.4% of records
+- bytes 1-3: high entropy — candidate `start`/`vseg_id`
+- byte 4: heavily bimodal, 18 or 146 (=18|0x80) in >96% of records —
+  bit 7 a real flag (candidate `side`)
+- byte 5: power-law distributed, 81% == 1 — matches real-world
+  `no_of_segments` (most chains cover exactly 1 road segment)
+- byte 6: ALWAYS 0 across all 26,220 samples
+
+**Tested and REFUTED**: byte 6 as a literal `exploration_points` count
+that should vary with a record's own extra length past the 8-byte
+minimum — checked across 59,942 real `chain_count=1` records with extra
+length 0–47 bytes, byte 6 is constant 0 in every case. Whatever encodes
+exploration-point count isn't a simple fixed-position byte there.
+
+None of this reaches the same standard as this disc's fully bit-pinned
+fields elsewhere (e.g. [`eeu.si`](eeu-si-Segment-Classification-Table)'s
+`rank`/`class`/`divided`) — a real, statistically strong outer-shape
+characterization, not an individually-confirmed bit-level layout.
 
 ## Reader code
 
 `research/tmc_reader.py` — `read_tmc_directory()`,
 `read_location_offset_arrays()`, `location_byte_range()`,
-`read_location_chain_bytes()` (hands back the exact raw, not-yet-decoded
-bytes for any location, ready for the next pass).
+`read_location_chain_bytes()` (hands back the exact raw bytes for any
+location), `chain_count()` (the cracked chain-count field).
