@@ -20,7 +20,9 @@ Run with `py rns510_map_viewer.py`.
   (ground-truth connectivity data, false-edge reports). A point pick also
   now shows **"nearby streets"** — the real street names from the
   nearest [`eeu.iof`](eeu-iof-Parallel-Road-Array) "anchor" record's own
-  `eeu.il`-based list, if one exists within ~3.3km of the click.
+  `eeu.il`-based list, if one exists within ~3.3km of the click. A real
+  **POI icon** is checked first of all — a click on one shows its real
+  name and category in the status bar.
 - A simulated Address Entry screen (Country → City → Street, live
   per-letter narrowing) built on
   [`eeu.ctr`](eeu-ctr-Country-Table)/[`eeu.cty`](eeu-cty-and-Place-Search)/
@@ -47,12 +49,24 @@ thousand points.
 
 ## Full changelog
 
-This tool has gone through many iterations (v1 → v21+), each one
+This tool has gone through many iterations (v1 → v22+), each one
 documented with real before/after numbers, root-caused bugs, and
 validation evidence. See the main README's **§10 "Map viewer
 (visualization/validation tool)"** section for the complete history.
 
-**Latest ("v20 → v21")**: real POI category icons, not plain dots.
+**Latest ("v21 → v22")**: POI click-to-identify — the natural next gap
+once real icons landed ("v20 → v21"): clicking one did nothing. A real
+POI icon is now checked FIRST in the click-to-identify flow (wider pick
+radius than a road dot, matching a real 34×39 icon's on-screen size),
+searching the EXACT set the last redraw actually drew after decluttering
+— so a click can only ever hit something visible — and shows the real
+name/category in the status bar. Verified with real running-app tests:
+a click on a real rendered POI reports its name/category correctly
+(including `"(unnamed)"` for the many real POIs with no `Name`), and a
+click in genuinely empty space correctly falls through with no false
+positive.
+
+**Also this session ("v20 → v21")**: real POI category icons, not plain dots.
 `POI.DB3`'s own icon schema — `PoiPartition.Icon_ID` →
 `Image_BaseAttributes` → `Image_ImageBlob_Relation` →
 `ImageBlob.ImageData` — turned out to be real, standard 34×39 PNG files
