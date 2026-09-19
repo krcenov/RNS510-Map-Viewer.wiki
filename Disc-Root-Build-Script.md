@@ -101,12 +101,39 @@ project's firmware-only finding that the real client only ever calls a
 fixed catalog of precompiled, parameterized statements, never arbitrary
 SQL.
 
-**Not cracked**: `Poi_BaseAttributes.Coordinate` is a single 64-bit
-integer, not this disc's usual `/100000`-scaled int32 lon/lat pair.
-Tested and refuted: splitting it into two int32 halves (either byte
-order) produces no plausible degree values, including against the
-8-byte `POS` field hint from `tpd/`'s own index tables below — likely a
-Hilbert/Morton space-filling-curve index or other proprietary encoding.
+**`Coordinate` — CRACKED (a later session)**: a 64-bit integer, not this
+disc's usual `/100000`-scaled int32 lon/lat pair (splitting it into two
+int32 halves, tested earlier, produces no plausible degree values) —
+but the originally-flagged leading candidate, "a Hilbert/Morton
+space-filling-curve index", turned out to be exactly right:
+
+```
+u = Coordinate & 0xFFFFFFFFFFFFFFFF      # reinterpret signed -> unsigned
+x = deinterleave(u, start_bit=0)          # even bits -> raw longitude
+y = deinterleave(u, start_bit=1)          # odd bits  -> raw latitude
+lon = x / 2**32 * 360.0 - 180.0
+lat = y / 2**32 * 360.0 - 180.0           # SAME 360-based scale as lon, not ±90
+```
+
+Found by joining `Poi_BaseAttributes` → `Poi_AddressAttributes` →
+`String_BaseAttributes` on a real city name (`'SOFIA'`) and noticing
+every one of that city's own `Coordinate` values shares an unmistakable
+high-bit prefix when printed unsigned — exactly a Morton code's
+spatial-locality signature.
+
+**Validated at 2 precision levels**: a broad 18-city sweep (Stockholm
+to Athens, Moscow to Zagreb) lands every city within a fraction of a
+degree of its real center; 2 individually-known real landmarks found by
+NAME — Fiumicino (Rome's airport town) and a POI literally named `"R7
+DOLGOSROCHNAYA PARKOVKA DOMODEDOVO"` (Domodedovo/Moscow airport's own
+long-term parking) — both decode within **~0.01–0.03° (1–3km)** of
+their real published coordinates. **Confirmed at bulk scale**: 10,000
+real POIs (2,000 each from 5 spread-out cities) decoded and checked
+against each city's own real, padded metro bbox — **9,988/10,000
+(99.9%) land inside the correct real bbox**. `research/poi_db_reader.py`'s
+`decode_coordinate()` implements this — not yet bit-exact to this
+disc's usual precision standard, but correct in shape, sign, and bulk
+placement.
 
 ## `telemat/tmc2/` — config and event-text content cracked, binary tables identified but not fully decoded
 
