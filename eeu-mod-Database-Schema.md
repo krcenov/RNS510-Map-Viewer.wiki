@@ -244,10 +244,22 @@ elsewhere resolved several previously-open questions:
   nearly identical signatures, while another confirmed divided road
   (A1) looks completely different from both. Real, honest result using
   precise ground truth — the parser structure itself is still real,
-  it's just not `divided` that this particular signal tracks. See
-  `research/map_compressed_reader.py`'s `decode_topology()` docstring
-  for the full account, including all 9 ground-truth points gathered
-  this session, for a future session to reuse.
+  it's just not `divided` that this particular signal tracks.
+  **A different signal from the same parser, tried right after — the
+  most promising lead in this file region so far**: whether an 8-byte
+  record's `byte2` or `byte3` is EXACTLY ZERO. `A1` and `Hemus` (both
+  CONFIRMED divided, precise matches) show it on 0 of 273 combined
+  8-byte records (0.0%, exactly); `A6` (CONFIRMED non-divided) shows it
+  on 11 of 89 (12.4%); a 3rd, less-certain sample (`A2-west`, imprecise
+  tile match) shows 96 of 137 (70.1%) — same qualitative direction
+  (nonzero), higher magnitude. A real presence/absence pattern, not
+  just a magnitude shift — but NOT yet a crack, since only 2 tiles have
+  both a precise match and confirmed status. One more precisely-matched
+  divided-road ground-truth point would confirm or break the "0.0% is a
+  hard rule" hypothesis. See `research/map_compressed_reader.py`'s
+  `decode_topology()` docstring for the full account, including all 9
+  ground-truth points gathered this session, for a future session to
+  reuse.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
