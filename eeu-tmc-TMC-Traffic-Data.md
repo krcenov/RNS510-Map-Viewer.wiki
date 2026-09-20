@@ -17,7 +17,18 @@ diff of every `dbal/V0*/DBAL.OUT`**: both files coexist in ALL 5 DBAL
 versions, refuting the earlier guess that the on-disc TMC format
 changed between DBAL releases; `_deprecated` more likely means a
 legacy/alternate encoding kept for backward compatibility, see the
-`dbal/` page for the full 5-version diff).
+`dbal/` page for the full 5-version diff). **Independently confirmed a
+2nd way, a still-later session, from the FIRMWARE side** (a separate
+factory firmware disc the user provided): the firmware's own embedded
+debug strings name the real versioned accessor pair directly,
+`db_tmc_all_headers_V003` (current) and `db_tmc_all_headers_
+deprecated_V005` (deprecated), plus `db_tmc_seg_V003` — i.e. `_V003`/
+`_V005` are real ON-DISC TMC FORMAT VERSION numbers the firmware's own
+`dbaLib` code branches on per-disc, not DBAL BUILD versions — the same
+conclusion the 5-version diff already reached, now confirmed directly
+from the accessor names themselves. See the main README §2.6 (firmware
+findings, out of scope for this map-disc-focused wiki) for the full
+firmware-side picture.
 
 ## `eeu.mod`'s real schema for this table
 

@@ -141,7 +141,20 @@ elsewhere resolved several previously-open questions:
   obvious garbage after the first few records — exact byte-consumption
   alone isn't a strong enough test here, unlike other cracks this
   project has made. See `research/map_compressed_reader.py`'s
-  `decode_topology()` docstring for the full writeup.
+  `decode_topology()` docstring for the full writeup. **A later session,
+  from the FIRMWARE side** (a separate factory firmware disc the user
+  provided, `research/swl_5238_reader.py`): the running application's own
+  embedded debug strings directly confirm this field group is real and
+  actively used, naming exact versioned accessor functions —
+  `db_seg_rank_V004`, `db_seg_speed_V004`, `db_seg_tunnel_V004`,
+  `db_seg_node_V004`, `db_seg_unique_vid_V005`,
+  `db_seg_plural_junction_V005`,
+  `db_seg_is_part_of_freeway_intersection_V005`, and an EXACT name match
+  for `eeu.mod`'s own fields, `db_seg_marker_left_V004`/
+  `db_seg_marker_right_V004`. Strong independent confirmation the field
+  names are real, not just an authoring-tool convention — but their own
+  compiled code wasn't located or disassembled (same load-base wall),
+  so this remains a confirmed lead, not a byte-offset crack.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader

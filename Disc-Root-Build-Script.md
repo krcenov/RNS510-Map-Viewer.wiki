@@ -348,6 +348,24 @@ directly, while `CPhonemeNAFileReaderHandler`/`CPhonemeNAFlashHandler`/
 American disc family — strong evidence the phoneme *data format
 itself*, not just the handler class, differs between EU and NA discs.
 
+### Confirmed from the FIRMWARE side, a still-later session
+
+The user provided a separate factory firmware disc (out of scope for
+this map-disc-focused wiki — see the main README §2.6 for the full
+picture). Its application image embeds the `dbaLib` runtime's own real
+log strings, directly confirming the dynamic-loading mechanism the
+5-version diff above already implies: `"dbaLib: best matching dbal.out
+version on DVD: V%03d_%03d"`, `"now unload DBAL version: V%03d_%03d"`,
+etc — the firmware detects which DBAL version the inserted disc
+requires, searches `dbal/` for a matching (or best-compatible)
+`V0NN_0MM/DBAL.OUT`, and dynamically loads/unloads it as discs are
+swapped. A catalog of 77 real, versioned `db_*_V0NN` accessor function
+names was also found there, independently confirming several field
+names this wiki could previously only cite from `eeu.mod`'s own
+authoring-tool schema — see
+[`eeu.mod`](eeu-mod-Database-Schema) and
+[`eeu.tmc`](eeu-tmc-TMC-Traffic-Data) for the specific accessor names.
+
 ## `tpd/` (1,443 files, the largest disc-root area) — cracked at the system level
 
 `nscWeu_eue_20190607/INFO25.PSC` is a real, self-documenting config
