@@ -217,6 +217,22 @@ one, and its exact code table, was NOT identified. Documented here as a
 genuine, not-yet-workaroundable wall (2 concrete simple hypotheses
 tried and cleanly refuted with real evidence), not an abandoned lead.
 
+**A later session, from the FIRMWARE side** (the same separate factory
+firmware disc — see the main README §2.6, out of scope for this map-
+disc wiki): its embedded debug strings reveal a real, complete
+`LanguageTable`/`TokenTable`/`NodeTokenEntity` subsystem —
+`SortTokenTable`, `FindLongestInTokenTable`, `AddTokenEntity`, and a
+real `decode()` deserializer — architecturally exactly the kind of
+longest-match dictionary tokenizer that would produce this "missing
+leading characters" pattern. Caveat: its real source path is
+`naviservice/voicegeneral/SentenceAssembler.cpp`, the turn-by-turn
+VOICE-GUIDANCE sentence assembler — a different (though it does have
+its own `AddTmc`/`GetTmc`/`SetTmc` methods, so TMC content flows
+through it when spoken aloud) resource from `.et`'s own raw phrase
+table. Upgrades this wall from "unknown scheme" to "very likely a
+dictionary/token-table scheme, real precedent exists in this exact code
+area" — without closing it.
+
 `.lt` files (real per-country binary ALERT-C location tables) were
 identified by naming convention and structurally examined (no clean
 small fixed-record width found, consistent with the real format's own
