@@ -274,6 +274,32 @@ elsewhere resolved several previously-open questions:
   `decode_topology()` docstring for the full account, including all 9
   ground-truth points gathered this session, for a future session to
   reuse.
+- **`mp0`'s own tail — first real crack, a later session.** The
+  Vladimir Bashev tail (14,393 bytes) is NOT one uniform structure — it
+  splits into distinct zones. A dominant recurring 2-byte tag (`f1 44`,
+  found in ~1 of every 15 bytes overall) marks a middle zone (tail bytes
+  3,788-12,312, 8,524 bytes) with a real, exhaustively-validated record
+  format: 7 bytes normally (`[tag][0x44][0x00][idx: u16 LE][subidx][
+  value]`), 11 bytes for a "special" case with 4 extra bytes inserted
+  right after the constant `0x00` — directly analogous to `mg4`'s own
+  bigger junction records. Proved via a backward dynamic program (every
+  position must reach the zone's own exact end through a chain of 7s
+  and 11s, or fail entirely — no partial credit): **949 records, exact,
+  zero-leftover coverage of the whole 8,524-byte zone** (477 width-7 +
+  472 width-11). `idx` climbs steadily through exactly 3 resets,
+  matching this tile's 3 real, named streets (Vladimir Bashev/
+  Svetlostruy/San Martin) one-for-one — strong independent confirmation
+  `idx` is a genuine per-street running counter, with street boundaries
+  encoded purely by the counter resetting (no separate header needed to
+  detect them). Paired `subidx=0`/`subidx=1` records sharing the same
+  `idx` show correlated `value` bytes, the shape of a forward/backward
+  attribute pair — the real-world meaning of `value` is not yet
+  identified. The tail's other 2 zones (bytes 0-3,788 and
+  12,312-14,393) remain uncharacterized; zone 3 looks structurally
+  different again (no `0x44` tag, a different climbing-index shape).
+  Full writeup: `research/map_compressed_reader.py`'s `decode_topology()`
+  docstring, "FIRST REAL CRACK of a chunk of `mp0`'s own tail
+  structure".
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
