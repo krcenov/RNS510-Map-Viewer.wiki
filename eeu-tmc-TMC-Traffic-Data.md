@@ -10,9 +10,14 @@ The last "genuinely unexplored" NOT_COMPRESSED file on the disc,
 cracked using ground truth found via
 [`config/create_cd`](Disc-Root-Build-Script): `telemat/tmc2/
 TMCCONFIG.ini` confirmed this disc's real ALERT-C/TMC conventions, and
-`dbal/`'s own embedded source-file list independently confirms the real
-handler is named `db_tmc.cpp` (plus a `db_tmc_deprecated.cpp` twin,
-suggesting the format changed between DBAL versions).
+[`dbal/`](Disc-Root-Build-Script)'s own embedded source-file list
+independently confirms the real handler is named `db_tmc.cpp` (plus a
+`db_tmc_deprecated.cpp` twin — **CORRECTED, a later session's 5-version
+diff of every `dbal/V0*/DBAL.OUT`**: both files coexist in ALL 5 DBAL
+versions, refuting the earlier guess that the on-disc TMC format
+changed between DBAL releases; `_deprecated` more likely means a
+legacy/alternate encoding kept for backward compatibility, see the
+`dbal/` page for the full 5-version diff).
 
 ## `eeu.mod`'s real schema for this table
 

@@ -188,8 +188,10 @@ first ~20KB for short ASCII-digit runs finds a real sequence of small,
 mostly-ascending integers (117, 118, 225, 259, ..., up to 951) —
 consistent with real ALERT-C Location Code (LCD) point numbers, and
 `dbal/`'s own embedded source list below names BOTH `db_tmc.cpp` AND
-`db_tmc_deprecated.cpp` — suggesting the on-disc TMC format changed
-between DBAL versions. Not cross-checked further.
+`db_tmc_deprecated.cpp` — **CORRECTED, a later session's 5-version
+diff**: both files coexist in ALL 5 DBAL versions, refuting the earlier
+guess that the on-disc TMC format changed between DBAL releases (see
+the `dbal/` section below). Not cross-checked further.
 
 ## `speech/` — identity and metadata cracked, voice binaries not decoded
 
@@ -256,6 +258,56 @@ wiki: `alle_DbNavRbg3057_vw_split_mp0`, `alle_dbal_DbNavRbg3119_
 house_number_opt`, `alle_DbNavRbg2825_intersection_roundabout`,
 `alle_tmc_exit_fix`, and `lupa_dbal_DbNavRbg3501_RNS510_
 wrong_phoneme_Dummy_V10` (literally naming "RNS510").
+
+### 5-version diff — CRACKED (a later session, prompted by a direct "did we check this folder?" re-verification): a real, dated architectural history across all 5 DBAL builds
+
+Per-version printable-string counts grow monotonically (4208 → 4405 →
+4600 → 4780 → 4802 for V006_047 → V010_015), and distinct `.cpp`/`.h`
+basename counts likewise (109 → 112 → 124 → 128 → 128) — confirming
+these are 5 real successive builds, not 5 unrelated ones. A
+"first-appears-in-version" diff over every real source basename:
+
+| Version | Files added | What they are |
+|---|---|---|
+| V006_047 | 160 (baseline) | not individually diffed |
+| V007_038 | +4 | `corridorroadstorage.h`, `db_condition.cpp`, and **`db_postalcode.cpp`/`.h` — postal codes were added in V007, absent from V006's own baseline** |
+| V008_704 | +36 | A whole aspect/event/listener-proxy observer-pattern framework in one jump (`displaylanguagechangedaspect.h`/`...event.h`/`...listenerproxy.h`, same triple for voice language and unit-of-measurement, plus `aspect.h`/`aspectregistry.h`/`modeltask.h`/`taskstate.h`/`mapjobqueue.h`/`maploader.h`) — real UI-settings-change plumbing (language/units) reaching into DBAL without a restart. Also: the `CPhonemeEUHandler`/`CPhonemeNA*Handler` class family (see below), `CCatalogListAllData.cpp/.h` |
+| V009_038 | +25 | A real "navmedia" disc/media-management subsystem: `navmediacoverage.h`, `navmediavendor.h`, `navmediapartnumber.h`, `navmediarequestcopydatabase.h`, `navmediaselectmedia.h`, etc (real path `...\api\media\types\media\navmedia*.h`) — directly relevant to this disc's own `DBINFO.TXT`/`cdrom.toc` part-number metadata (VW `1T0051859AR`); this is where the firmware gained the ability to manage/compare MULTIPLE map discs, not just read one. Also `guidancejunctionviewinfo.h`, independently confirming [`eeu.mod`](eeu-mod-Database-Schema)'s own `intersection_view`/`junction_view` schema fields were a V009-era addition |
+| V010_015 | +1 | `routepath_coordhashtable.h` (real path `...\navicore\common\dataobjects\routepath_coordhashtable.h`) — a coordinate-keyed hash table over route-path segments, found beside `segment.h`/`navigationimage.h` and 2 real error strings (`"itemsEqual(), headPosition/tailPosition, getNodePosition failed!"`). Not yet linked to any specific on-disc table |
+
+**The "generic corridor" subsystem — REMOVED at exactly the V007→V008
+boundary**, the same release that added the aspect/event framework
+above. A full V010_015-vs-V006_047 file diff found 65 additions and 11
+REMOVALS; all 11 belong to one real subsystem under real source path
+`K:\siemens\...\genericcorridor\{corridorhelpers,corridormain,
+corridorstorages}\...` (note the `K:` drive — every other path in this
+file uses `J:`, a different build-machine mapping for this one, older
+subtree): `corridorbackend.h`, `corridorcatalogstorage.h`,
+`corridorcitylistrecord.h`, `corridorcityrecord.h`, `corridorconfig.h`,
+`corridorfrontend.h`, `corridorhelpers.h`, `corridorlitree.h`,
+`corridormp0storage.h`, `corridorobjectpool.h`, `corrstatus.h` — present
+in BOTH V006_047 and V007_038, gone from V008_704 onward. A 12th related
+file, `corridorroadstorage.h`, was actually ADDED in V007_038, one
+version before the whole subsystem was cut. Two real runtime strings
+confirm it was a genuine working feature: `"Unsupported request in
+corridor mode (dir=%d, catID=%d, count=%d)!"` and `"MP0Storage:
+constructor:oslib_MutexCreate failed"` — and `corridormp0storage.h`
+directly references [`eeuz.mp0`](MAP_COMPRESSED-Tiles-mp0-mg1-mg4),
+suggesting "corridor mode" was a route-corridor predictive tile-prefetch
+cache, later removed and presumably replaced by V008_704's
+`mapjobqueue.h`/`maploader.h` job-queue abstraction.
+
+**The V008_704 phoneme classes are a real, dated EU/North-America
+architectural split**, confirmed via mangled C++ symbols naming an
+actual `dbal::phonemes::` namespace
+(`Q34dbal8phonemes17CPhonemeEUHandler` = `dbal::phonemes::
+CPhonemeEUHandler`). This disc's own family, `CPhonemeEUHandler`, reads
+[`eeuz.pca`/`.pct`/`.prd`/`eeu.pcl`](eeuz-pca-Country-Phoneme-Catalog)
+directly, while `CPhonemeNAFileReaderHandler`/`CPhonemeNAFlashHandler`/
+`CPhonemeNAFlashFile` use a completely different "flash file"
+(`loadPhonemeFileFlashMemory`) code path for the (never-seen-here) North
+American disc family — strong evidence the phoneme *data format
+itself*, not just the handler class, differs between EU and NA discs.
 
 ## `tpd/` (1,443 files, the largest disc-root area) — cracked at the system level
 
