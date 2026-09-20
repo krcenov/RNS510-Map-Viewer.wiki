@@ -3,8 +3,18 @@
 **Status: ✅ Mostly cracked** · MAP_COMPRESSED
 
 The actual map-rendering tile layers. `mp0` = most detailed/primary,
-`mg1`→`mg4` = progressively generalized for lower zoom levels (plausible
-by size/naming, not formally proven). Sizes on the reference disc:
+`mg1`→`mg4` = progressively generalized for lower zoom levels. **CONFIRMED,
+a later session, directly from the real RNS510 unit's own on-screen
+behavior** (the user has the actual hardware running this exact disc):
+each layer is a real ROAD-CLASS tier, not just a generic "less detail"
+simplification — `mg4`=highways, `mg3`=main roads, `mg2`=boulevards,
+`mg1`=main streets, `mp0`=everything else (local/residential streets and
+smaller roads). Directly validated: a real A1/Trakia motorway segment
+near Sofia is present in `mg4`, but a real local one-way street
+(Vladimir Bashev, Sofia) is NOT present anywhere near its own real
+coordinates in `mg4` (nearest-anchor match landed ~6-7km away) — only
+found in `mp0`, exactly matching this hierarchy. Sizes on the reference
+disc:
 
 | File | Size | Tiles (geo-indexed) |
 |---|---|---|
