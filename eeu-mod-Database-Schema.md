@@ -256,7 +256,21 @@ elsewhere resolved several previously-open questions:
   just a magnitude shift — but NOT yet a crack, since only 2 tiles have
   both a precise match and confirmed status. One more precisely-matched
   divided-road ground-truth point would confirm or break the "0.0% is a
-  hard rule" hypothesis. See `research/map_compressed_reader.py`'s
+  hard rule" hypothesis. **Refined, same session**: a systematic
+  per-byte sweep found bytes 1, 2, AND 3 (not just 2/3) each
+  independently show this exact 0.0% pattern; byte4's own small "leak"
+  on `A1` turned out to be numeric coincidence, not real signal — the
+  refined signal is bytes 1-3 specifically. A specific semantic
+  explanation (turn restrictions at real intersections) was tested
+  against this project's own already-cracked local topology/junction
+  data and CLEANLY REFUTED — junction-dense tiles showed LESS signal,
+  not more. **A genuine POSITIVE crack**: the trailing "value" field
+  (bytes 4-7) is very likely `eeu.mod`'s own named `length` field — a
+  real distance in DECIMETERS, confirmed by comparing its distribution
+  against real point-to-point distances from this project's own
+  already-cracked coordinate geometry (maximum values match within
+  1-5% on 2 independent tiles) — the first field this project can
+  actually NAME in this record. See `research/map_compressed_reader.py`'s
   `decode_topology()` docstring for the full account, including all 9
   ground-truth points gathered this session, for a future session to
   reuse.
