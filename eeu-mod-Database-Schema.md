@@ -154,7 +154,17 @@ elsewhere resolved several previously-open questions:
   `db_seg_marker_right_V004`. Strong independent confirmation the field
   names are real, not just an authoring-tool convention — but their own
   compiled code wasn't located or disassembled (same load-base wall),
-  so this remains a confirmed lead, not a byte-offset crack.
+  so this remains a confirmed lead, not a byte-offset crack. **A direct
+  attempt to recover the load base was then made and REFUTED**: no
+  `\x7fELF` magic survives anywhere in the 0-24MB region, and a `lis`/
+  `addi` string-cross-reference scan (39,715 candidate absolute-address
+  pairs, tested against 7 known accessor-name strings including
+  `db_seg_marker_left_V004` itself) found no consistent load base — each
+  string's own top candidates are unrelated to every other string's.
+  Most likely explanation: these are DWARF-`.debug_str`-like debug-only
+  strings, structurally never referenced by executing code — a real,
+  structural dead end for this technique, not an unexplored gap. See
+  `research/swl_5238_reader.py` for the full writeup.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
