@@ -16,6 +16,17 @@ without scanning the whole 590MB road file.
   session).
 - The remaining 7 prefix bytes are unresolved. When the GUI tool appends a
   new `.il` entry, they're best-effort copied from a nearby similar entry.
+  [`eeu.mod`](eeu-mod-Database-Schema)'s own schema names one of them a
+  `vnodeID` ("virtual node id") field — a promising lead for the
+  long-standing GLOBAL routing-graph topology node-id↔coordinate mapping
+  problem (distinct from the already-cracked per-tile local vertex
+  adjacency). **A later session, from the firmware side** (README §2.6):
+  found a complete, real, named resolution pipeline for this exact id —
+  `db_vid_get_map_id_V000`/`db_vid_get_pcl_id_V000` → `db_find_node`/
+  `db_node` → a real `VNode` struct → `readNodeMP0` reads it from an
+  `.mp0` MAP_COMPRESSED tile. Names only, byte-level encoding of
+  `vnodeID` itself still unrecovered — see the `eeu.mod` page and
+  `research/swl_5238_reader.py` for the full writeup.
 
 ## Practical notes
 

@@ -99,7 +99,23 @@ elsewhere resolved several previously-open questions:
   "virtual node id" reference, and a promising, **not yet pursued** lead
   for the long-standing topology node-id↔coordinate mapping problem,
   since the MAP_COMPRESSED tile schema independently references
-  `left_node`/`right_node` on its own segment records.
+  `left_node`/`right_node` on its own segment records. **A later
+  session, from the FIRMWARE side** (the separate factory firmware disc
+  — README §2.6, out of scope for this wiki): found a complete, real,
+  NAMED resolution pipeline for exactly this — `db_vid_get_map_id_V000`/
+  `db_vid_get_pcl_id_V000` ("vid" = virtual id) resolve a vnodeID to its
+  owning map/parcel; `db_find_node`/`db_node(i_toNode, &vNode)` then
+  loads the real `VNode` struct (confirmed field `vsegIDs[]`);
+  `readNodeMP0__9RoutePathUiR5VNode` reads a `VNode` directly from an
+  `.mp0` MAP_COMPRESSED tile while building a `RoutePath`; a real
+  maneuver-generator subsystem (`mv_*`, source path `navicore/common/
+  mnvr/mv_vnode.cpp`) consumes these for actual turn-by-turn guidance —
+  confirming `VNode` is genuinely the cross-tile routing graph node, not
+  a rendering-only construct. Names only, byte-level encoding still
+  unrecovered — but gives a concrete validation path (cross-check a
+  guessed `vnodeID` bit-split against this page's own `ParcelHeader`
+  directory below) that didn't exist before. See `research/
+  swl_5238_reader.py` for the full writeup.
 - **[`eeu.cal`](eeu-cal-Country-Names)'s always-`0xFFFFFFFF` trailer** is
   named `cityTreeOffset`/`postalcodeTreeOffset` (2× uint16, both the
   `0xFFFF` "unset" sentinel for every country/continent entry).
