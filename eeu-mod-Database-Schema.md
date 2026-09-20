@@ -181,6 +181,19 @@ elsewhere resolved several previously-open questions:
   strings, structurally never referenced by executing code — a real,
   structural dead end for this technique, not an unexplored gap. See
   `research/swl_5238_reader.py` for the full writeup.
+  **A fresh record-boundary attempt, directly informed by the field list
+  above (`seginfoID_ext_count` as a principled explanation for the
+  variable record length), a still-later session**: suggestive but NOT a
+  crack. A plain unaligned-2-byte-window frequency scan of the 83-point
+  reference tile's own tail found one value (`13708`) dominating 74/83
+  records — bounded within `eeu.si`'s own real range, and looking that
+  record up gives plausible (not contradictory) real field values — but
+  the SAME test on 2 more independent reference tiles did NOT replicate
+  cleanly (no single dominant value on either, and one shows the same
+  byte pattern as a likely artifact on the first tile). Honest
+  conclusion: a real, new lead, not a confirmed crack — see
+  `research/map_compressed_reader.py`'s `decode_topology()` docstring
+  for the full account.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
