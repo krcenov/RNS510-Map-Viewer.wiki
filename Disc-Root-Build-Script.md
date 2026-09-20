@@ -151,7 +151,7 @@ recognizable icons by decoding and inspecting several directly: a gas
 pump, an airplane, a pharmacy cross. `research/poi_db_reader.py`'s
 `load_poi_icons()` implements the whole chain.
 
-## `telemat/tmc2/` — config and event-text content cracked, binary tables identified but not fully decoded
+## `telemat/tmc2/` — config and event-text content cracked, binary tables identified; packing scheme attempted and hit a real wall
 
 Real, standard ALERT-C (ISO 14819) TMC traffic location tables for 14
 European countries, plus 19 per-language event-text tables.
@@ -177,6 +177,45 @@ source filename (`english.csv`) directly, confirming these are compiled
 from plain CSV. The exact string length/packing scheme was not decoded
 (extracted fragments are often missing their own leading 1-3
 characters, consistent with an un-decoded length-prefix byte).
+
+### A later session's real attempt at the `.et` packing scheme — 2 hypotheses refuted, a genuine wall
+
+`english.et` (13,200 bytes) splits cleanly into a 39-byte file header
+(embeds `english.csv` + language code `en`), a **5,764-byte binary
+region**, then a **7,397-byte text blob** with ZERO `0x00` bytes
+anywhere in it (rules out plain NUL-terminated strings) — the first
+real readable text is `"proach with care"`, i.e. `"Approach with
+care"` missing its own leading `"Ap"`.
+
+**Hypothesis 1, a plain `(offset, length)` uint16 index table —
+REFUTED**: reinterpreted as 2,882 little-endian uint16s, only 36% fall
+inside the blob's own valid byte range (0–7397), with no visible
+sequential pattern among the ones that do.
+
+**Hypothesis 2, a plain IEEE-754 float32 array** (motivated by the
+region's own real, highly skewed byte distribution — `0x40` in 22% of
+all header bytes, `0x00` in 21%, both classic float32-exponent values,
+vs. the near-flat distribution a real offset table would show) — also
+**REFUTED**: only 36% of the 1,441 reinterpreted float32s land in a
+plausible small-magnitude range: most decode to nonsensical `~1e35` or
+`~1e-38` exponents.
+
+**The "missing leading characters" effect is real and precisely
+reproducible**, confirmed via exact hex-offset inspection, not a scan
+artifact: `"...care"` is followed by exactly one byte (`0x14`), then
+literally `p`,`r`,`i`,`l` — no `A` anywhere — yet 6 bytes later
+`0x06` precedes the COMPLETE word `August`, `A` included. The same
+letter is encoded two completely different ways a few bytes apart, and
+the file's very FIRST real string (`Approach`) already has its own
+leading `"Ap"` replaced the same way — ruling out a simple "back-
+reference to an earlier occurrence in this same blob" explanation,
+since there is no earlier occurrence for the first entry. Real evidence
+of *some* per-entry prefix/dictionary substitution scheme — plausibly a
+static shared-prefix dictionary common across all 19 `.et` files, or
+bit-level Huffman coding of just the leading 1-3 characters — but which
+one, and its exact code table, was NOT identified. Documented here as a
+genuine, not-yet-workaroundable wall (2 concrete simple hypotheses
+tried and cleanly refuted with real evidence), not an abandoned lead.
 
 `.lt` files (real per-country binary ALERT-C location tables) were
 identified by naming convention and structurally examined (no clean
