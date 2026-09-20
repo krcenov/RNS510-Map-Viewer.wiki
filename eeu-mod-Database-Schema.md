@@ -226,10 +226,28 @@ elsewhere resolved several previously-open questions:
   and second half of a single real road's own tail region) — a
   multiple-comparisons artifact, correctly caught rather than reported
   as a discovery. A real, well-earned wall for any shortcut approach,
-  now backed by real ground truth. See `research/
-  map_compressed_reader.py`'s `decode_topology()` docstring for the
-  full account, including the exact preserved ground-truth coordinates
-  for a future session to reuse.
+  now backed by real ground truth. **A real, working per-ID-length
+  parser was then built by hand — genuine progress**: the same 2-byte
+  leading id at a record's start always implies the same record length
+  (learned on the fly, not assumed), and every valid record ends in
+  exactly `00 00` — a real terminator that avoids the earlier
+  over-permissive trap. New reusable functions:
+  `seg_tail_region()`/`parse_seg_tail_records()`. Converges fast
+  (~2,000 steps, unseeded) on real `mg4` tiles; its length distribution
+  (71% plain 8-byte records) matches the already-established "junctions
+  get bigger records" pattern from the local topology crack. **6 more
+  real, human-verified ground-truth points from the user's own RNS510
+  unit** then let this parser's own 8-vs-9-byte signal be tested
+  directly against KNOWN divided/non-divided status — **cleanly
+  refuted as a "divided" indicator**: a confirmed non-divided road (A6,
+  still under construction) and a confirmed divided one (Hemus/A2) show
+  nearly identical signatures, while another confirmed divided road
+  (A1) looks completely different from both. Real, honest result using
+  precise ground truth — the parser structure itself is still real,
+  it's just not `divided` that this particular signal tracks. See
+  `research/map_compressed_reader.py`'s `decode_topology()` docstring
+  for the full account, including all 9 ground-truth points gathered
+  this session, for a future session to reuse.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
