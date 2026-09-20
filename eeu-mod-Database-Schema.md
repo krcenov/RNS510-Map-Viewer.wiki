@@ -210,8 +210,26 @@ elsewhere resolved several previously-open questions:
   genuinely bigger parsing problem, closer in scope to what it took to
   crack [`eeu.tmc`](eeu-tmc-TMC-Traffic-Data)'s own variable-field-count
   `chain_count` structure, than a quick continuation can responsibly
-  solve. See `research/map_compressed_reader.py`'s `decode_topology()`
-  docstring for the full account.
+  solve. **The user then provided real, human-verified ground truth
+  from their own RNS510 unit running this exact disc** — 3 precisely-
+  located real road segments via the map viewer's edge-pick tool: 2
+  independent points on the A1/Trakia motorway near Sofia (confirmed
+  divided) plus a contrast point on Vladimir Bashev street, Sofia
+  (confirmed one-way, non-divided). **3 independent shortcut methods
+  were tested against this ground truth and ALL REFUTED**: a
+  `seginfoID`-lookup approach came back weak for `divided` and
+  BACKWARDS for `toll_vignette` (lower than baseline on a real
+  Bulgarian motorway, which legally requires a vignette — a clean
+  refutation, not noise); a positional/distributional scan across ~150
+  candidate positions found one survivor that failed a basic internal-
+  consistency check (its own statistics swung wildly between the first
+  and second half of a single real road's own tail region) — a
+  multiple-comparisons artifact, correctly caught rather than reported
+  as a discovery. A real, well-earned wall for any shortcut approach,
+  now backed by real ground truth. See `research/
+  map_compressed_reader.py`'s `decode_topology()` docstring for the
+  full account, including the exact preserved ground-truth coordinates
+  for a future session to reuse.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
