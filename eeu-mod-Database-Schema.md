@@ -122,7 +122,18 @@ elsewhere resolved several previously-open questions:
   filling the full available range rather than `eeu.si`'s own bounded
   ranges. The real `seginfoID` foreign key more likely lives on the
   MAP_COMPRESSED tile format's own segment records instead (see that
-  page for the corrected lead).
+  page for the corrected lead). **A later session attempted exactly
+  this** (goal: real per-segment road styling in the map viewer). **Real
+  progress, not a crack**: found a genuine, previously undocumented 3rd
+  tile region right after the topology table ends — real, visibly
+  grouped byte structure, confirmed non-empty and similarly-shaped on 9
+  real tiles, with its own byte length correlating with point count at
+  ~8.95 bytes/point. Almost certainly (part of) `eeu.mod`'s own
+  `seg_list`/`attr_list` region, but the exact per-record boundary/field
+  layout wasn't pinned down precisely enough to test a candidate
+  `seginfoID` byte position against `eeu.si`'s own real value ranges —
+  see `research/map_compressed_reader.py`'s `decode_topology()`
+  docstring for the full writeup.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
