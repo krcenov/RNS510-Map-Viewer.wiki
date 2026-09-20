@@ -185,7 +185,14 @@ tables, both p/n directions).
 - bytes 1-4: ALL high entropy (256/48/256/96 distinct values) —
   candidate `start`/`vseg_id`; byte 4's own bit 7 is a real ~50/50 flag
   (candidate `side`), but its low 7 bits are high-entropy too, not a
-  small constant
+  small constant. **Tested and REFUTED (a later session), 2 more
+  hypotheses for bytes[1:4]**: as a plain within-table location index
+  (`r ≈ 0.012`, essentially zero correlation across 2,000 real records)
+  and as a cross-reference (big-endian) to another location's own
+  offset-table boundary elsewhere in the file (only 2.86% of 74,848
+  real records land on one of 1,218,695 real boundary offsets — below
+  the ~7% rate pure chance predicts given that set's own density, i.e.
+  coincidental collisions). Neither holds; the real meaning stays open.
 - byte 5: power-law distributed, 78.6% == 1 (robust at full scale) —
   matches real-world `no_of_segments` (most chains cover exactly 1 road
   segment)
