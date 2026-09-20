@@ -191,9 +191,27 @@ elsewhere resolved several previously-open questions:
   the SAME test on 2 more independent reference tiles did NOT replicate
   cleanly (no single dominant value on either, and one shows the same
   byte pattern as a likely artifact on the first tile). Honest
-  conclusion: a real, new lead, not a confirmed crack — see
-  `research/map_compressed_reader.py`'s `decode_topology()` docstring
-  for the full account.
+  conclusion: a real, new lead, not a confirmed crack. **That exact next
+  step (a proper `seginfoID_ext_count`-driven parser) was then attempted
+  directly, same session — and a single-count-field model is now
+  EXHAUSTIVELY REFUTED, computationally.** A joint search over every
+  plausible `(base length, count-byte offset, extension size, id
+  offset)` combination, requiring exact whole-tail consumption under
+  `record_length = base + count_value × extension_size`: zero
+  configurations succeed, at any count cap up to 15. Root cause,
+  confirmed directly: the single most plausible count-byte position
+  (real small-count-like value distribution) reads the identical value
+  on 3 consecutive real records whose true lengths are 8, 8, and 11
+  bytes — no single formula tied to any fixed byte position can explain
+  that. Real conclusion: the tail's true record format needs MULTIPLE
+  independently-variable fields (plausible candidates: `seg_marker_
+  left`/`seg_marker_right`/`restr_left`/`restr_right` each
+  independently present or absent, not one shared toggle) — a
+  genuinely bigger parsing problem, closer in scope to what it took to
+  crack [`eeu.tmc`](eeu-tmc-TMC-Traffic-Data)'s own variable-field-count
+  `chain_count` structure, than a quick continuation can responsibly
+  solve. See `research/map_compressed_reader.py`'s `decode_topology()`
+  docstring for the full account.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
