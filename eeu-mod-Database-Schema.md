@@ -131,9 +131,17 @@ elsewhere resolved several previously-open questions:
   ~8.95 bytes/point. Almost certainly (part of) `eeu.mod`'s own
   `seg_list`/`attr_list` region, but the exact per-record boundary/field
   layout wasn't pinned down precisely enough to test a candidate
-  `seginfoID` byte position against `eeu.si`'s own real value ranges —
-  see `research/map_compressed_reader.py`'s `decode_topology()`
-  docstring for the full writeup.
+  `seginfoID` byte position against `eeu.si`'s own real value ranges. **A
+  direct record-boundary search was then tried and found inconclusive**
+  — a real, documented methodological trap: a backtracking search for a
+  `tag → record-length` rule that consumes a tile's tail with zero
+  leftover "succeeds" trivially (too many byte partitions sum to the
+  right total to mean anything), and even a more constrained "uniform
+  8-byte records" search that also numerically "succeeds" decodes to
+  obvious garbage after the first few records — exact byte-consumption
+  alone isn't a strong enough test here, unlike other cracks this
+  project has made. See `research/map_compressed_reader.py`'s
+  `decode_topology()` docstring for the full writeup.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
