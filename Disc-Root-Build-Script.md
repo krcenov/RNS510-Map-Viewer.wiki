@@ -305,6 +305,33 @@ encoding — left open for a future session (LZO, a custom Siemens/
 Continental scheme, and non-byte-aligned/bit-packed encodings are the
 untried candidates).
 
+**A later session, prompted by a direct re-check of this whole folder's
+contents, found a 2nd real embedded CGI host and the actual "navigate
+here" action.** `ST_DETAIL.HTM` (1 per language, real content identical
+except the `LAN` tag/translated text) is the single POI-detail screen
+shown after picking a search result — real fields `STR`/`NR`
+(street/number), `VIL`/`CTY`/`CTRY` (village/city/country), `TEL`
+(phone), `POI` (name) — and it's the ONLY file anywhere in `tpd/`
+referencing `ctrlhost`, distinct from the already-documented `tpdhost`
+(which only ever handles the DATA endpoints `cgi/search`/`cgi/form`/
+`cgi/StartTPD`). `ctrlhost` handles 3 real CONTROL/ACTION endpoints
+instead:
+
+- `cgi/menu?option=tpd_prev_page` — the "back" button
+- `cgi/phone?NR=<%TEL!CGI>` — click-to-call
+- `cgi/setdest?NAME=<%POI!CGI>&PHONE=<%TEL!CGI>&LOC=<%LOC!CGI>&ENTRY=
+  <%EP1!CGI>&ENTRY=<%EP2!CGI>&...&ENTRY=<%EP9!CGI>` — the real "set this
+  POI as my navigation destination" action, with up to 9 real `ENTRY`
+  parameters (plausibly one per usable building entrance) — the concrete
+  mechanism the firmware investigation (§2.5) had only inferred existed,
+  now with its real endpoint and parameter shape.
+
+**Also corrected 2 stale file-count claims found while verifying
+this**: exactly 59 real numbered `SF_<FORMID>.HTM` search forms per
+language (not 60), byte-exact matching 59 numbered
+`TABLES/0/<NNNN>.IDX` files (also not 60 — that count was actually this
+directory's `ST_*.HTM` total: 59 numbered + `ST_DETAIL.HTM`).
+
 `<LAN>.LSC` files are plain, self-documenting text naming a real
 category-group hierarchy (`TPD-GRP <group-id> <child ids>`) feeding the
 category picker; `ICONS`/`ICONS810` (381 real PNG files,
