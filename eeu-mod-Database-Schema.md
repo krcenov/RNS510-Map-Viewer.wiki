@@ -357,11 +357,21 @@ elsewhere resolved several previously-open questions:
   English-only entries (`24^SOFIA AIRPORT CENTER`) and paired with
   Bulgarian on bilingual ones (`13^TERMINAL 2/24^TERMINAL 2`). The
   header is a fixed 17 bytes: `[X: u16 LE][Y: u16 LE][0x01][0x00][ZZ: 1
-  byte][WW: 1 byte][9 zero bytes]`. **`WW` is REAL and VALIDATED: exactly
-  `len(text) - 1`**, confirmed on all 25 entries. `ZZ` is binary (16 or
-  17, uncorrelated so far); `X` is always odd, close to `WW+18`/`WW+19`;
-  `Y` increases monotonically per-tile but doesn't match cumulative
-  string length — all 3 still open.
+  byte][WW: 1 byte][9 zero bytes]`.
+- **Re-validated at scale, a later session — a real off-by-one bug
+  caught and fixed, then `X` fully cracked.** Testing at scale (2,055
+  entries, 400 Bulgaria-region tiles) first looked like a near-total
+  formula failure — the bug was in this project's own earlier claim,
+  not the data: **`WW` actually equals `len(text)` exactly (no `-1`)**,
+  re-confirmed against the original sample. With the fix: 91.2% match
+  exactly; excluding a different, coincidentally-matching record type
+  (phonetic/pronunciation transcriptions) raises this to 95.8%. **`X`
+  is now FULLY explained**: the entry's own total byte length (header +
+  text + NUL) rounded up to the next odd integer — zero exceptions
+  across 1,834 validated entries. `ZZ` narrows to a 2-family binary
+  split (16/17 vs 4/5, weakly tied to bare route-number text, not
+  deterministic). `Y` confirmed NOT a simple counter (irregular diffs,
+  sometimes repeats across 2 different entries) — both still open.
 - **`mp0` zone 2 GENERALIZED to multiple tiles — one real correction.**
   `decode_mp0_zone2()` re-derives the format without hardcoding Vladimir
   Bashev's own `0x44` middle byte, auto-detecting each tile's own
