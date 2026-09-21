@@ -331,6 +331,25 @@ elsewhere resolved several previously-open questions:
   guess remains untestable for now. Real fix needed: recover the
   topology table's own raw on-disk record order and test whether `idx`
   tracks that, not point index.
+- **`mp0` zone 1 — a real numeric-record crack PLUS a genuine,
+  independently-verified Bulgarian place-name string table.** 446
+  records exactly match this project's own already-confirmed `mg4`
+  8-byte `seg_list` layout (`[id(2)][byte2(1)][byte3(1)][value(4, ends
+  in 00 00)]`) via exhaustive DP — 98.5% exact coverage, widths 6-14,
+  8-byte dominant (56.7%). The remaining bytes aren't records at all —
+  they're a small, human-readable name table continuing seamlessly
+  across the artificial zone1/zone2 boundary: `13^ZHK IZTOK` (a real
+  Sofia residential-complex name), `13^HLADILNIKA` (a real Sofia
+  neighborhood), `13^TSENTAR/13^CENTRUM` (2 transliterations of
+  "Center"), each in the form `<binary header><lang-index digits>^
+  <NAME>\0`. **The `13` prefix is independently, exactly confirmed**:
+  [`eeu.abc`](eeu-abc-Alphabet-and-Languages)'s own already-cracked
+  language table has index 13 == `bul` (Bulgarian), checked directly
+  against the real file — the prefix is the language index written as
+  literal ASCII digits, not a raw byte. Almost certainly district/
+  neighborhood labels (not the street's own name), consistent with a
+  "which area is this tile in" lookup. The small numeric header
+  preceding each entry remains undecoded.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
