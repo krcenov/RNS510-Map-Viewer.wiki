@@ -158,3 +158,19 @@ overlay (never individual canvas items — a wide viewport can pool
 1,000+ tiles). Makes it easy to visually spot a dead-end point sitting
 right on a tile edge — a strong hint it's a candidate cross-tile
 connection worth reporting. OFF by default.
+
+## "Hide decode garbage" checkbox REMOVED ("v26 → v27"), user-requested
+
+User request (verbatim): *"remove the hide decode garbage mechanism, i
+keep it always off because it doesnt help"* — consistent with the
+checkbox's own history: real-ISO testing had already found the
+underlying oscillation filter net NEGATIVE for real dense-urban
+rendering (a real Sofia sample lost 6 whole named roads and badly
+truncated 13 more while removing only 5.74% of raw points), which is
+why it defaulted to unchecked before this removal. The checkbox and
+its handler are gone entirely — nothing in the running app can
+re-enable the filter anymore. `MapData.trim_oscillation`/`set_trim_
+oscillation()` remain as a programmatic-only API (still exercised by
+`test_map_viewer.py` against the real ISO); `decode_features()`'s own
+detector also still exists in `research/map_compressed_reader.py` for
+research use. Only the UI surface is gone.
