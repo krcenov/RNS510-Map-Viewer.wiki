@@ -374,12 +374,24 @@ elsewhere resolved several previously-open questions:
   and their OWN per-slot tag values (`0xf4` never recurs — other tiles
   show `0xf2`/`0xe8`/`0xf5`/`0xeb` instead), confirming `id` is a
   genuine per-street identifier, not a record-type marker.
-- **Both the district-name table and the zone-2 candidate-flag-slot
-  finder are now wired into [the map viewer](Map-Viewer-Tool)'s
-  point-pick panel** (EXPERIMENTAL, `mp0` only, structure validated /
-  real-world meaning not claimed) — per this session's standing rule
-  that every real discovery gets implemented in the viewer, not left
-  as research-docs-only.
+- **A real bug found fixing that boundary, then zone 3a (speed-limit
+  candidate) generalized on top of it.** Chaining `decode_mp0_zone3a()`
+  right after zone 2's own `"end"` found a genuine over-permissive-trap
+  bug: on the original tile, `"end"` landed 4 bytes past the true
+  boundary (the last real record's own trailing bytes coincidentally
+  also satisfied the 11-byte check, producing an implausible
+  `subidx=133`). Fixed with a `subidx <= 10` guard — re-verified this
+  changes nothing about the already-validated 949-record result. With
+  that fix, zone 3a reproduces the original speed distribution exactly
+  and generalizes to 4 of 5 more tiles — including a Sofia-airport tile
+  showing a wider but still clean multiple-of-10-km/h range
+  (`0,20,40,50,60,70,80`), a nice extra real-world sanity check.
+- **The district-name table, the zone-2 candidate-flag-slot finder, and
+  the zone-3a candidate speed-limit finder are all now wired into
+  [the map viewer](Map-Viewer-Tool)'s point-pick panel** (EXPERIMENTAL,
+  `mp0` only, structure validated / real-world meaning not claimed) —
+  per this session's standing rule that every real discovery gets
+  implemented in the viewer, not left as research-docs-only.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
