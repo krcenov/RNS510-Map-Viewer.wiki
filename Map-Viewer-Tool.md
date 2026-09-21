@@ -125,3 +125,18 @@ an earlier, overlapping load — now cached per `(tile_id, tol_m)`
 single point/vertex it projects — now cached once per redraw. Both
 verified against the real ISO with before/after correctness checks
 (byte-identical results vs. ground truth), not just "didn't crash".
+
+## A real, severe bug found and fixed ("v24 → v25"): every app close leaked its entire temp workdir
+
+`MapData` extracts a working copy of the ISO's own files (all 5 layers,
+`eeu.cty`, `POI.DB3`, a search index) into a real `tempfile.mkdtemp()`
+directory per open — often 500MB-3GB+. `MapData.close()` deletes it
+correctly, but was previously only ever called when replacing an
+already-open ISO with a different one — never on normal app shutdown
+(no `WM_DELETE_WINDOW` handler existed). Closing the app via its window
+X button silently leaked the entire workdir, every session. Confirmed
+directly against a real system: **56 leaked directories, 146GB total**,
+deleted after confirming no viewer instance was running. Fixed with a
+real close handler (`App.on_close()`, wired via `root.protocol
+("WM_DELETE_WINDOW", ...)`) that closes `self.data` before the window
+exits.
