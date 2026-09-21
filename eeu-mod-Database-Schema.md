@@ -313,7 +313,15 @@ elsewhere resolved several previously-open questions:
   session REFUTED the "scaled point/vertex index" hypothesis on a 2nd
   tile (resulting indices exceed that tile's real point count). Sub-zone 3c
   (1,056 bytes) starts as small signed deltas then shifts character
-  partway through — not fully solved. Zone 1 (tail bytes 0-3,788)
+  partway through — a later session found the "large, repeating
+  values" were a MISALIGNMENT ARTIFACT: the true record width changes
+  to 3 bytes (`[value: s16][0x04 terminator]`) partway through, and
+  reading it with the wrong 2-byte stride produces exactly this kind
+  of confusing drift. DP-validated: 34 real 3-byte (plus a few 6/7-byte
+  "special") records, zero leftover bytes. A 3rd sub-region (2
+  monotonically-increasing `u16` sequences read as pairs) sits between
+  the deltas and this record run — none of the 3 regions are
+  semantically named yet. Zone 1 (tail bytes 0-3,788)
   remains completely uncharacterized. Full writeup: `research/
   map_compressed_reader.py`'s `decode_topology()` docstring, "FIRST REAL
   CRACK of a chunk of `mp0`'s own tail structure" and the zone-3 UPDATE
