@@ -348,8 +348,20 @@ elsewhere resolved several previously-open questions:
   against the real file — the prefix is the language index written as
   literal ASCII digits, not a raw byte. Almost certainly district/
   neighborhood labels (not the street's own name), consistent with a
-  "which area is this tile in" lookup. The small numeric header
-  preceding each entry remains undecoded.
+  "which area is this tile in" lookup.
+
+  **Header partially cracked, a later session — one field real and
+  validated.** Found the same convention in 2 more tiles (25 real
+  entries total), including a 2nd independently confirmed language
+  index: `24^` = `eng` (English, `eeu.abc` index 24), correctly on
+  English-only entries (`24^SOFIA AIRPORT CENTER`) and paired with
+  Bulgarian on bilingual ones (`13^TERMINAL 2/24^TERMINAL 2`). The
+  header is a fixed 17 bytes: `[X: u16 LE][Y: u16 LE][0x01][0x00][ZZ: 1
+  byte][WW: 1 byte][9 zero bytes]`. **`WW` is REAL and VALIDATED: exactly
+  `len(text) - 1`**, confirmed on all 25 entries. `ZZ` is binary (16 or
+  17, uncorrelated so far); `X` is always odd, close to `WW+18`/`WW+19`;
+  `Y` increases monotonically per-tile but doesn't match cumulative
+  string length — all 3 still open.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
