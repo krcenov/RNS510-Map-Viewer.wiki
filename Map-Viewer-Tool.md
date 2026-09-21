@@ -140,3 +140,21 @@ deleted after confirming no viewer instance was running. Fixed with a
 real close handler (`App.on_close()`, wired via `root.protocol
 ("WM_DELETE_WINDOW", ...)`) that closes `self.data` before the window
 exits.
+
+## "Show tile boundaries" checkbox ("v25 → v26"), user-requested
+
+Prompted directly by [the real cross-tile adjacency
+gap](Tile-Geometry-and-Topology#known-remaining-gaps) found this
+session — a user-reported road connection crossed from one `mg4` tile
+into a completely different one, a class of gap the adjacency resolver
+has no mechanism for at all. `MapData.active_tile_bboxes()` computes
+each currently-pooled tile's own bounding box from its already-decoded
+points (no extra disk I/O, no real per-tile grid bbox stored on-disc
+for these layers). Sanity-checked directly against the real cross-tile
+report: the 2 reported tiles' computed boxes meet almost exactly at
+the reported point's own coordinate. Draws each box as a thin outline
+rectangle, rasterized into the same single image as every other
+overlay (never individual canvas items — a wide viewport can pool
+1,000+ tiles). Makes it easy to visually spot a dead-end point sitting
+right on a tile edge — a strong hint it's a candidate cross-tile
+connection worth reporting. OFF by default.
