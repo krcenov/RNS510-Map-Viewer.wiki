@@ -416,7 +416,11 @@ elsewhere resolved several previously-open questions:
   [the map viewer](Map-Viewer-Tool)'s point-pick panel** (EXPERIMENTAL,
   `mp0` only, structure validated / real-world meaning not claimed) —
   per this session's standing rule that every real discovery gets
-  implemented in the viewer, not left as research-docs-only.
+  implemented in the viewer, not left as research-docs-only. The
+  district-name row now uses `mcr.group_district_name_signs()` to join
+  `Y`-paired route/destination entries into one readable
+  `"9/E87 -> BURGAS/SOFIA"`-style label instead of 2 separate-looking
+  strings.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
