@@ -58,25 +58,39 @@ uint8     index         -- always equal to the first index byte
 (`aaa`, `bet`, `grt`, `mat`, `rst`, `sct`, `ukt`) — not identified against
 any standard list, possibly disc/vendor-specific extensions.
 
-## `(flag_a, flag_b)` — behavior cracked, meaning open
+## `(flag_a, flag_b)` — CONFIRMED, a much later session, via real embedded data
 
 Exactly **3 distinct pairs** occur in the whole file — no other
 combination appears:
 
 | Pair | Count | Notes |
 |---|---|---|
-| `(2, 2)` | 42 | Most common — the default most languages get |
-| `(4, 8)` | 23 | |
-| `(1, 5)` | 21 | |
+| `(2, 2)` | 42 | Most common — the default most languages get; also a real "plain name" slot (confirmed via `eng`) |
+| `(4, 8)` | 23 | **CONFIRMED: phonetic/pronunciation-transcription slot** |
+| `(1, 5)` | 21 | Also a real "plain name" slot (confirmed via `bul`/`tur`/`gre`) |
 
 32 of the 52 languages get more than one record (up to all 3 pairs — e.g.
 `pol` and `scr` each get all three); the other 20 get exactly one.
 
-**Plausible reading, not confirmed**: a per-language "voice/TTS profile
-tier" flag — which of up to 3 distinct synthesis profiles are available
-for that language. No independent evidence (e.g. a real voice-file
-inventory) was available to confirm this over any other 3-valued
-per-language property.
+**Found via [`mp0`'s own embedded district-name table](eeu-mod-Database-Schema)**:
+some entries near the Bulgaria/Turkey and Bulgaria/Greece border tiles
+pair a plain name with a syllable-broken PHONETIC transcription using
+the next language-table index up, joined by `$` — e.g.
+`80^UZUNHACI$81^u|zun|ha|"dZ1` and, cleanest of all,
+`24^BULGARIA$25^bVl|"ge@|rI|@` (a real, correct IPA-ish rendering of
+the actual ENGLISH pronunciation of "Bulgaria") and `24^TURKEY$25^"t3|ki`.
+Cross-referencing the index pairs used against this table directly:
+
+- `tur` = `(80,81)` = `(1,5)` + `(4,8)`
+- `eng` = `(24,25)` = `(2,2)` + `(4,8)`
+- `gre` = `(38,39)` = `(1,5)` + `(4,8)`
+
+**`(4, 8)` is now CONFIRMED, directly and repeatedly, as the
+per-language phonetic/pronunciation-transcription slot** — not a guess
+anymore. `(1, 5)` and `(2, 2)` both serve as "plain display name" slots
+(confirmed via real entries using each, e.g. `24^SOFIA AIRPORT CENTER`
+at `eng`'s `(2,2)` index); which of the two a given language gets isn't
+yet explained.
 
 ## Reader code
 

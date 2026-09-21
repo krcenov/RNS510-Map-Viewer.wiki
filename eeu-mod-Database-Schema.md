@@ -309,7 +309,9 @@ elsewhere resolved several previously-open questions:
   50, 80 — all real, standard km/h speed limits, a plausible on-disk
   match for the firmware's own known `db_seg_speed_V004` accessor (not
   yet ground-truth-confirmed). Sub-zone 3b (196 bytes) is a clean
-  monotonic list of multiples of 4, not yet identified. Sub-zone 3c
+  monotonic list of multiples of 4, not yet identified — a later
+  session REFUTED the "scaled point/vertex index" hypothesis on a 2nd
+  tile (resulting indices exceed that tile's real point count). Sub-zone 3c
   (1,056 bytes) starts as small signed deltas then shifts character
   partway through — not fully solved. Zone 1 (tail bytes 0-3,788)
   remains completely uncharacterized. Full writeup: `research/
@@ -386,7 +388,14 @@ elsewhere resolved several previously-open questions:
   overwhelmingly family-16 (98.4%) — the "standalone place name"
   default. Not perfectly clean (31 of 203 pairs share the same
   family); `Y`'s own numeric value beyond "is it shared" is still
-  unidentified.
+  unidentified. `Y`-vs-zone-2-`idx` tested, genuinely inconclusive
+  (every tile's own `idx` range turned out 100% dense, making simple
+  membership uninformative).
+- **The entries this table's regex deliberately excludes (phonetic
+  transcriptions) closed an OLD open question in
+  [`eeu.abc`](eeu-abc-Alphabet-and-Languages)'s own `(flag_a, flag_b)`
+  write-up** — see that page for the full confirmation that `(4,8)` is
+  the phonetic/pronunciation-transcription slot.
 - **`mp0` zone 2 GENERALIZED to multiple tiles — one real correction.**
   `decode_mp0_zone2()` re-derives the format without hardcoding Vladimir
   Bashev's own `0x44` middle byte, auto-detecting each tile's own
