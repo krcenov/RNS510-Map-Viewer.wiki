@@ -430,6 +430,14 @@ elsewhere resolved several previously-open questions:
   `Y`-paired route/destination entries into one readable
   `"9/E87 -> BURGAS/SOFIA"`-style label instead of 2 separate-looking
   strings.
+- **A REAL (not experimental) "pronunciation guide(s)" panel row.**
+  `mcr.extract_pronunciations()` parses the entries the district-name
+  table deliberately excludes (phonetic transcriptions) into clean
+  name/pronunciation pairs — real, confirmed TTS data (see
+  [`eeu.abc`](eeu-abc-Alphabet-and-Languages)'s own `(flag_a,flag_b)`
+  crack), exactly what a real GPS unit uses for voice announcements.
+  Unlike most of this session's other `mp0` panel rows, this one isn't
+  labeled EXPERIMENTAL — the field meaning is genuinely confirmed.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
