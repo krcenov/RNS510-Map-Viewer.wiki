@@ -147,6 +147,19 @@ ones.
   should be possible: node-ids referenced in one feature's table have
   been observed going as high as the tile's *combined* point total across
   all features, suggesting a tile-global, not per-feature, id space.)
+- **An even bigger version of the same gap: CROSS-TILE edges, real
+  example confirmed.** User right-clicked 2 real `mg4` points expected to
+  connect: tile 2384 point 132 (23.45508, 42.63235) and tile 2385 point 12
+  (23.45595, 42.63224) — different tiles, ~72m apart. Confirmed the
+  structural signature matches a genuine tile-boundary split exactly:
+  both resolve "high" confidence locally, but each is a degree-1 dead end
+  within its own tile (no further neighbor). The 2 points' own raw
+  topology records share NO common field value — the intra-tile
+  shared-link-id mechanism genuinely can't reach across tiles. This is
+  the same problem the firmware string-mining found a real, NAMED
+  pipeline for (`db_vid_get_map_id_V000`/`db_vid_get_pcl_id_V000`) but
+  never cracked at the byte level — this example is real ground truth
+  preserved for that future attempt.
 - **`decode_topology()`'s own graph-walk hypothesis was tested and
   definitively refuted**: a single feature's topology sub-graph is
   provably **not** graph-isomorphic to its own point-sequence path (on a
