@@ -362,6 +362,24 @@ elsewhere resolved several previously-open questions:
   17, uncorrelated so far); `X` is always odd, close to `WW+18`/`WW+19`;
   `Y` increases monotonically per-tile but doesn't match cumulative
   string length — all 3 still open.
+- **`mp0` zone 2 GENERALIZED to multiple tiles — one real correction.**
+  `decode_mp0_zone2()` re-derives the format without hardcoding Vladimir
+  Bashev's own `0x44` middle byte, auto-detecting each tile's own
+  dominant tag. Tested on 5 more Sofia-area tiles: 4 succeeded
+  structurally (516-819-record dense runs, same shape); a naive "first
+  occurrence" boundary-finder failed on 2 of them — fixed by requiring
+  several consecutive anchors to already show the 7-or-11-byte stride.
+  **Correction**: the original write-up implied `0x44` was a fixed
+  attribute-type tag; other tiles show their OWN dominant middle byte
+  and their OWN per-slot tag values (`0xf4` never recurs — other tiles
+  show `0xf2`/`0xe8`/`0xf5`/`0xeb` instead), confirming `id` is a
+  genuine per-street identifier, not a record-type marker.
+- **Both the district-name table and the zone-2 candidate-flag-slot
+  finder are now wired into [the map viewer](Map-Viewer-Tool)'s
+  point-pick panel** (EXPERIMENTAL, `mp0` only, structure validated /
+  real-world meaning not claimed) — per this session's standing rule
+  that every real discovery gets implemented in the viewer, not left
+  as research-docs-only.
 - **`eeuz.fea`'s own `feature` block is the single largest in the whole
   schema** (~77 real fields) — a `MapHeader` (real bounding box +
   parcel/tile grid dimensions + multiple zoom scales) → `ParcelHeader
