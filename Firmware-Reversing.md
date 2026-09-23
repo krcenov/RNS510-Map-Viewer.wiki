@@ -495,9 +495,18 @@ to the per-bit virtual-call site. Consistent with **"for each requested
 arm in this bitmask, resolve its VID individually."** Its own
 virtual-call targets (computed via `lis r9,-0x8ba` + `addi ...,-0x3d34`
 and `...,-0x3d64`, both at `0x80c840`-`0x80c880`) resolve to file
-offsets `0xbce5d8` and `0xbce5a8` — both themselves within the reliable
-<9MB range, so they should be disassemblable the same way. **Not yet
-done — the concrete next step.**
+offsets `0xbce5d8` and `0xbce5a8`.
+
+**Checked immediately after publishing this page — correcting an error
+here**: those 2 offsets are actually ~12.4MB in, past the confirmed
+9MB boundary, not "within the reliable range" as first claimed. This
+is the same already-known `readNodeMP0` limitation, not new territory:
+neither is a valid prologue, no real function start exists within
+3,000 bytes of either, and `0xbce5d8` itself lands on readable text (a
+mangled-name fragment, `"...iptor__C..."`) rather than code.
+`getNodeVidArmMP0`'s own logic above remains fully traced and
+understood — only its callees turned out to be unreachable, same as
+`readNodeMP0` itself.
 
 The exact final `blr` wasn't pinned down: the words right after
 `addi r1,r1,0x140` (`0x80c910`/`0x80c914`) don't decode as valid
