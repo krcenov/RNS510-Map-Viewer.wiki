@@ -164,6 +164,30 @@ interleaved signature right at its reported location, the other 2 look
 mostly sequential, and the non-divided control isn't clean either. Real
 but inconsistent — not pursued as a detector.
 
+### Link-id value meaning — characterized at scale, still not fully explained
+
+A direct follow-up to "what do the shared numeric link-id values
+themselves mean?" Sampled 402 clean single-feature high-confidence
+tiles (≥30 points, all 3 layers, Bulgaria-wide) and classified every
+non-zero value by how many points share it (123,618 (tile, value)
+pairs): **74.2% shared by exactly 2 points** (a clean edge — validates
+the mechanism at far larger scale than the original hand-verified
+ground truth), **25.4% are "orphans"** (present in only 1 point's own
+record, no local partner — meaning unresolved: unused padding? a link
+stub that doesn't resolve locally? something else?), and 0.3% form
+real junction groups (3+). Also found a harmless SECOND sentinel
+pattern (values near the uint16 ceiling, >65,000, distinct from the
+already-known `0` padding value) that skews naive range stats but was
+confirmed to never form a spurious edge (0/597 tiles checked) — no code
+change needed. Clean tiles' value ranges are dense (`[1, K]`, no gaps),
+consistent with a per-tile-authored LOCAL numbering, not an obviously
+external key. Whether the values (or the orphans specifically) map to
+anything in `eeu.rd`'s own record layout is untested — `eeu.rd` has 16
+bytes per 67-byte record not yet mapped to any known field (see
+[eeu.rd](eeu-rd-Road-Routing-Graph)), a concrete next step if
+picked back up. Full writeup: `resolve_topology_adjacency()`'s own
+docstring in `research/map_compressed_reader.py`.
+
 ### Known remaining gaps
 
 - **Cross-feature edges: the obvious mechanism was tested and refuted,
