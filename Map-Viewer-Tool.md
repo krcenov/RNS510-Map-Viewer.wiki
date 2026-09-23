@@ -174,3 +174,18 @@ oscillation()` remain as a programmatic-only API (still exercised by
 `test_map_viewer.py` against the real ISO); `decode_features()`'s own
 detector also still exists in `research/map_compressed_reader.py` for
 research use. Only the UI surface is gone.
+
+## Real bug fixed ("v27 → v28"): `max_edge_m=200` was wrongly dropping real `mg4`/`mg3` edges
+
+User-reported ("missing points", then correctly "these 2 must be
+connected"): a real `mg4` edge 1,518m long (a genuine divided-road
+carriageway transition) was being silently dropped by [the adjacency
+resolver's](Tile-Geometry-and-Topology#per-edge-false-positive-filter)
+own `max_edge_m=200` default — calibrated only against dense `mg2`/
+`mp0` ground truth, never validated against the coarser `mg4`/`mg3`
+layers where long real edges are normal. Auditing one feature found 28
+real edges dropped this way. Fixed with a new `MAX_EDGE_M_BY_LAYER`
+dict (`mg4`/`mg3`: 5,000m; others unchanged at 200m), passed at both
+of `MapData`'s own call sites. Verified with a live redraw test:
+rendered connected-roads line pixels increased at 2 zoom levels
+(667→1,183, 1,055→1,460) — more real edges now drawn.

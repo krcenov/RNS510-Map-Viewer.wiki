@@ -136,6 +136,22 @@ selection — re-validated to leave both ground-truth ties unchanged while
 dropping the 5 reported false edges and a number of other implausible
 ones.
 
+**A predicted-but-unobserved limitation of this same filter CONFIRMED
+and FIXED, a later session.** The 200m default was calibrated entirely
+from `mg2`/`mp0` ground truth (dense layers, every real edge under
+110m) and applied uniformly to every layer — never validated against
+`mg4`/`mg3`, the coarsest layers, where 200m-2,000m between shape
+points is normal. User-reported: a real `mg4` edge (points 72↔74,
+1,518m, a genuine divided-road carriageway transition) was being
+silently dropped. Auditing just one feature found 28 real edges
+(200m-1,810m) dropped this way. **Fixed at the caller level** (not the
+function's own default, which stays correct for the layers it was
+validated against): [the map viewer](Map-Viewer-Tool)'s
+`MAX_EDGE_M_BY_LAYER` now passes 5,000m for `mg4`/`mg3`, unchanged
+200m for `mg2`/`mg1`/`mp0`. Verified with a real redraw test: rendered
+line pixels increased at 2 zoom levels (667→1,183, 1,055→1,460),
+confirmed more real edges now drawn, not a regression.
+
 ### Known remaining gaps
 
 - **Cross-feature edges are never attempted.** `resolve_topology_adjacency()`
