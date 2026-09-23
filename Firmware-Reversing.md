@@ -252,6 +252,46 @@ TableFuture` destructor, `setRouteSectionDetourId`, and
 [`prepareOutputForMap`](Firmware-Fn-prepareOutputForMap) (the 5th
 fully-traced function on this wiki, added from this list).
 
+**Triaged every other directly-relevant reachable gold name
+(`IsValid__15EHDatagramGraph`, `GetFirstSegment__10EHTreeNode`,
+`Advance__10EHTreeNode...`, `findStageId__C8MapRoute`,
+`initAllocMemoryRCResult__9RoutePath`, and 10 more graph/tree/route
+names) — none are boundary-clean.** Every one lands mid-body of a
+larger enclosing routine the same way already documented, confirming
+this is a pervasive limitation of the current toolset, not something
+fixable one function at a time. A direct search of the full 455-entry
+reachable gold set for `Vid`/`VNode`/`Arm`/`vseg` found **zero
+matches** — that terminology genuinely only exists in the confirmed-
+unreachable 9MB+ region, consistent with everything already
+established.
+
+**Tested and refuted a hypothesis for fixing the boundary problem
+systematically**: the symbol table's other 4 trailing fields (0-3,
+never used before — only field 4 was) might encode the function's real
+start/end range or size. Checked directly against the 2 functions with
+a fully-known exact start AND end
+([`getId`](Firmware-Fn-getId), [`prepareOutputForMap`](Firmware-Fn-prepareOutputForMap)):
+fields 0-3 do NOT bracket the function — they consistently point to a
+completely different, shared location (~23.4-23.7MB, near the very end
+of the 24MB region) for BOTH functions, not anywhere near the function
+itself. Refuted, not just unconfirmed. The tight clustering is itself
+a real, separate observation (most likely a shared RTTI/type-info or
+personality-routine table referenced by many functions' EH records) —
+a possible lead for future RTTI-focused work, but not for the boundary
+problem. No obvious size field was found in the record's other header
+bytes either.
+
+**Honest overall assessment**: with the current toolset (load base,
+prologue finder, symbol table, call-target cross-reference, gold-
+catalog intersection), the boundary-ambiguity problem for functions
+whose naive/confirmed address lands mid-body appears to be a genuine,
+structural limitation, not a solvable per-function puzzle. Resolving
+it systematically would need either new ground truth (a real symbol
+map, hardware access) or a substantially larger tooling investment
+(a real control-flow-graph reconstruction pass, not a quick fix) —
+recorded here so a future session doesn't re-attempt the same
+already-tried ideas expecting a different result.
+
 ## Reproducing this work
 
 ```python
