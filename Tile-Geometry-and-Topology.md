@@ -166,15 +166,28 @@ but inconsistent — not pursued as a detector.
 
 ### Known remaining gaps
 
-- **Cross-feature edges are never attempted.** `resolve_topology_adjacency()`
-  resolves adjacency entirely *within* one feature. A real, confirmed
-  example: a user-reported connectivity chain crossed from one feature's
-  point into a *different* feature in the same tile — even though both
-  features individually resolve at high confidence, the resolver has
-  never tried bridging between them. (There's a structural hint this
-  should be possible: node-ids referenced in one feature's table have
-  been observed going as high as the tile's *combined* point total across
-  all features, suggesting a tile-global, not per-feature, id space.)
+- **Cross-feature edges: the obvious mechanism was tested and refuted,
+  same session.** `resolve_topology_adjacency()` resolves adjacency
+  entirely *within* one feature. A real, confirmed example exists: a
+  user-reported connectivity chain crossed from one feature's point into
+  a *different* feature in the same tile — even though both features
+  individually resolve at high confidence, the resolver has never tried
+  bridging between them. There was a structural hint this should be
+  possible (node-ids referenced in one feature's table have been
+  observed going as high as the tile's *combined* point total across all
+  features, suggesting a tile-global, not per-feature, id space), which
+  raised the natural hypothesis: do two geographically-close dead-end
+  points in different features share a link-id VALUE, the same
+  mechanism used within one feature? Tested at scale (Bulgaria-wide,
+  3 layers, 646 qualifying multi-feature tiles): the near-vs-far
+  shared-value hit rate is NOT elevated for nearby pairs in any layer
+  (mg4 0.33% near vs 0.58% far; mg2 0.30% vs 0.33%; mp0 0.54% vs 0.68%)
+  — if anything slightly lower — and many "hits" pair points tens of
+  kilometers apart. This rules out cross-feature value-sharing as pure
+  numeric coincidence, not a real mechanism. Cross-feature adjacency
+  remains genuinely unsolved; this specific approach is closed, not
+  just untried. Full writeup: `resolve_topology_adjacency()`'s own
+  docstring in `research/map_compressed_reader.py`.
 - **An even bigger version of the same gap: CROSS-TILE edges, real
   example confirmed.** User right-clicked 2 real `mg4` points expected to
   connect: tile 2384 point 132 (23.45508, 42.63235) and tile 2385 point 12
