@@ -27,7 +27,7 @@ about, one page each. **Status legend**:
 | 🟡 | **Found, reachable, not yet traced** — real address confirmed under 9MB, a real function prologue exists nearby, but not disassembled/analyzed beyond that |
 | 🔴 | **Found, unreachable** — real symbol-table record exists, but its address falls in the confirmed 9MB+ dead zone (see below); no code reachable with current technique |
 | ⚪ | **Name only** — found via plain debug-string scanning, never resolved to any address (confirmed structurally unreferenced by executing code) |
-| 🟡* | **Partially traced** — real disassembly and analysis exist, but a genuine anomaly (usually: no locally-visible `blr`/return) is honestly flagged and unresolved, so it isn't marked 🟢 |
+| 🟡* | **Partially traced** — real disassembly and analysis exist but the page is deliberately not a complete line-by-line trace, either because of a genuine unresolved anomaly (e.g. no locally-visible `blr`/return) or because the function is too large for a full transcription to be proportionate |
 
 | Function | Real name | Status | Page |
 |---|---|---|---|
@@ -39,7 +39,7 @@ about, one page each. **Status legend**:
 | `calculateManeuvers` | `ManeuverGeneratorManager::calculateManeuvers` | 🟡 | [Firmware-Fn-calculateManeuvers](Firmware-Fn-calculateManeuvers) |
 | `addSegmentData` | `DYNA_SegmentList::addSegmentData` | 🟡 | [Firmware-Fn-addSegmentData](Firmware-Fn-addSegmentData) |
 | `filterToggleSeg` | (global) `filterToggleSeg` | 🟡 | [Firmware-Fn-filterToggleSeg](Firmware-Fn-filterToggleSeg) |
-| `getSegProperty` | `RoutePath::getSegProperty` | 🟡 | [Firmware-Fn-getSegProperty](Firmware-Fn-getSegProperty) |
+| `getSegProperty` | `RoutePath::getSegProperty` | 🟡* | [Firmware-Fn-getSegProperty](Firmware-Fn-getSegProperty) |
 | `mv_check_turn` | (global) `mv_check_turn` | 🟡 | [Firmware-Fn-mv-check-turn](Firmware-Fn-mv-check-turn) |
 | `mv_generate_mnvr_name` | (global) `mv_generate_mnvr_name` | 🟡 | [Firmware-Fn-mv-generate-mnvr-name](Firmware-Fn-mv-generate-mnvr-name) |
 | `mv_lefthand_traffic` | (global) `mv_lefthand_traffic` | 🟡 | [Firmware-Fn-mv-lefthand-traffic](Firmware-Fn-mv-lefthand-traffic) |
