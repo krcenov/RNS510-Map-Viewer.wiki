@@ -3,15 +3,42 @@
 Part of [Firmware Reversing](Firmware-Reversing).
 
 - **Naive symbol-table address**: `0x587440` (VA `0xf6e15134`)
-- **True prologue start**: `0x5872d0` (VA `0xf6e14fc4`)
-- **Status**: 🟡 Found, reachable (5.80MB), not yet traced
+- **Nearest preceding prologue**: `0x5872d0` (VA `0xf6e14fc4`)
+- **Status**: 🟡* Partially traced — a real methodological complication
+  was found (see below); what's disassembled is coherent real code, but
+  it's NOT confirmed to be this symbol's own complete, isolated function
+  body
 - **Full mangled name**: `mv_check_turn__Fii` (global function, 2 `int` args)
 
 Part of the maneuver-generator (`mv_*`) internals — see
 [`calculateManeuvers`](Firmware-Fn-calculateManeuvers) for the
 subsystem's real entry point.
 
-## Preview (first 5 instructions at the true start)
+## A real complication: the backward-prologue-scan technique undershot
+
+Disassembling from `0x5872d0` reaches a genuine `blr` at `0x587568`
+(664 bytes later) — looks like a clean, complete function at first.
+But the loop that drives it (`0x587548: blt 0x587150`) branches
+**backward to an address BEFORE `0x5872d0`** — i.e. before what the
+backward-prologue-scan found as this function's "start." Checked
+directly: `0x587150` is not itself a prologue, and the nearest real
+`stwu`/`mflr` prologue before it is at `0x586f3c` — roughly 900 bytes
+earlier still.
+
+This means the simple "scan backward for the nearest prologue" method
+(used successfully to find true starts for
+[`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
+[`getIndexOfVid`](Firmware-Fn-getIndexOfVid), and
+[`filterToggleSeg`](Firmware-Fn-filterToggleSeg)) is **not always
+sufficient** — it finds *a* nearby prologue, but not necessarily the
+one whose control flow actually reaches the code being examined. What
+was disassembled here (`0x5872d0`-`0x587568`) is very likely a MIDDLE
+fragment of a larger enclosing function that actually starts at or
+before `0x586f3c`, not `mv_check_turn`'s own complete, isolated body.
+Recorded honestly as an open methodological gap rather than papered
+over.
+
+## What was disassembled (real code, but see caveat above)
 
 ```
 0x5872d0: stwu     r1, -0x40(r1)
@@ -19,6 +46,60 @@ subsystem's real entry point.
 0x5872d8: stw      r28, 0x30(r1)
 0x5872dc: stw      r29, 0x34(r1)
 0x5872e0: stw      r30, 0x38(r1)
+0x5872e4: stw      r31, 0x3c(r1)
+0x5872e8: stw      r0, 0x44(r1)
+0x5872ec: mr       r30, r3
+0x5872f0: lwz      r0, 0x420(r30)          ; a count field
+0x5872f4: li       r28, 0                  ; loop index = 0
+0x5872f8: cmpw     r28, r0
+0x5872fc: bge      0x5876fc
+0x587300: lis      r9, -0x86d
+0x587304: lwz      r11, -0x4268(r9)
+0x587308: slwi     r0, r28, 4              ; index * 0x10 (16-byte stride)
+0x58730c: lis      r9, -0x8f5
+0x587310: add      r29, r11, r0
+0x587314: addi     r10, r1, 0x20
+0x587318: addi     r9, r9, -0x2ce8
+0x58731c: mtlr     r9
+0x587320: mr       r5, r10
+0x587324: addi     r3, r30, 0xe4
+0x587328: addi     r4, r29, 4
+0x58732c: li       r6, 1
+0x587330: li       r0, 0
+0x587334: stw      r0, 0x20(r1)
+0x587338: stw      r0, 4(r10)
+0x58733c: blrl                             ; virtual call
+0x587340: lwz      r9, 0xc(r29)
+0x587344: srwi     r9, r9, 0x1d
+0x587348: addi     r0, r9, -1
+0x58734c: cmplwi   r0, 5
+0x587350: bgt      0x5876ec
+0x587354: lis      r11, -0x894
+0x587358: addi     r11, r11, 0x1e10        ; a real jump table base
+0x58735c: slwi     r0, r0, 2
+0x587360: lwzx     r10, r11, r0            ; load table[value]
+0x587364: lis      r9, -0x894
+0x587368: addi     r9, r9, 0x1e10
+0x58736c: add      r10, r10, r9            ; relative jump-table entry
+0x587370: mtctr    r10
+0x587374: bctr                             ; REAL C++ switch statement
 ```
+(the switch's 6 cases and the loop back to `0x587150` -- outside this
+capture, per the caveat above -- are not reproduced here; the loop
+eventually reaches `0x587568: blr`.)
 
-Not traced further yet — a concrete next step.
+## Analysis
+
+A real `for`-loop (`0x5872f4`-`0x5872fc`, `0x587540`-`0x587548`) over a
+count field at `this+0x420`, with a genuine compiler-generated switch
+statement (`mtctr`/`bctr` off a computed jump-table lookup,
+`0x587354`-`0x587374`) inside it, dispatching to (at least) 6 real
+cases. This is consistent with the function's own name — checking/
+classifying a turn type across several distinct cases per loop
+iteration — but whether this loop and switch belong to `mv_check_turn`
+itself or to a larger enclosing function is unresolved (see caveat
+above).
+
+## Callees
+
+Not traced.

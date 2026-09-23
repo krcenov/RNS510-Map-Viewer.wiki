@@ -40,7 +40,7 @@ about, one page each. **Status legend**:
 | `addSegmentData` | `DYNA_SegmentList::addSegmentData` | 🟡 | [Firmware-Fn-addSegmentData](Firmware-Fn-addSegmentData) |
 | `filterToggleSeg` | (global) `filterToggleSeg` | 🟡* | [Firmware-Fn-filterToggleSeg](Firmware-Fn-filterToggleSeg) |
 | `getSegProperty` | `RoutePath::getSegProperty` | 🟡* | [Firmware-Fn-getSegProperty](Firmware-Fn-getSegProperty) |
-| `mv_check_turn` | (global) `mv_check_turn` | 🟡 | [Firmware-Fn-mv-check-turn](Firmware-Fn-mv-check-turn) |
+| `mv_check_turn` | (global) `mv_check_turn` | 🟡* | [Firmware-Fn-mv-check-turn](Firmware-Fn-mv-check-turn) |
 | `mv_generate_mnvr_name` | (global) `mv_generate_mnvr_name` | 🟡 | [Firmware-Fn-mv-generate-mnvr-name](Firmware-Fn-mv-generate-mnvr-name) |
 | `mv_lefthand_traffic` | (global) `mv_lefthand_traffic` | 🟡 | [Firmware-Fn-mv-lefthand-traffic](Firmware-Fn-mv-lefthand-traffic) |
 | `mv_convert_slot_nr` | (global) `mv_convert_slot_nr` | 🟡 | [Firmware-Fn-mv-convert-slot-nr](Firmware-Fn-mv-convert-slot-nr) |
@@ -129,6 +129,23 @@ function's own prologue starts shortly after. For
 one occurrence of this shape; for the other 2, no such explanation has
 been found. **Not resolved** — recorded here once, centrally, instead
 of re-deriving it on every affected function's own page.
+
+## A second methodological gap: "nearest preceding prologue" can undershoot
+
+Found while tracing [`mv_check_turn`](Firmware-Fn-mv-check-turn): the
+"scan backward for the nearest real prologue" technique (used to find
+true function starts once the naive symbol-table address lands
+mid-body) finds *a* nearby prologue, but not necessarily the RIGHT one
+— it doesn't check whether the function's own control flow (backward
+loop branches especially) actually stays within that boundary.
+Confirmed concretely: `mv_check_turn`'s disassembly reaches a real
+`blr`, but its own loop branches backward past its assumed start,
+landing before an EARLIER prologue (~900 bytes further back) than the
+one the naive scan found. This means at least one page on this wiki
+(`mv_check_turn`) may document a MIDDLE FRAGMENT of a larger enclosing
+function, not that symbol's own complete, isolated body — flagged
+honestly on that page rather than silently treated as complete. Worth
+checking for on any future page built this same way.
 
 ## The symbol/EH-descriptor table
 
