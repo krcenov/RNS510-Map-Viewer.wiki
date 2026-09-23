@@ -147,6 +147,29 @@ function, not that symbol's own complete, isolated body — flagged
 honestly on that page rather than silently treated as complete. Worth
 checking for on any future page built this same way.
 
+**UPDATE, immediately following, same session: built and validated a
+real call-target cross-reference tool — confirms the "no discoverable
+caller" finding is systematic, and gives one new, real data point for
+`mv_check_turn`.** Collected every `lis`/`addi` → `mtlr` → `blrl`
+computed-call chain across the full 24MB region (a first attempt had a
+real bug — too-tight a proximity threshold between `mtlr` and `blrl` —
+caught by testing it against `getId`'s own already-known-real first
+call, which it wrongly missed; fixed and re-validated against that
+same known-good target before trusting any of its other output).
+**Confirmed**: none of the 13 functions traced/partially-traced on this
+wiki are themselves a target of any discoverable computed call
+anywhere in the 24MB region — extending, with a properly-validated
+tool this time, the same "caller not found" result each fully-traced
+function's own page already reported individually. For
+[`mv_check_turn`](Firmware-Fn-mv-check-turn) specifically: one real,
+confirmed call target (`0x587224`) exists between the loop's backward-
+branch target and the originally-assumed start — not itself a function
+prologue, but genuinely, independently call-reachable code inside the
+same larger enclosing routine, consistent with a shared case/label
+reached via computed call from elsewhere (a real GCC pattern for
+inlined or duplicated code paths). Doesn't fully resolve the boundary,
+but is real, validated new structural evidence, not a guess.
+
 ## The symbol/EH-descriptor table
 
 A large, real, previously-undocumented table exists in the file,

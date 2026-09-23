@@ -38,6 +38,19 @@ before `0x586f3c`, not `mv_check_turn`'s own complete, isolated body.
 Recorded honestly as an open methodological gap rather than papered
 over.
 
+**UPDATE, immediately following, same session**: a validated call-
+target cross-reference tool (see [Firmware Reversing](Firmware-Reversing))
+found one real, confirmed computed-call target at `0x587224` — inside
+the uncertain range, between the loop's own backward-branch target
+(`0x587150`) and the originally-assumed start (`0x5872d0`). Checked
+directly: not itself a function prologue, but genuinely real,
+independently call-reachable code (part of a `clrlwi`/`cmpwi`/`beq`
+sequence). Doesn't fully resolve the boundary, but confirms this
+uncertain range contains real, separately-invokable structure — most
+consistent with a shared case/label inside the same larger enclosing
+routine, reached via computed call from elsewhere, rather than
+`mv_check_turn` being a simple standalone function.
+
 ## What was disassembled (real code, but see caveat above)
 
 ```
