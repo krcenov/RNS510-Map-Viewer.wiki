@@ -152,6 +152,18 @@ validated against): [the map viewer](Map-Viewer-Tool)'s
 line pixels increased at 2 zoom levels (667→1,183, 1,055→1,460),
 confirmed more real edges now drawn, not a regression.
 
+**Interleaved-parallel-chains as a divided-road detector — tested and
+rejected, same session.** The (72, 74) fix above is a genuine 2-chain
+interleaved structure. Tested whether this generalizes into a usable
+signal (scan for alternating gap=2 edges → flag divided roads), against
+the same 4 human-confirmed ground-truth sites used for the `seg_list`
+work (A1 x2, Hemus, A6). A wide-window check looked promising but was a
+window-choice artifact; re-checked against the *exact* reported points'
+own real neighbors instead: only 1 of 3 divided sites (Hemus) shows the
+interleaved signature right at its reported location, the other 2 look
+mostly sequential, and the non-divided control isn't clean either. Real
+but inconsistent — not pursued as a detector.
+
 ### Known remaining gaps
 
 - **Cross-feature edges are never attempted.** `resolve_topology_adjacency()`
