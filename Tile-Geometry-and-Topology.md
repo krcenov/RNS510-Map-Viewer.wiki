@@ -190,8 +190,15 @@ in-memory exact-coordinate index over all 8,809,081 `eeu.rd` records
 inspection, e.g. 67/43, 325/370) against its link-id value set. Across
 2,963 qualifying points: only 20 matches (0.67%) — actually *below*
 the ~1.6% naive chance-collision rate for value sets this size. Not
-the external reference. `eeu.rd` bytes 0-8 remain uninspected but have
-no positive lead pointing at them. See
+the external reference. Also tested `eeu.rd`'s other 2 documented
+"unresolved" fields the same session: `bytes[5:8]` (a plausible
+shared-geometry pointer, noted elsewhere as "often shared across
+same-name records") holds values around 3.6-7.7 million — far outside
+any plausible link-id magnitude, ruled out on scale alone; `bytes[1:5]`
+(the already-ruled-out road-class candidate) also scored 0/2,963. This
+is now a **complete sweep** of every `eeu.rd` field documented as
+unresolved or candidate — none of them are the link-id's external
+reference. Its independent meaning remains genuinely open. See
 [eeu.rd](eeu-rd-Road-Routing-Graph) for the record layout. Full writeup: `resolve_topology_adjacency()`'s own
 docstring in `research/map_compressed_reader.py`.
 
