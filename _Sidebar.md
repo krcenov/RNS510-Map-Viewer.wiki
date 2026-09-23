@@ -45,3 +45,6 @@
 - [Map viewer tool](Map-Viewer-Tool)
 - [Unexamined files](Unexamined-Files)
 - [Disc-root build script & subsystems](Disc-Root-Build-Script)
+
+**Firmware reversing**
+- [FHDD6.FLI / load base / symbol table](Firmware-Reversing)

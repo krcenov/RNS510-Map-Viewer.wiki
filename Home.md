@@ -10,10 +10,13 @@ guesswork. See the main [README](https://github.com/krcenov/RNS510-Map-Viewer/bl
 for the full, detailed research log this wiki summarizes, and
 `research/*.py` / `rns510_map_viewer.py` for the reusable reader code.
 
-**Not covered here:** the separate firmware/application ISO
-(`RNS510_5238_MOD_C3_C4.iso`) — that's a different product on this
-platform (application software, not map data) and has its own section in
-the README (§2).
+**Mostly not covered here:** the separate firmware/application image
+(`FHDD6.FLI`, from the factory Software-Loading CD, `VwSwIndex 5238`) —
+that's a different product on this platform (application software, not
+map data) and has its own section in the README (§2). One exception:
+real PowerPC disassembly/reverse-engineering of that firmware — a load
+base recovered, a real symbol table found, and 3 functions fully traced
+— is documented on its own page, [Firmware Reversing](Firmware-Reversing).
 
 ## How the disc is organized
 
@@ -185,3 +188,4 @@ file on the whole disc has now been examined at least once** — see
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)
 - [ISO Container Handling](ISO-Container-Handling) — reading/writing the disc image itself
 - [Map Viewer Tool](Map-Viewer-Tool) — the visualization/debugging GUI built on top of all of the above
+- [Firmware Reversing](Firmware-Reversing) — the head unit's own PowerPC/VxWorks application (`FHDD6.FLI`), not the map disc: a recovered load base, a real symbol table, and 3 functions fully disassembled and understood
