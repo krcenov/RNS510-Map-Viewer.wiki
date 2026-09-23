@@ -38,7 +38,7 @@ about, one page each. **Status legend**:
 | `getIndexOfVid` | `RoutePath::getIndexOfVid` | 🟡* | [Firmware-Fn-getIndexOfVid](Firmware-Fn-getIndexOfVid) |
 | `calculateManeuvers` | `ManeuverGeneratorManager::calculateManeuvers` | 🟡 | [Firmware-Fn-calculateManeuvers](Firmware-Fn-calculateManeuvers) |
 | `addSegmentData` | `DYNA_SegmentList::addSegmentData` | 🟡 | [Firmware-Fn-addSegmentData](Firmware-Fn-addSegmentData) |
-| `filterToggleSeg` | (global) `filterToggleSeg` | 🟡 | [Firmware-Fn-filterToggleSeg](Firmware-Fn-filterToggleSeg) |
+| `filterToggleSeg` | (global) `filterToggleSeg` | 🟡* | [Firmware-Fn-filterToggleSeg](Firmware-Fn-filterToggleSeg) |
 | `getSegProperty` | `RoutePath::getSegProperty` | 🟡* | [Firmware-Fn-getSegProperty](Firmware-Fn-getSegProperty) |
 | `mv_check_turn` | (global) `mv_check_turn` | 🟡 | [Firmware-Fn-mv-check-turn](Firmware-Fn-mv-check-turn) |
 | `mv_generate_mnvr_name` | (global) `mv_generate_mnvr_name` | 🟡 | [Firmware-Fn-mv-generate-mnvr-name](Firmware-Fn-mv-generate-mnvr-name) |
@@ -112,6 +112,23 @@ every 4-byte-aligned offset. Finds **7,757 real, low-false-positive
 candidates** across the whole 24MB native region. Does **not** find
 every real function — simple leaf functions can validly skip this exact
 frame-setup shape.
+
+## A recurring, unresolved pattern: no locally-visible `blr`
+
+Confirmed on 3 separate functions now ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
+[`getIndexOfVid`](Firmware-Fn-getIndexOfVid),
+[`filterToggleSeg`](Firmware-Fn-filterToggleSeg)) — this is a real,
+repeating architectural pattern in this codebase, not per-function
+noise. In each case, the function pops its own stack frame
+(`addi r1,r1,N`) but the word immediately after does NOT decode as
+`blr` or any other valid PowerPC instruction; instead, non-code data
+(most likely EH-descriptor table entries, the same kind seen between
+every function on this wiki) sits there, and a genuinely different
+function's own prologue starts shortly after. For
+`getNodeVidArmMP0` specifically a real backward loop branch explained
+one occurrence of this shape; for the other 2, no such explanation has
+been found. **Not resolved** — recorded here once, centrally, instead
+of re-deriving it on every affected function's own page.
 
 ## The symbol/EH-descriptor table
 
