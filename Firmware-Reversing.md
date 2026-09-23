@@ -35,6 +35,7 @@ about, one page each. **Status legend**:
 | (unnamed) | — | 🟢 | [Firmware-Fn-0x1f95d0](Firmware-Fn-0x1f95d0) |
 | `getNodeVidArmMP0` | `RoutePath::getNodeVidArmMP0` | 🟢 | [Firmware-Fn-getNodeVidArmMP0](Firmware-Fn-getNodeVidArmMP0) |
 | `ResolveUnsetNodeID` | `AdasDBAccess::ResolveUnsetNodeID` | 🟢 | [Firmware-Fn-ResolveUnsetNodeID](Firmware-Fn-ResolveUnsetNodeID) |
+| `prepareOutputForMap` | `TIMEx_Explorer::prepareOutputForMap` | 🟢 | [Firmware-Fn-prepareOutputForMap](Firmware-Fn-prepareOutputForMap) |
 | `getIndexOfVid` | `RoutePath::getIndexOfVid` | 🟡* | [Firmware-Fn-getIndexOfVid](Firmware-Fn-getIndexOfVid) |
 | `calculateManeuvers` | `ManeuverGeneratorManager::calculateManeuvers` | 🟡 | [Firmware-Fn-calculateManeuvers](Firmware-Fn-calculateManeuvers) |
 | `addSegmentData` | `DYNA_SegmentList::addSegmentData` | 🟡 | [Firmware-Fn-addSegmentData](Firmware-Fn-addSegmentData) |
@@ -216,6 +217,40 @@ referenced (`getId`, below, is the clearest example — it was earlier
 mis-called "the `findSegIndex`-referencing function"). Only the symbol
 table's own name field is authoritative; "references string X" is not
 evidence of identity.
+
+## The "gold standard" catalog: real name + confirmed real caller
+
+The single most valuable capability to come out of this page: cross-
+referencing the symbol table (real names) against the validated
+call-target set (real, confirmed callers) directly. **960 functions**
+across the whole 24MB region have BOTH — a real compiler-assigned name
+AND at least one confirmed real call site referencing them, the
+strongest evidence this project can currently produce for any given
+function's identity and liveness. **455 of those 960 are in the
+reachable <9MB range.**
+
+```python
+gold = [(name, off) for name, off in catalog.items() if off in call_targets]
+reachable_gold = [(n, o) for n, o in gold if o < 9_000_000]
+```
+
+Real, directly relevant examples from this set (all reachable, all
+doubly-evidenced): `IsValid__15EHDatagramGraph`, `GetFirstSegment__
+10EHTreeNode`, `Advance__10EHTreeNodeP10EHTreeNodeRP10EHTreeNode`,
+`findStageId__C8MapRouteiPi`, `initAllocMemoryRCResult__9RoutePath
+P8RCResult`, `getInstance__14SegmentBlockerPP14SegmentBlockerP13RBP_
+JR_Client`. **Caveat, confirmed concretely**: being in this "gold" set
+does NOT mean the naive symbol-table address is a clean, unambiguous
+function start — most still land mid-body the same way already
+documented elsewhere on this page (`GetFirstSegment` itself: naive
+address `0x85400c` isn't the scanned-backward prologue at `0x853d88`,
+*and* isn't itself a clean instruction stream either — tried and not
+pursued further for that reason). Only **4** of the 455 reachable gold
+functions are ALSO an exact, clean strict-prologue match with no
+boundary ambiguity at all: `getIso2CountryCode`, a `CfcGuidanceSpeed
+TableFuture` destructor, `setRouteSectionDetourId`, and
+[`prepareOutputForMap`](Firmware-Fn-prepareOutputForMap) (the 5th
+fully-traced function on this wiki, added from this list).
 
 ## Reproducing this work
 
