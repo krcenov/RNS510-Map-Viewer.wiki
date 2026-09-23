@@ -41,7 +41,7 @@ about, one page each. **Status legend**:
 | `filterToggleSeg` | (global) `filterToggleSeg` | 🟡* | [Firmware-Fn-filterToggleSeg](Firmware-Fn-filterToggleSeg) |
 | `getSegProperty` | `RoutePath::getSegProperty` | 🟡* | [Firmware-Fn-getSegProperty](Firmware-Fn-getSegProperty) |
 | `mv_check_turn` | (global) `mv_check_turn` | 🟡* | [Firmware-Fn-mv-check-turn](Firmware-Fn-mv-check-turn) |
-| `mv_generate_mnvr_name` | (global) `mv_generate_mnvr_name` | 🟡 | [Firmware-Fn-mv-generate-mnvr-name](Firmware-Fn-mv-generate-mnvr-name) |
+| `mv_generate_mnvr_name` | (global) `mv_generate_mnvr_name` | 🟡* | [Firmware-Fn-mv-generate-mnvr-name](Firmware-Fn-mv-generate-mnvr-name) |
 | `mv_lefthand_traffic` | (global) `mv_lefthand_traffic` | 🟡 | [Firmware-Fn-mv-lefthand-traffic](Firmware-Fn-mv-lefthand-traffic) |
 | `mv_convert_slot_nr` | (global) `mv_convert_slot_nr` | 🟡 | [Firmware-Fn-mv-convert-slot-nr](Firmware-Fn-mv-convert-slot-nr) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
