@@ -182,10 +182,17 @@ confirmed to never form a spurious edge (0/597 tiles checked) — no code
 change needed. Clean tiles' value ranges are dense (`[1, K]`, no gaps),
 consistent with a per-tile-authored LOCAL numbering, not an obviously
 external key. Whether the values (or the orphans specifically) map to
-anything in `eeu.rd`'s own record layout is untested — `eeu.rd` has 16
-bytes per 67-byte record not yet mapped to any known field (see
-[eeu.rd](eeu-rd-Road-Routing-Graph)), a concrete next step if
-picked back up. Full writeup: `resolve_topology_adjacency()`'s own
+anything in `eeu.rd`'s own record layout was the natural next step —
+**tested immediately after, same session, and REFUTED**: built a full
+in-memory exact-coordinate index over all 8,809,081 `eeu.rd` records
+(~50s) and compared each matched point's `eeu.rd` bytes 16-20/20-24
+(uint32 LE — confirmed to hold small plausible-looking integers on
+inspection, e.g. 67/43, 325/370) against its link-id value set. Across
+2,963 qualifying points: only 20 matches (0.67%) — actually *below*
+the ~1.6% naive chance-collision rate for value sets this size. Not
+the external reference. `eeu.rd` bytes 0-8 remain uninspected but have
+no positive lead pointing at them. See
+[eeu.rd](eeu-rd-Road-Routing-Graph) for the record layout. Full writeup: `resolve_topology_adjacency()`'s own
 docstring in `research/map_compressed_reader.py`.
 
 ### Known remaining gaps
