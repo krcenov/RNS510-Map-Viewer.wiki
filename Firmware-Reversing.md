@@ -27,6 +27,7 @@ about, one page each. **Status legend**:
 | 🟡 | **Found, reachable, not yet traced** — real address confirmed under 9MB, a real function prologue exists nearby, but not disassembled/analyzed beyond that |
 | 🔴 | **Found, unreachable** — real symbol-table record exists, but its address falls in the confirmed 9MB+ dead zone (see below); no code reachable with current technique |
 | ⚪ | **Name only** — found via plain debug-string scanning, never resolved to any address (confirmed structurally unreferenced by executing code) |
+| 🟡* | **Partially traced** — real disassembly and analysis exist, but a genuine anomaly (usually: no locally-visible `blr`/return) is honestly flagged and unresolved, so it isn't marked 🟢 |
 
 | Function | Real name | Status | Page |
 |---|---|---|---|
@@ -34,7 +35,7 @@ about, one page each. **Status legend**:
 | (unnamed) | — | 🟢 | [Firmware-Fn-0x1f95d0](Firmware-Fn-0x1f95d0) |
 | `getNodeVidArmMP0` | `RoutePath::getNodeVidArmMP0` | 🟢 | [Firmware-Fn-getNodeVidArmMP0](Firmware-Fn-getNodeVidArmMP0) |
 | `ResolveUnsetNodeID` | `AdasDBAccess::ResolveUnsetNodeID` | 🟢 | [Firmware-Fn-ResolveUnsetNodeID](Firmware-Fn-ResolveUnsetNodeID) |
-| `getIndexOfVid` | `RoutePath::getIndexOfVid` | 🟡 | [Firmware-Fn-getIndexOfVid](Firmware-Fn-getIndexOfVid) |
+| `getIndexOfVid` | `RoutePath::getIndexOfVid` | 🟡* | [Firmware-Fn-getIndexOfVid](Firmware-Fn-getIndexOfVid) |
 | `calculateManeuvers` | `ManeuverGeneratorManager::calculateManeuvers` | 🟡 | [Firmware-Fn-calculateManeuvers](Firmware-Fn-calculateManeuvers) |
 | `addSegmentData` | `DYNA_SegmentList::addSegmentData` | 🟡 | [Firmware-Fn-addSegmentData](Firmware-Fn-addSegmentData) |
 | `filterToggleSeg` | (global) `filterToggleSeg` | 🟡 | [Firmware-Fn-filterToggleSeg](Firmware-Fn-filterToggleSeg) |
