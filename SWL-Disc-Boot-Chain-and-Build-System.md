@@ -226,8 +226,21 @@ subsystems never otherwise mentioned:
   standard. Never examined.
 - A parallel **DVD-based** nav-firmware line (`FDVD.FLI`,
   `FSE_DVD.FLI`) alongside the already-studied HDD line (`FHDD6.FLI`/
-  `FSE_HDD.FLI`/`FSE_HDD6.FLI`), plus an older generation,
-  `FHDD4.FLI`. Never examined.
+  `FSE_HDD.FLI`/`FSE_HDD6.FLI`), plus an older generation, `FHDD4.FLI`.
+  **Checked directly, a later session (motivated by the multi-session
+  `FHDD6.FLI` 9MB+ disassembly wall — see
+  [Firmware Reversing](Firmware-Reversing) — hoping an alternate build
+  might be less stripped): NEITHER exists on any of the 3 real firmware
+  discs this project has** (`5238_MOD_C3_C4`, `5274_MOD_C6_C12`,
+  `6276_MOD_C14` — the same 3 builds already cross-checked on the
+  Firmware Reversing page). Every one of them ships only `FHDD6.FLI` +
+  `A_HDD.FRG` in `PROG/`, consistent with `USER.CFG`'s own
+  `PROJMAP_EU_PQ_DVD=0`/`ONE_FIB=1` flags (above) selecting the HDD-only
+  line for these specific builds. `FDVD.FLI`/`FHDD4.FLI` are real
+  entries in the build system's own master manifest, but a genuinely
+  different, DVD-based or older-generation SWL disc would be needed to
+  actually open one — not something a future session can route around
+  with files already on hand.
 - `CCC_NAVP.FRG`/`CCC_NAVP_BY.FRG` <- `JNAV\CCC_navp.frg` — a separate
   Java-navigation-specific fragment, distinct from `FHDD6.FLI`. Never
   examined.
