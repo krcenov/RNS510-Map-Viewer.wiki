@@ -155,10 +155,14 @@ utility (source files `CodingTest.c`, `RegTest.c`,
 `ConfigFblockTest.c`, `ctdt.c`). Its symbol table names the exact
 functions the `.WSH` scripts above call: `SetCoding` (`.text+2336`,
 620 bytes), `SetRegData` (`.text+6796`, 872 bytes), `SetRegDataHex`
-(`.text+7668`, 1152 bytes), plus `ReadRegData`/`DeleteRegData`/
-`SaveRegData`/`TestCoding`/`TestDetail`/`SetDetail`. Disassembled with
-capstone, relocations resolved via `.rela.text` (real external call
-targets, not guesses):
+(`.text+7668`, 1152 bytes), `SetRegDataStr` (`.text+8820`, 668 bytes),
+`ReadRegData` (`.text+5816`, 448 bytes), `DeleteRegData` (`.text+6544`,
+252 bytes), `SaveRegData` (`.text+6264`, 280 bytes) — **all 7
+disassembled with capstone, relocations resolved via `.rela.text`**
+(real external call targets, not guesses; `R_PPC_ADDR16_HI`/`_LO`
+relocations target the instruction's own 2-byte immediate field, i.e.
+offset+2 from the instruction start, not the instruction's own address
+— easy to get wrong on a first pass).
 
 **`SetCoding(reg, value, offset, width)` — real UDS-style "long coding"
 (Kodierung) byte-array read/patch/write**:
@@ -173,21 +177,67 @@ targets, not guesses):
 4. `WriteEcuData(status, 1, 0x3400, &buffer, length, 0)` writes the
    patched array back.
 
-**`SetRegData`/`SetRegDataHex` — a separate, security-gated register
-channel**: goes through a lazily-initialized service object `pReg`
-(registered once via `svcb_addServiceListener`), and requires a cached
-`accKey` — a UDS SecurityAccess key fetched once through `pReg`'s own
-function-pointer table before any register write is allowed. Same
-read -> patch `width` bytes -> write-back shape as `SetCoding`, but via
-`pReg`'s field-0 (read) and field-4 (write) function pointers instead
-of `ReadEcuData`/`WriteEcuData` directly, returning a real status byte.
-`SetRegDataHex` is the identical routine, just taking the value as a
-hex string (`"01"`) instead of a raw int.
+**`SetRegData`/`SetRegDataHex`/`SetRegDataStr`/`ReadRegData`/
+`DeleteRegData`/`SaveRegData` — a separate register channel through a
+real 4-slot function-pointer table, `pReg`**: a global object,
+registered once via `svcb_addServiceListener(sServiceReg)` on first
+use, requiring a cached 2-byte global `accKey` (see the correction
+below) fetched once through `pReg[0x10]`. Tracing all 6 of these
+functions against each other maps `pReg` out completely — it's a real
+service vtable, not just a read/write pair:
+
+| `pReg` offset | Role | Confirmed by |
+|---|---|---|
+| `0x00` | read | `ReadRegData`, `SetRegData`, `SetRegDataHex`, `SetRegDataStr` |
+| `0x04` | write | `SetRegData`, `SetRegDataHex`, `SetRegDataStr` |
+| `0x14` | delete | `DeleteRegData` |
+| `0x1c` | save | `SaveRegData` |
+
+`SetRegData`/`SetRegDataHex` share `SetCoding`'s exact read -> shift-
+into-byte-position -> `memcpy` -> write-back shape, just via
+`pReg[0x00]`/`pReg[0x04]` instead of `ReadEcuData`/`WriteEcuData`
+directly. `SetRegDataStr` is a genuinely different, 2nd write style:
+instead of a fixed-width integer, it `strlen()`s the input string,
+bounds-checks against `0xfe`, and `memcpy`s the STRING content
+directly into the buffer — a variable-length write, not an integer
+patch. `ReadRegData` is the pure read half, no patch/write-back.
+
+**A real access-control asymmetry, confirmed structurally**: `Read`/
+`Set*` silently call `pReg[0x10]` to acquire `accKey` if it's still 0;
+`DeleteRegData`/`SaveRegData` do NOT — if `accKey` is 0 when either is
+called, they immediately `printf` an error and return early, requiring
+the caller to have already authenticated via a prior `Read`/`Set*`
+call. `SaveRegData` additionally has the most complex signature in the
+family: a real 9-argument call to `pReg[0x1c]` (`param1, 2, 0,0,0,0,0,
+accKey, param2` — the literal `2` is plausibly a record-type/save-mode
+constant; `param2` spills to the stack past the 8 GPR argument
+registers) — and no `.WSH` script on this disc actually calls it.
+
+**Correction — `accKey` is NOT a UDS SecurityAccess key.** That label
+was used when first describing this to the user and is wrong, caught 2
+ways: `accKey` is a plain 2-byte `.data` global — too small for a real
+seed-key, and unable to hold every possible 5-digit VCDS-style code
+(65536-99999 doesn't fit a `uint16`). Decisively, `FHDD6.FLI` itself
+has 2 real debug strings using the exact same name in a completely
+unrelated context — `"registry srv %s avail., accessKey: 0x%x"` and
+`"...suppData.accesskey %x MASK_EVT %x"` — both about a service
+registering ITSELF with this codebase's own internal message-broker
+framework, printed as a raw hex handle. A 2nd candidate,
+`checkSecurityAccess`, is also unrelated — its surrounding bytes show
+it's Java's own standard `SecurityManager.checkSecurityAccess()`
+(sitting inside `java/util/Vector`'s method list), not anything
+automotive. **The real VCDS-style vehicle Login/SecurityAccess PIN
+validation was searched for directly and not found anywhere in
+`FHDD6.FLI`** — it more plausibly lives lower in the diagnostic stack
+(unreachable native PowerPC, or the CAN gateway chip) or is handled
+entirely by an external tester. `accKey` is `CTEST.OUT`'s own internal
+service-registry handle, unrelated to the vehicle's real security code.
 
 **Net result**: two genuinely distinct, real UDS (ISO 14229) diagnostic
-write paths, both confirmed at the disassembly level with real function
-names, real argument roles, and the real identifier-namespace offset
-(`+0x3000`) — not inferred from the `.WSH` comments alone.
+write paths (direct `ReadEcuData`/`WriteEcuData`, and the `pReg`
+service vtable), both confirmed at the disassembly level with real
+function names, real argument roles, and the real identifier-namespace
+offset (`+0x3000`) — not inferred from the `.WSH` comments alone.
 
 ## Reproducing this work
 
