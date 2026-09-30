@@ -226,20 +226,25 @@ framework, printed as a raw hex handle. A 2nd candidate,
 `checkSecurityAccess`, is also unrelated — its surrounding bytes show
 it's Java's own standard `SecurityManager.checkSecurityAccess()`
 (sitting inside `java/util/Vector`'s method list), not anything
-automotive. **The real VCDS-style vehicle Login/SecurityAccess PIN
-validation was searched for directly and not found anywhere in
-`FHDD6.FLI`** — it more plausibly lives lower in the diagnostic stack
-(unreachable native PowerPC, or the CAN gateway chip) or is handled
-entirely by an external tester. `accKey` is `CTEST.OUT`'s own internal
-service-registry handle, unrelated to the vehicle's real security code.
+automotive. `accKey` is `CTEST.OUT`'s own internal service-registry
+handle, unrelated to the vehicle's real security code.
 
-**Resolved, a later session: found live, over a real serial console —
-see [`TpPvVerifyPin` — found live, not in `FHDD6.FLI`](#tppvverifypin--found-live-not-in-fhdd6fli)
-below.** `TpPvVerifyPin` is a real, directly-callable VxWorks target-
-shell command, confirmed by decompiling a real community PIN-brute-
-force tool back to its original C# source — exactly the "external
-tester" possibility this paragraph names, now concretely confirmed
-rather than merely hypothesized.
+**The real VCDS-style vehicle Login/SecurityAccess PIN validation was
+searched for directly and not found in `FHDD6.FLI`'s own
+load-base-recovered, disassemblable 0-9MB region — resolved
+since**: `TpPvVerifyPin` (the real PIN-check entry point) DOES exist
+in `FHDD6.FLI`, verbatim, at file offset ~82.6MB — inside the
+already-known 76-85.6MB VxWorks/BSP region (a different linking unit
+this project's PowerPC load base doesn't cover), and is furthermore
+confirmed LIVE and callable over a real serial console. This spans a
+large, separate real investigation (a custom ST10/C166 disassembler
+for the CAN gateway chip, a byte-level-confirmed EEPROM state machine,
+the real vehicle-`ClusterID` pairing design, and the serial-console
+confirmation) — see
+[Theft Protection, the CAN Gateway, and TpPvVerifyPin](Theft-Protection-and-the-CAN-Gateway)
+for the complete writeup, including a real 26-pin-connector wiring
+diagram and the commercial `SetConfig` tool's own "Theft
+protection"/"PIN verification" coding toggles.
 
 **Net result**: two genuinely distinct, real UDS (ISO 14229) diagnostic
 write paths (direct `ReadEcuData`/`WriteEcuData`, and the `pReg`
@@ -247,87 +252,27 @@ service vtable), both confirmed at the disassembly level with real
 function names, real argument roles, and the real identifier-namespace
 offset (`+0x3000`) — not inferred from the `.WSH` comments alone.
 
-## `TpPvVerifyPin` — found live, not in `FHDD6.FLI`
-
-A community Windows tool, `RNS510_code_finder_ver20.exe`/`ver22.exe`
-(`BASE/Other/rns_code_finders`, no source included), turned out to be
-a real .NET/C# binary — decompiled cleanly with `ilspycmd` (a normal
-.NET IL decompiler; installing the tool's own *latest* version is
-currently broken upstream due to bad NuGet package metadata, pin
-`9.1.0.7988` instead). This is the most direct evidence this project
-has had that `TpPvVerifyPin` is real and live, not just a name found
-in disassembly.
-
-**The real mechanism, straight from the decompiled source**: the tool
-opens a real Windows COM (serial) port at **115200 baud** and, for
-each candidate PIN in a configurable range (**default 0-1999** — a
-2000-value keyspace, independently matching the separate
-`rns510-code-finder-main` Python brute-forcer's own known range),
-writes the literal ASCII line `TpPvVerifyPin(<pin>)` directly to the
-port, then watches the response for the literal strings `"Hash
-valid"`/`"Hash invalid"`. **This proves `TpPvVerifyPin` is a real,
-live, directly-invocable command in a VxWorks target shell reachable
-over this serial line** — not a symbol name recovered from static
-analysis. A separate `"version"` command's response is parsed for
-`"Made on "`/`"Kernel:"`/`"VxWorks"`/`"tShell"` — a real VxWorks
-target-shell banner, confirming the same real `tShell` already known
-from the BSP's own help text above is reachable live, not just present
-as strings in a flashed image.
-
-**A real, physical wiring diagram was recovered from the tool
-itself** — its "How connect RNS510?" button shows a `.resx`-embedded
-PNG (extracted by hand: `ilspycmd` doesn't decode `resx` `Bitmap`
-blobs, but the base64 blob contains a plain embedded PNG findable by
-its own file signature). Also saved to the main repo at
-`research/images/rns510_serial_debug_connector.png`.
-
-![RNS510 26-pin connector to DB9 serial wiring: pin 14 = GND, 2 adjacent pins carry RXD/TXD](images/rns510_serial_debug_connector.png)
-
-Shows a real **26-pin connector, part number `N91-10930`**, wired to a
-standard DB9: **pin 14 = GND** (explicitly labeled), 2 adjacent
-unlabeled pins (same column, one row up) carry RXD/TXD to DB9 pins
-2/3 — consistent with the 115200-baud serial config above. The exact
-numbers of the 2 data pins are inferred from the diagram's own
-row-numbering convention, not read off an explicit label — worth
-re-verifying against real hardware before relying on them physically.
-
-**A newer build of the tool (v22) adds 2 real operational facts**: a
-startup warning, *"Don't use USB TTL interface!"* (implies real
-reliability problems with cheap USB-serial adapters on this port), and
-*"Please wait ~1 min after boot RNS."* before the shell responds — the
-real target shell is not available immediately at power-on.
-
-## External validation: a real commercial coding tool confirms this whole mechanism
+## External validation: a real commercial coding tool
 
 `BASE/Other/Setconfig-for-rns510.pdf` is a real manual for "SetConfig
 for RNS510", a commercial third-party coding/diagnostic tool (sold
-with an FTDI cable). It independently corroborates this page's own
-disassembly from a completely different angle — a working tool's UI
-against real hardware, not more static analysis:
+with an FTDI cable). Its "Theft protection"/"PIN verification" coding
+toggles and PIN read/write field are covered on the
+[Theft Protection](Theft-Protection-and-the-CAN-Gateway) page; the
+rest of what it independently corroborates, from a working tool's own
+UI against real hardware:
 
-- Its **Coding tab** lists individually togglable coding options —
-  **"Theft protection"** and **"PIN verification"** are both real,
-  named, Enabled/Disabled toggles (almost certainly further offsets in
-  the same `SetCoding(0x400,...)` byte array documented above,
-  alongside the already-known manufacturer/HDD/tuner/DAB/SDARS/MPEG
-  offsets — exact offsets not identified). **"Display protocol: BAP"**
-  is a real dropdown value — BAP is a real, user-facing, independently
-  togglable protocol choice, not only an internal implementation
-  detail (see the BAP protocol section below).
-- Its **Hardware tab** (service-mode only) exposes real HW-identity
-  fields (Product Id, Variant Id, HW Vehicle, HW Radio, HW part
-  number, A2C number, OEM supplier Id, ...) and a **4-digit PIN code
-  field with its own "Set" button** — external confirmation a tool
-  exists that can both read AND WRITE the theft-protection PIN,
-  independent of the serial-shell `TpPvVerifyPin` mechanism above.
+- Its **Coding tab**'s **"Display protocol: BAP"** dropdown value
+  confirms BAP is a real, user-facing, independently togglable
+  protocol choice, not only an internal implementation detail (see the
+  BAP protocol section below).
 - Its **Logo tab** requires a custom boot screen as an **800×480
   BMP** — a 3rd independent confirmation of the real screen resolution
   (already found 2 other ways via `FHDD6.FLI`'s own widget-bounds
   strings; see [Firmware Reversing](Firmware-Reversing)).
 - Its **Monitor tab** shows a real captured debug log from a running
   unit, including `GW_print` and `RTDD_PS_VuC_HB` — real strings tying
-  directly to the CAN gateway ("VuC") this whole page's diagnostic
-  protocol talks to.
+  directly to the CAN gateway ("VuC") diagnostic protocol.
 - A real, literal `# by SetConfig 000015B4` comment was found LEFT
   BEHIND by this exact tool in one SWL disc's own `HDD_20GB/
   RNSMIDEC/CONFIG/DLSCRIPT.TXT` (build `3810a`, `BASE/Firmware/`) —
@@ -454,10 +399,9 @@ with open("CTEST.OUT", "rb") as f:
 Full narrative and every validation number: `research/
 swl_5238_reader.py`'s own module docstring — search for `"DECOMPRESSED"`,
 `"real VxWorks bootrom/BSP"`, `"CRACKED (a still-later session,
-user-asked \"check the files here\")"`,
-`"Setconfig-for-rns510.pdf"`, `"rns_code_finders"`,
+user-asked \"check the files here\")"`, `"Setconfig-for-rns510.pdf"`,
 `"rns510-online-dest-master"`, and `"SOLVED: PQTABLE.FLI/SKTABLE.FLI's
-header format"`. The `TpPvVerifyPin` wiring diagram lives at
-`research/images/rns510_serial_debug_connector.png` in this repo.
-`ilspycmd` (any recent pinned version, e.g. `9.1.0.7988`) reproduces
-the C# decompile of `rns_code_finders/*.exe` directly.
+header format"`. For `TpPvVerifyPin`, the CAN gateway, and the theft-
+protection state machine specifically, see
+[Theft Protection, the CAN Gateway, and TpPvVerifyPin](Theft-Protection-and-the-CAN-Gateway)
+and its own "Reproducing this work" section.

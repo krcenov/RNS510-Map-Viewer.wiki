@@ -223,6 +223,33 @@ Skoda, `SB` = Skoda **Superb** (independently confirmed twice below),
 Every `CRC.16` file (119 occurrences disc-wide) is a real per-directory
 integrity checksum.
 
+**A first pass over the other, previously-untouched peripheral ECU
+images found one genuinely new architectural discovery**:
+`DAB\1\RNSMIDEC\PROG\DAB.FLI`'s own real, clean startup banner
+(`"DSPLink Version: dsplink_sla_1_62_02"`, `"PSP DRx40x: Version
+1.1.4.3"`, `"EDMA3 driver used: Version 1.05"`, `"Starting J2VIS.
+Build Date: %s, Time: %s"`, dated `"Mar  2 2012, 13:55:04"`) confirms
+the DAB digital-radio tuner runs on a **Texas Instruments DSP** —
+`DSPLink`/`EDMA3`/`PSP` are real TI DSP/BIOS ecosystem terms — a 3rd
+distinct processor architecture in this whole system, alongside
+PowerPC/VxWorks (`APPS`/`HOST`) and the ST10F276E/TMS470 satellite
+MCUs (see [Theft Protection and the CAN Gateway](Theft-Protection-and-the-CAN-Gateway)).
+`VUCI`'s `GATEWAY.FLI` shows real `"NO_BOOT"`/`"ipcRP_uart"` strings
+(an inter-processor-communication-over-UART mechanism); `RADIO.FLI`
+references a 3rd-party `osAbsLayer.c` framework distinct from the
+`navicore` codebase; `MPEGAPPS.FLI` showed no clear identifying
+strings in this first pass. None of these 4 show any `.cpp`/`.h`
+debug-string paths at all, unlike `FHDD6.FLI`/`CTEST.OUT` — consistent
+with different (non-Siemens/Continental) codebases or debug-stripped
+builds. Not investigated further; real, open, low-priority leads for a
+future session.
+
+The first 2 real North-America-market discs (opening up several
+subsystems only ever known by reference until then, including a
+complete Sirius TravelLink database/channel-art crack and a real
+IBOC/HD-Radio negative result) are covered on their own page:
+[Sirius TravelLink and North America Discs](Sirius-TravelLink-and-North-America-Discs).
+
 ## `INFO/` — the real factory build-configuration system
 
 `INFO/CDSTRUCT.CFG` (25,955 lines) is the top-level build/flash

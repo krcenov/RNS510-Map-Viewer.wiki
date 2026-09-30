@@ -39,6 +39,17 @@ Run with `py rns510_map_viewer.py`.
   icons (gas pump, airplane, pharmacy cross, ...) — not plain dots. The
   same unified search box that already finds roads/cities also searches
   real POI names (tagged `[POI]`, showing the real category).
+- **Real Sirius TravelLink POIs** (gas stations, from a separate NAR
+  firmware disc's own `SIRIUS.DB3`), with real per-channel icons
+  decoded from the `.DDB` channel-art cache — see
+  [Sirius TravelLink and North America Discs](Sirius-TravelLink-and-North-America-Discs)
+  for the full format crack this feature is built on.
+
+**This page's own changelog below predates several later real
+features and fixes** (the Sirius POI layer above, separate Address/POI
+search boxes, live firmware-resolution reading, and more — see
+`README.md`'s own `## 10. Map viewer` section for the complete,
+up-to-date version history; not yet migrated here).
 
 ## Architecture
 
