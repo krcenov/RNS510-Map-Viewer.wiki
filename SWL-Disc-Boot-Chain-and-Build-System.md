@@ -81,13 +81,25 @@ LOAD_ECU_BLOCK <ecu-address> <byte-size> <flash-path>
 FINISHED_ECU
 ```
 
-**`FILE_UPDATE`/`LOAD_ECU_BLOCK`** are a 2nd, real, DISTINCT command
-family from `INSTALL_FRAGMENT`/`LOAD_FIB` above — not a later
-replacement, both real and in concurrent use in the newest builds
-checked (confirmed by direct comparison). `INSTALL_FRAGMENT`/`LOAD_FIB`
-target the `APPS` processor; `FILE_UPDATE`/`LOAD_ECU_BLOCK` write
-straight to a peripheral ECU's own flash at a **real, fixed numeric
-address** — confirmed identical across every variant checked:
+**`FILE_UPDATE` itself is not new** — it's already used elsewhere on
+this disc for a plain file copy, no ECU flash involved:
+`HDD/HDD_20GB/RNSMIDEC/CONFIG/DLSCRIPT.TXT` (the `HDD` ECU target has
+no `.FLI`/`.FRG` payload of its own, just 2 variant `DLSCRIPT.TXT`s —
+`NO_HDD`'s is a no-op) runs a `MULTI_VERIFY_HDD 3 3 50 2 25 3 25 0 0`
+integrity check (numeric parameters not decoded), then 22 plain
+`FILE_UPDATE <dest> <size> <src>` commands copying every `SPEECH/
+*.ZIP` voice pack onto the unit's own internal hard disk, e.g.
+`FILE_UPDATE /hdb2/speech/parts/uvo_csCZ_01.zip 16746861 /cddos/
+SPEECH/UVO_CZ.ZIP` — confirming a real on-unit filesystem mount point,
+`/hdb2/speech/...`, and the real locale-code-to-disc-filename mapping
+for all 14 `UVO_*.ZIP` packs. **What IS new is `LOAD_ECU_BLOCK`, and
+specifically the `FILE_UPDATE`+`LOAD_ECU_BLOCK` PAIRING** — a 2nd,
+distinct real use of the already-known `FILE_UPDATE` command, staging
+a file into the unit's own local flash filesystem (the same real
+`/tffs0/` root the `WA/*.WSH` scripts reference — see
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)) and then
+writing it straight to a peripheral ECU's own flash at a **real, fixed
+numeric address** — confirmed identical across every variant checked:
 `LOAD_ECU_BLOCK 131242 884736 .../GATEWAY.FLI` and `LOAD_ECU_BLOCK
 65706 8192 .../PQTABLE.FLI` (the gateway/VUCI ECU — see
 [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) for what
