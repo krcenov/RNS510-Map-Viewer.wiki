@@ -292,6 +292,49 @@ map, hardware access) or a substantially larger tooling investment
 recorded here so a future session doesn't re-attempt the same
 already-tried ideas expecting a different result.
 
+## A "second load base" investigation: 3 more code regions found, 2 resolved to a different, real subsystem
+
+A full `find_prologues()` sweep across the ENTIRE 85.7MB file (not just
+the known 0-9MB window) found 3 dense prologue clusters beyond the
+already-known native blob: **~25MB** (374 prologues), **~30MB** (362
+prologues), and **76-82MB** (6,130 prologues — this last one is the
+already-known VxWorks kernel/BSP tail, not new). Candidate load bases
+recovered per region with the same `lis`/`addi` clustering technique
+gave 88.8%/88.2%/99.8% respectively — well above chance, but NONE of
+the already-known unreachable targets (`readNodeMP0`,
+`findNode__14MDCacheTIRTree`, `db_seg_rank_V004`, etc.) resolve into
+any of them — this is a separate set of compilation units, not a hidden
+continuation of the native map/navicore blob.
+
+Whether 25MB/30MB were real code or `find_prologues()` false positives
+inside the "24-76MB Java classes" territory was genuinely ambiguous at
+first (zero VxWorks-identifying strings nearby, yet a clean 31-
+instruction `blr`-terminated function on the first try). The
+"does it reach a clean `blr`" test turned out to be UNDISCRIMINATING —
+even the KNOWN-real 0-9MB region only hits a clean exit in ~10% of
+sampled prologues within a 4000-byte window, same ballpark as the
+candidates; don't trust this metric alone for this question again.
+
+**The decisive test was mangled C++ symbol names physically adjacent to
+the code**, using the same "name string precedes its function's
+prologue by ~100-300 bytes" layout as this page's own symbol table.
+25MB's names are all `Q33vdo3svc*`/`Q33vdo4util*` (a `vdo::svc`/
+`vdo::util` namespace — Service/Dispatcher/String plumbing, matching
+DVD/AV-app Java strings found nearby — a genuinely separate multimedia-
+subsystem module). 30MB's names (only 3 in the entire 85.7MB file,
+tightly clustered) are `GEO_PntPnt_UCangle`, `GEO_RpntPnt_NCpnt`,
+`GON_YXL_Atan` — real geo-coordinate math type descriptors — but full
+disassembly of the adjacent prologue shows a large register-save frame
+and a repeated `lwz->mtlr->blrl` virtual-dispatch-through-a-service-
+object idiom, i.e. a **command/event dispatch REGISTRATION routine**
+(the same `vdo::svc::dispatcher::Dispatcher` role as 25MB), not the
+geo-math leaf functions themselves — their own bodies remain
+unidentified (their names appear nowhere else in the file). Confirmed
+real, newly-identified architecture (a service dispatcher spanning
+25-30MB across multiple unrelated subsystems, including telephony/PTT
+names found in the same table) — but not a solution to this page's own
+open `readNodeMP0`/R-tree questions.
+
 ## Reproducing this work
 
 ```python

@@ -48,3 +48,5 @@
 
 **Firmware reversing**
 - [FHDD6.FLI / load base / symbol table](Firmware-Reversing)
+- [SWL disc boot chain & build system](SWL-Disc-Boot-Chain-and-Build-System)
+- [HOST BSP & vehicle coding](HOST-BSP-and-Vehicle-Coding)

@@ -1,0 +1,259 @@
+# SWL Disc: Boot Chain and Factory Build System
+
+This page is about the **separate factory "Software Loading" (SWL) disc**
+(`VwSwIndex 5238`, extracted at `5238_ALL`) that flashes the RNS510 — not
+the map disc this wiki otherwise documents, and not `FHDD6.FLI`'s own
+internal code (see [Firmware Reversing](Firmware-Reversing) for that).
+This page covers everything AROUND `FHDD6.FLI`: how the unit actually
+gets flashed, step by step, from cold bootloader to the finished
+install, and the disc's own build-system metadata. Reader/analysis
+code: `research/swl_5238_reader.py`.
+
+**Status: ✅ Disc identity, ECU tree, and every script/container format
+in the boot chain cracked** (plain text or a fully understood binary
+container throughout — no proprietary encoding survives at this level).
+
+## Disc identity
+
+`VERSION.TXT`: `CdTreeBuilder version 3.06`, build `P 0 0 5 . 6 7 0 . 3
+0 6`, dated `2012-10-19`, `#Project: VWRNS`, `#VwSwIndex:5238`. Lists 18
+real VW part numbers sharing this build. `#Steckbrief: C_EU_13.236_t3
+C3/C4A/C5C/C6/C10/C12` — these are internal Continental **hardware-
+revision** codes for the head unit's own PCB (confirmed via
+`INFO/CDSTRUCT.CFG`'s own `#ifdef HARDWARE_C3`/etc. blocks), not vehicle
+platform codes. `#CommentStart: This is an unofficial SWL CD by josi.`
+— this specific disc image is a community repack, a disclosed
+provenance detail (CRC.16 files throughout the tree would make any
+tampering detectable).
+
+## The full boot chain, traced end to end
+
+```
+bootloader (hardware ROM)
+  -> reads BLSCRIPT.CFG (disc root)
+  -> flashes + boots SWL.FLI (small bootstrap loader app)
+       -> SWL.FLI reads DLSCRIPT.TXT (per project-variant)
+            -> INSTALL_FRAGMENT installs A_HDD.FRG (a container/wrapper)
+            -> LOAD_FIB writes FHDD6.FLI (the real navigation firmware)
+```
+
+### `BLSCRIPT.CFG` — the bootloader's own config, one stage before everything else
+
+Sits at the disc ROOT (one per disc, not per project variant). Its own
+header comment states its role directly: *"The BlScript will be parsed
+by the bootloader only... It describes the process how to load the
+right SWL application."*
+
+Real, fully self-documented grammar: a `[FORMAT]` section defines
+`HW_INFO = <AREA ID>.<GIID>` and `LOAD =
+<CUSTOMER_PRODUCT_ID>.<HW_MODULE_ID>.<HW_VERSION BEGIN>.<HW_VERSION
+END>`; a `[HW_INFO]` block names 3 real hardware registers
+(`HW_MODULE_ID = 01.08`, `HW_VERSION = 01.01`, `CUSTOMER_PRODUCT_ID =
+01.07`); then wildcard-matched sections
+(`[0x000201XX.0x00010002.0x00000000.0xFFFFFFFF]`, 4 total on this disc)
+select a script body by detected hardware. Each body draws a progress
+screen (`BAR`/`TEXT`/`PROGRESS_BAR`, pulling live version text straight
+out of `VERSION.TXT`'s own `#CD:`/`#DATE:` fields), then
+`LOAD_FLASH_IMAGE //cddos/SWL/SILVER_1/RNSMIDEC/SWL/SWL.FLI`,
+`SET_BOOT_MODE 0x12` (twice), `REBOOT`. All 4 sections on this disc run
+an identical body — they only differ in which hardware IDs select them.
+
+### `DLSCRIPT.TXT` — the real flash-programming script language
+
+Each project variant's own `CONFIG/DLSCRIPT.TXT` (plain text) is what
+`SWL.FLI` interprets step by step once booted. Confirmed real commands:
+
+```
+BOOTMODE_SWL
+SHOW_SCREEN <flag> <id> <screen-name>
+EXPECTED_TIME <seconds>
+RUN_SHELL_SCRIPT <flag> <byte-size> <path.WSH>
+INSTALL_FRAGMENT <flag> <byte-size> <path.FRG>
+LOAD_FIB <flag> <byte-size> <path.FLI>
+LOAD_LIBRARY <flag> <byte-size> <path.OUT>
+UPDATE_SYS_CONFIG
+COMPARE_REG_ID <reg> <mask> <value> <goto-label-if-match> <default>
+GOTO <label>
+<label>                    -- a bare identifier line is a jump target
+FINISHED_ECU
+```
+
+Every `<byte-size>` argument matches the real on-disc file's exact byte
+size (cross-checked: `LOAD_FIB 20 85658916 .../FHDD6.FLI` against the
+real file's `85,658,916`-byte size, exact). One representative file
+(`APPS/SILVER_1/ET5PQDB/CONFIG/DLSCRIPT.TXT`) shows the whole sequence
+concretely: boot into SWL mode, clear old language data
+(`DEL_LANG.WSH`), `INSTALL_FRAGMENT A_HDD.frg` (85,254,064 bytes),
+`LOAD_FIB FHDD6.FLI` (85,658,916 bytes), `UPDATE_SYS_CONFIG`, load a
+diagnostic test library (`CTEST.OUT` — see
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)), run
+`FIXCOD.WSH`, then a `COMPARE_REG_ID 0x091C 0x09 <lang> <label> de`
+branch chain — a real per-language decision tree that installs exactly
+ONE of 14 `LANG_XX.FRG`+`RECOG_XX.FRG` fragment pairs (German, English
+x2, Spanish, French, Portuguese, Italian, Czech, Dutch, Swedish,
+Turkish, Polish, Norwegian, Russian, Arabic) based on a real detected
+hardware/config register value — confirming `0x091C` is (part of) the
+real on-unit language-selection register.
+
+### `.FRG` — CRACKED: the fixed 64-byte `ZZZZ` container, and its embedded sub-script
+
+Every `.FRG` file (`A_HDD.FRG` for `APPS`, every `HOST\...\H_*.FRG`
+variant) opens with the SAME fixed 64-byte header, validated exact
+across 5 independent files spanning 2 ECU targets and a 94x size range,
+as 16 big-endian uint32 words:
+
+| Word | Offset | Value | Meaning |
+|---|---|---|---|
+| 0 | 0 | `0x5a5a5a5a` | `"ZZZZ"` magic |
+| 1 | 4 | `0x7d020100` | constant, format/version tag |
+| 2 | 8 | `36` | this header's own byte length |
+| 3 | 12 | CRC-CCITT (XModem) | of the payload |
+| 4 | 16 | `1` | constant |
+| 5 | 20 | `filesize - 36` | real payload size |
+| 6 | 24 | `99` (HOST) / `160` (APPS) | per-ECU-target constant, not size-derived |
+| 7 | 28 | `1` | constant, = word4 |
+| 8 | 32 | = word5 | exact duplicate |
+| 9 | 36 | `0x69696969` | `"iiii"` marker |
+| 10 | 40 | `33554432` | constant |
+| 11 | 44 | `1` | constant |
+| 15 | 60 | `16` | constant |
+
+`word5`/`word8` = `filesize - 36`, validated exactly across
+`A_HDD.FRG` (85,254,064), `H_PQEE.FRG` (1,286,592), `H_SB_HDD.FRG`
+(1,855,592), `H_AK.FRG` (1,286,592, note: same size as `H_PQEE.FRG` but
+a genuinely different file), `H_SE_DAB.FRG` (994,140) — zero
+exceptions. The CRC field was identified by noticing it never exceeds
+16 bits despite a 32-bit field — a real CRC32 wouldn't do that by
+chance across 5 independent files.
+
+Right after the 64-byte header, every `.FRG` embeds its own short,
+real, plain-text script — a genuinely separate command vocabulary from
+`DLSCRIPT.TXT`'s own:
+
+```
+INSTALL_IMAGE 15
+INSTALL_IMAGE 23
+INSTALL_ALL_LOG_DB
+SET_LOG_DB_STATUS 2 2
+STORE_FRAGMENT
+FINISHED_FRAGMENT
+```
+
+`INSTALL_IMAGE 15`/`23` write two separate flash images (a bootstrap +
+main pair, or dual-bank redundancy); `INSTALL_ALL_LOG_DB`/
+`SET_LOG_DB_STATUS 2 2` install and initialize the unit's persistent
+diagnostic/fault-log database — real, HOST-owned platform
+responsibilities, not application logic. Immediately following this
+script: a real VxWorks 5.5.1 build banner (`"Sep 25 2012, 11:33:51"`,
+`"Copyright 1984-2001 Wind River Systems, Inc."`) confirming the
+separate `HOST` processor runs its own VxWorks image (same RTOS
+version as `APPS`), with zlib linked in — see
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) for what
+that zlib turned out to hide.
+
+## Disc structure — a real ECU-by-ECU flashing tree
+
+`ECUORDER.TXT` lists the real flashing order: `APPS`/`HOST`/`HDD`/
+`RADIO`/`MPEG`/`SPEECH`/`DAB`/`VUCI`, matching the top-level folder
+names exactly:
+
+| Folder | Role |
+|---|---|
+| `APPS` | main head-unit application processor (navicore/Java/VxWorks) |
+| `HOST` | a separate "host" platform-layer processor (boot, drivers, PCI/flash/video-mux, fault-log — see [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)) |
+| `HDD`/`RADIO`/`MPEG`/`DAB`/`VUCI` | peripheral ECUs (hard disk controller, radio tuner, MPEG/video decoder, DAB tuner, MOST-bus/CAN gateway) |
+| `SPEECH` | TTS/speech-recognition fragments, per-language |
+| `WA` | shared shell scripts + one diagnostic ELF tool — see [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) |
+| `INFO`/`config` | build metadata (below) |
+
+Every leaf project folder (e.g. `APPS/SILVER_1/EURPQEE/`) holds only a
+`CONFIG/DLSCRIPT.TXT` + `CRC.16` — flashable payloads live in a SHARED
+location (`APPS/SILVER_1/RNSMIDEC/PROG/`), referenced by path, not
+duplicated per variant.
+
+`HWIDMAP.TXT` (`<12-digit hex ID> <hardware name>`) maps a detected
+hardware ID to `SILVER_1`/`SILVER_6`. `PRJCTMAP.TXT` (`<8-digit ID>
+<variant folder name>`) maps a per-vehicle configuration ID to one of
+~15 project-variant folders — `EE`/`WE` = East/West Europe, `SK` =
+Skoda, `SB` = Skoda **Superb** (independently confirmed twice below),
+`T5`/`TO`/`PQ`/`AK`/`DAB` = real VW platform/hardware-option codes.
+Every `CRC.16` file (119 occurrences disc-wide) is a real per-directory
+integrity checksum.
+
+## `INFO/` — the real factory build-configuration system
+
+`INFO/CDSTRUCT.CFG` (25,955 lines) is the top-level build/flash
+ORCHESTRATION script — `#ifdef`/`#else`/`#endif`-guarded, choosing
+which ECU targets to flash per build configuration.
+
+**`INFO/USER.CFG`** (184 lines) is the REAL, filled-in build-
+configuration input for THIS SPECIFIC disc:
+
+- Its own header names real contacts: *"If changes are needed please
+  contact **David Yates** or **Torsten Hildebrand**."* This disc's own
+  `<AUTHOR>`: `RoNe`.
+- `<VERSION_FILE_HEAD>`: *"Software Loading CD for CP2 based units /
+  (c) CONTINENTAL Wetzlar"* — Continental's Wetzlar, Germany site (the
+  former Siemens VDO Automotive location) confirmed as the real build
+  facility.
+- `<LOGISTIC_DATA>`: `#Integrationphase: Delivery cw45/12
+  C10/C12/C6-samples` — this disc was a calendar-week-45-2012 delivery
+  of hardware SAMPLE units for the C6/C10/C12 revisions specifically.
+- A large `<PREDEFINITIONS>` block is the real, filled-in `#ifdef` flag
+  set driving `CDSTRUCT.CFG`. Confirms `EUROPA=1`/`NORTHAMERICA=0`/
+  `JAPAN=0`/`CHINA=0` (Europe-only build) and a complete per-vehicle-
+  platform flag list (`PQ`, `SK`, `SE`, `SB`, `PH`, `T5`, `BY`, `BM`,
+  `PHGO`, `AK`, NAR-only `TH`/`GN`/`CH184`, China-only `NMS`/`ECAR`).
+  Real per-feature flags: `40GB_HDD=1` (this variant's real HDD
+  capacity), `TRAVELLINK=0` (a real traffic/content service, present as
+  a build option), `IBOC=0`/`MPEG=0` (both real options, disabled on
+  this disc), a `VUCI` section (`VUCBL`, `VUC_HEAL`).
+
+**`INFO/INOUT.TXT`** (236 lines) is the build tool's own master file
+manifest — maps every internal build-tree source path to the short
+on-disc filename this project works with elsewhere. Surfaces several
+subsystems never otherwise mentioned:
+
+- `BL_VW.FLI` <- `SSW\SF_INTEGRA\cp2\bin\flash\ppc\fli\bootloader.fli`
+  — `SF_INTEGRA` is the real internal platform codename.
+- Per-vehicle-platform CAN gateway routing tables (`PQTABLE.FLI`/
+  `TOTABLE.FLI`/`SKTABLE.FLI`/`PHTABLE.FLI`/`T5PQTBL.FLI`/
+  `T5TOTBL.FLI`, each really named `GWTABLE.FLI` in its own
+  platform-specific source folder).
+- Regional radio tuner firmware: `RADIO.FLI` (Europe), `NARRADIO.FLI`
+  (North America), `JAPRADIO.FLI` (Japan).
+- **`IBOC.FLI`** — In-Band On-Channel, the North American HD Radio
+  standard. Never examined.
+- A parallel **DVD-based** nav-firmware line (`FDVD.FLI`,
+  `FSE_DVD.FLI`) alongside the already-studied HDD line (`FHDD6.FLI`/
+  `FSE_HDD.FLI`/`FSE_HDD6.FLI`), plus an older generation,
+  `FHDD4.FLI`. Never examined.
+- `CCC_NAVP.FRG`/`CCC_NAVP_BY.FRG` <- `JNAV\CCC_navp.frg` — a separate
+  Java-navigation-specific fragment, distinct from `FHDD6.FLI`. Never
+  examined.
+- **`SIRIUS.DB3`** <- `SIRIUS\NA_SIRIUS.DB3`, plus `MDSIRIUS`/`DELSIR`
+  management scripts — a SiriusXM satellite radio database,
+  North-America-specific. Never examined.
+- `RVCLOW.WSH` — a rear-view-camera-related script; ties directly to
+  the `cpdrVideoInSetSource ... RVC` video-input source found in the
+  `HOST` BSP (see [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)).
+
+**`INFO/CDSTRUCTTMP.CFG`** (4,853 lines) is an earlier draft of the
+final `CDSTRUCT.CFG`, with a longer, more detailed leading changelog: a
+real, dated (2006-2008), named-engineer log (`AKls`/`m.`/`y.`/`MaRu`/
+`AKr`) giving actual context for bug IDs otherwise only known as bare
+numbers — `TlaWtz#46435`: *"an additional Restart_System is entered in
+front of RADIO"*; `TlaWtz#47169`: caused a `COD_BAP` workaround to be
+REMOVED. `"080213-MaRu: adapted for EUR SB (Skoda Superb) with GW Tbl
+from SK"` — independent confirmation `SB` = Skoda Superb. A real
+`//ECUORDER` parameter comment: `0 1` = user input required (OK/
+CANCEL), `1 1` = no user input.
+
+**`INFO/HISTORY.TXT`**: confirmed genuinely empty, 0 bytes.
+
+## Reproducing this work
+
+All plain text — no tooling needed beyond a text editor. `research/
+swl_5238_reader.py`'s own module docstring has the full narrative and
+every validation number: search for `"BLSCRIPT.CFG"`, `"INOUT.TXT"`,
+`"USER.CFG"`, `"CDSTRUCTTMP.CFG"`, and `".FRG"`'s own container section.

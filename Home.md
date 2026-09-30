@@ -13,10 +13,16 @@ for the full, detailed research log this wiki summarizes, and
 **Mostly not covered here:** the separate firmware/application image
 (`FHDD6.FLI`, from the factory Software-Loading CD, `VwSwIndex 5238`) —
 that's a different product on this platform (application software, not
-map data) and has its own section in the README (§2). One exception:
-real PowerPC disassembly/reverse-engineering of that firmware — a load
-base recovered, a real symbol table found, and 3 functions fully traced
-— is documented on its own page, [Firmware Reversing](Firmware-Reversing).
+map data) and has its own section in the README (§2). Exceptions: real
+PowerPC disassembly/reverse-engineering of that firmware — a load base
+recovered, a real symbol table found, and several functions fully
+traced — is documented on [Firmware Reversing](Firmware-Reversing);
+everything AROUND that firmware — the real boot chain (bootloader ->
+`BLSCRIPT.CFG` -> `SWL.FLI` -> `DLSCRIPT.TXT` -> `FHDD6.FLI`), the
+factory build-configuration system, and the separate `HOST` processor's
+own VxWorks BSP and real vehicle-coding diagnostic protocol — is on
+[SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System)
+and [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding).
 
 ## How the disc is organized
 
