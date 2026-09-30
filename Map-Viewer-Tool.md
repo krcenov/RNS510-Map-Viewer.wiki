@@ -444,3 +444,116 @@ pois("MCDONALD")` returns real `POI.DB3` matches; a loaded Sirius
 database searched for `"CHEVRON"` returns 5,682 real `[Sirius]`-tagged
 hits. A window screenshot confirms the 2-row layout renders as
 intended.
+
+## Real bugs found and fixed along the way, beyond the version-by-version entries above
+
+- **`_initial_scale()` outlier sensitivity.** A single decoded feature
+  can legitimately be a long chain whose far end is a meaningful
+  fraction of a degree away from the searched point. Letting one such
+  outlier set the initial auto-fit zoom collapsed a real Tirana-area
+  load to a near-country-wide scale, at which point far-away-but-
+  genuinely-large cities (Bari, Ancona, Split — real Adriatic port
+  cities, just hundreds of km away) out-ranked Tirana's own label.
+  Fixed by clipping the auto-fit's bounding-box calculation to a
+  generous multiple (2.5×) of the requested jump span — only affects
+  the one-time initial zoom choice, not what gets drawn once framed.
+- **A minority of `eeu.cty` records have an implausibly huge bounding
+  box.** Found while tuning zoom-dependent city importance: a small
+  number of records — so far only observed among postal-code-tagged
+  sub-entries, e.g. `"185 45, PEIRAIAS"` (real Piraeus is a compact
+  Athens-area port city) — have a bbox spanning tens of degrees (one
+  observed case ~34 deg², most of the southern Aegean/Balkans for what
+  should be one postal code's neighborhood), sitting right next to
+  sibling entries for the SAME place with normal, tight boxes. Not a
+  decode-offset bug (surrounding fields on the same record decode
+  sanely, neighboring records at adjacent offsets are fine) — a
+  genuine data-quality quirk in a minority of source records. Since
+  "rank by bbox area" is this project's own established zoom-
+  importance proxy (see [`eeu.cty`](eeu-cty-and-Place-Search)), an
+  unfiltered ranking lets these degenerate records win every low-zoom
+  label slot by sheer spurious size. Mitigated with an optional
+  `max_area` cap on `CtyCache.query()` (the map viewer passes
+  `CITY_MAX_AREA_DEG2 = 2.0`, comfortably above any genuine city/admin
+  area observed — Timișoara's is ~0.1) — the reader itself still
+  returns the raw, unfiltered records, a filtering consumer opts in.
+- A related, subtler case: even with the above fix, a WIDE viewport
+  can still rank a real (not degenerate) but much bigger surrounding
+  admin area's box above the actual place at the view's center —
+  observed directly: a rural municipality ("ZALL BASTAR") northeast of
+  Tirana has a bbox that also legitimately covers central Tirana's
+  coordinates. `App._ensure_center_city_included()` looks up whichever
+  real `.cty` record most TIGHTLY contains the exact center point
+  (smallest bbox among all containing records) and makes sure that one
+  specifically is represented.
+- **A corrupt fallback-path anchor near Iași**: on a real `mg3` tile,
+  `find_tile_anchor()`'s `"bruteforce"` fallback path produced an
+  outright corrupt anchor/feature thousands of km from the tile's true
+  location. Defensively guarded (`MAX_FEATURE_DRIFT_DEG=3°`, drops any
+  feature straying that far from its own tile's anchor) rather than
+  root-caused — the underlying fallback path in
+  `research/map_compressed_reader.py` could use tighter verification.
+- **Long straight "spike" lines near Sofia, Bulgaria, root-caused and
+  fixed at the source**: 2 decoded features oscillating 24-33km
+  between two near-fixed latitude bands, well within the 3° drift
+  guard above (so that guard alone didn't catch it). Root cause:
+  `decode_features()` running a block's declared `point_count` past
+  where its real geometry ends, into misread non-coordinate bytes.
+  Fixed by calling `decode_features(raw, declen, trim_oscillation=True)`
+  in `MapData.decode_tile()`, which removes both Sofia spikes cleanly.
+- **A follow-up near Turin, Italy found the same oscillating-overrun
+  signature slipping through the original single-cutoff fix in 2
+  ways**: a 2nd cluster hiding inside what the old code reported as a
+  "clean, kept" prefix, and a cluster the old code missed entirely
+  because it only ever looked for the FIRST one. `decode_features()`'s
+  detector and reassembly were redesigned (multi-cluster scan + split
+  into surviving sub-features instead of truncating). Re-running the
+  same jump-detection check that originally found the Sofia bug, over
+  the same Turin-area viewport: single-step jumps >1km across all
+  pooled features dropped from 551 to 399 (max jump 10.4km→8.1km,
+  total "wasted" jump distance roughly halved) — a real, measured
+  improvement, though not total elimination: one specific tile's
+  corruption remains uncaught and is still visible among the
+  remaining jumps in this same viewport.
+
+## Known limitations (explicit, not oversights)
+
+- `tile_ids_in_bbox()`/`find_tile_for_coord()` are anchor-inside-box/
+  nearest-anchor, not exact tile-boundary containment (no tile extent
+  was ever recovered) — a coordinate near a tile edge might miss a
+  technically-adjacent tile's content until the viewport nudges
+  further.
+- Road "importance" styling (thicker/darker for longer named runs) is
+  a vertex/run-length proxy, not a real road-class field.
+- `decode_features()` still can't split one rendered chain back into
+  per-named-road segments at the geometry level (the topology table
+  that would allow this is still uncracked) — `name_features()` only
+  ATTACHES names to vertex ranges of the geometry as already decoded,
+  it doesn't re-cut the polyline. Roads render as unconnected
+  per-vertex dots by default, so this no longer produces a visible
+  wrong-line artifact — the underlying data gap is unchanged, only its
+  visual symptom is gone (see [Tile Geometry and Topology](Tile-Geometry-and-Topology)).
+- The `eeu.cty` huge-bbox data quirk above is capped for display, not
+  explained — a future session could investigate which record
+  types/fields predict it.
+- `mp0` (the densest layer, `build_geo_index()` measured 34-55s on the
+  reference disc) is not opened eagerly — it loads in the background
+  right after "Open Map ISO" and folds into the same pooled view
+  automatically once ready. Before that finishes, the view shows only
+  whatever the 4 fast layers have — not an error, not a block — which
+  can still look near-empty in an area that's sparse in every fast
+  layer but has real content in `mp0` (measured: a tight Sofia-area
+  box has 0 tiles in `mg1`-`mg4` but 1 tile/2 features/426 points in
+  `mp0`). A real, un-eliminated rough edge: there was no way found to
+  make `mp0`'s own geo-index build meaningfully faster
+  (`build_geo_index()` already reads every tile's exact byte range
+  once, no wasted I/O), so a background window of some length is
+  inherent to the current approach.
+
+Non-GUI functional test: `test_map_viewer.py` (`py test_map_viewer.py`)
+— covers viewport-bbox math, in-memory caches, unified/split search,
+dynamic area loading, real names/cities actually appearing in decoded
+data, actual canvas rendering (item counts + label text) driven with
+real ISO data, a GUI-construction smoke test, and multi-layer pooling
+behavior end to end (including a real-ISO scale sweep proving
+monotonic/additive point-count growth and cache reuse on re-zooming).
+`test_core.py` covers the separate editing tool (`rns510_gui.py`).
