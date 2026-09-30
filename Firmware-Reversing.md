@@ -10,11 +10,89 @@ unit. Reader/analysis code: `research/swl_5238_reader.py`.
 
 `FHDD6.FLI` splits into 3 regions: **0-24MB** (native PowerPC code +
 debug strings — this page's focus), **24-76MB** (Java classes),
-**76-85.6MB** (VxWorks kernel/BSP, not explored). Compiler: `GNU C
-gcc-2.96 (2.96+ MW/LM) 19990621 AltiVec VxWorks 5.5`.
+**76-85.6MB** (VxWorks kernel/BSP — see
+[Theft Protection and the CAN Gateway](Theft-Protection-and-the-CAN-Gateway)
+for `TpPvVerifyPin`, the one thing this project has directly reached
+inside it). Compiler: `GNU C gcc-2.96 (2.96+ MW/LM) 19990621 AltiVec
+VxWorks 5.5`.
 
 All addresses are **file offsets into `FHDD6.FLI`** unless marked `VA`.
 `VA = file_offset + 0xf688dcf4` (see below).
+
+## Architecture
+
+The application processor runs **VxWorks 5.5** hosting an embedded
+Java VM (**Insignia Jeode EVM**). The touchscreen UI is a Java
+application (packages `vdo.rns.*`, `vdo.most.*`, `vdo.nav.*`,
+`vdo.bsl.*` — a Siemens VDO/Continental in-house codebase). The actual
+navigation/routing engine is **native PowerPC code**, internally named
+**"navicore"** (codename "e60" — see the real internal build path
+`F:\Entwicklung\e60-tools\CodingTest\cp2\PPC603gnu` found in
+`CTEST.OUT`'s own DWARF debug info, [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)),
+running on a **Freescale/Motorola MPC5200/5200B** SoC, built with a
+Wind River GCC 2.96 cross-toolchain. All 3 layers — native navicore
+code, the Java class store, and the VxWorks kernel/BSP — are packed
+into the one `FHDD6.FLI` file described above.
+
+**2 satellite MCUs identified** (checked against real datasheets —
+neither has anywhere near enough RAM to run the UI/nav engine itself,
+but likely handle sub-systems): **ST10F276E** (STMicroelectronics,
+16-bit, 64MHz, 68KB RAM, dual CAN) — matches the size of
+`VUCI\...\GATEWAY.FLI`/`GWBOOTL.FLI`; confirmed the real MOST-bus/CAN
+gateway controller (fully explored on
+[Theft Protection and the CAN Gateway](Theft-Protection-and-the-CAN-Gateway),
+including a real disassembler for this exact chip). **TMS470MF04207**
+(TI ARM Cortex-M3 automotive safety MCU, 24KB RAM, dual CAN) — likely
+tied to the `SYS_CODE_SYSTEM_SAFE`/immobilizer-style security-code
+subsystem seen in the menu tree below; unconfirmed.
+
+**The full menu tree, recovered from compiled class names**: every
+screen/overlay the UI can show is a `vdo/rns/ui/Menu_<NAME>Rules` or
+`MenuNet_<NAME>Rules` class — 86 unique screens total, spanning
+Startup/System, Navigation/Map, Radio/Tuner, Media/Audio, Video,
+Phone, Traffic/TMC, Setup, and Test/Service (`TESTMODE`,
+`TESTMODE_SYSTEM`, `TESTMODE_DAB_MONITOR_MAIN`, `SERVICE` — likely
+technician diagnostic screens, not investigated further). **Notably
+absent**: no Climate Control or Parking Sensor screen exists anywhere
+in the menu tree — those subsystems only have backend status-
+integration classes (audio ducking, icons), never a navigable screen,
+in this firmware build. A real destination-entry UI package also
+exists (`vdo/rns/app/nav/std/ctrls/addressentry/` —
+`AECitySuggestionList`, `AEStreetSuggestionList`, `AESpellerType`, a
+letter-by-letter spelling control) reached through a generic native
+search bridge (`EdalWrapper*`, also used for POI/along-route lookups)
+— corroborating, not proving, that a real on-unit search screen like
+this wiki's own road/city name-search catalog could plausibly serve;
+its exact backing file can't be confirmed (see "romized bytecode"
+below).
+
+**UI customization — a real, tested wall**: most Java class bodies use
+a proprietary "romized"/pre-linked constant-pool format from the
+embedded JVM's ROM-build toolchain, not standard `javac` bytecode —
+only trivial classes (interfaces with no real method bodies) survive
+in standard, decompilable form. This blocks decompiling/patching the
+interesting UI logic (`ClimateControlAdapter`, `SystemBundle`, etc.)
+with normal tools. A separate attempt to reach the same logic via the
+native code's own parsing routines also hit a wall at the time (no
+load base recoverable for the 0-24MB region) — since resolved for the
+1.2MB-9MB sub-range, see "The load base" below, though that doesn't
+by itself unlock the romized Java layer. **Net effect: UI-level
+modding (new buttons/screens) is not achievable with this project's
+current tools** — this is why the project's own practical focus is map
+editing and firmware/coding reverse-engineering, not UI modding.
+
+**The Extensions Database (EDB) — a real, limited customization API**:
+`vdo.nav.api.edb.*` is a JDBC-like client to an embedded SQLite engine
+in the native navicore process (confirmed via literal SQL strings like
+`INSERT OR IGNORE INTO Tiles VALUES (?1,?2,?3,?4,?5)`). Clients can
+only call a fixed catalog of precompiled statement templates, not
+arbitrary SQL. Confirmed real use: POI databases (`.db3` files under
+`EDB/POI/`, matching the map disc's own `EDB\POI` folder — see
+[`config/create_cd` and the Disc-Root Subsystems](Disc-Root-Build-Script)),
+satellite-radio song tagging, weather/traffic tile caching. Schema is
+point data only (name/lat/lon) — **no road geometry or routing
+fields**, so this cannot be used to add roads, only custom POIs
+("Personal POI" is an explicit, supported list type).
 
 ## Function list
 
