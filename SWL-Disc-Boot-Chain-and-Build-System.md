@@ -356,7 +356,7 @@ Ingo Georg Felzer"). Not decoded further (ticket content, register
 `TlaWtz#` and named-engineer references are a genuine, recurring
 internal process artifact on these discs, not a one-off.
 
-## The real "unlock" pattern — confirmed 8 times across the whole `BASE/` trove
+## The real "unlock" pattern — confirmed 9 times across the whole `BASE/` trove, including inside mainstream tooling
 
 A large later addition to this project (`BASE/`, reorganized firmware/
 tools) let this page's own tree-diffing technique be applied directly
@@ -422,6 +422,36 @@ flash/power-loss-recovery mechanism `5218` skips entirely. The real
 explanation for either "official-labeled but modified" disc (relabeled
 repack vs. a genuinely leaked/internal factory build) remains open —
 neither is provable from disc content alone.
+
+**A 9th, significantly more consequential instance: this pattern ships
+inside `maps-tool`, the single most mainstream, currently-recommended
+SD-card map-loading tool for this whole platform** (see
+[ISO Container Handling](ISO-Container-Handling) for the tool's own
+real, unrelated region-check/DVD-deployment behavior) — found by
+decompiling `maps-tool-2.0.2.exe` (a real self-executing JAR, Apache-
+2.0; CFR + a `winget`-installed JDK, since this project never had a
+JVM before). A bundled resource, `sd_to_hdd_fw.zip`, is a complete,
+real, minimal SWL disc — its own `VERSION.TXT` is byte-identical
+(`VwSwIndex 4120`, same `#CD:P`/date/author) to `4120_testmode_tvfree`
+above, except its `#CommentStart` reads the innocuous **"Copy map from
+SD card to HDD."** — a 3rd real instance of `#CommentStart` being
+unreliable, and the most consequential one so far. A real
+`NameMapper` class in the tool's own decompiled code confirms exactly
+ONE file gets copied into the disc's `WA/` folder for every user,
+unconditionally, with **no UI toggle anywhere in the app**:
+`VIM.WSH` — the same `0x21`/`0x0B3A` pattern, fused into the same
+script as the real SD-to-HDD copy shell procedure
+(`sp xcopy("/sda/mapsdvd","/hdb2/dvd")` — `/sda`, a real, newly-
+confirmed VxWorks mount point for the SD card itself). The disc's own
+`DLSCRIPT.TXT` runs nothing else — `RUN_SHELL_SCRIPT 0 845
+/cddos/WA/VIM.WSH` is its entire payload. Every prior instance of this
+pattern required a user to deliberately seek out an "unlock"-branded
+disc; this one is silently part of using this tool for a completely
+ordinary map update. No claim made about the tool author's intent —
+only about the real, decompiled behavior. Full writeup, including the
+real `CD_8048`/`CD_8049` special-casing this same decompile confirmed
+at the code level: `research/swl_5238_reader.py`, search for
+`"maps-tool-2.0.2.exe"`.
 
 ## `WA/FIXCOD.WSH` — a real, one-off leaked engineering artifact in the oldest disc
 
