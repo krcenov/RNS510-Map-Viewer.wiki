@@ -43,9 +43,28 @@ remove+re-add dance.
 
 The RNS510 doesn't read a map ISO directly from an SD card — a separate,
 existing, already-verified community tool
-(`maps-tool 2.0.2`, GPL/Apache-2.0) handles that: it builds a
-`MAPS`/`MAPSDVD` folder structure via a straight recursive byte-copy from
-the ISO, plus a static bootstrap disc image bundled inside the tool
-itself. This project's own tools stop at producing an edited ISO — run
-`maps-tool` separately to prepare the actual SD card. See the main
-README §5 for the full real-world procedure.
+(`maps-tool 2.0.2`, GPL/Apache-2.0 Java GUI, not written by this
+project) handles that. Decompiled and tested headlessly, directly
+against `CD_8555.ISO`: **works unpatched**, despite this disc (V17,
+2019) being newer than anything in the tool's own documentation (which
+only lists up to V12/2014) — that's a stale help file, not an actual
+code restriction. The only real validation gate is a region-code check
+(`EEU`/`EU`/`AUNZ`/`NA`), which this disc passes. It builds a
+`MAPS`/`MAPSDVD` folder structure via a straight recursive byte-copy
+from the ISO (a few hardcoded filename-typo fixes for old disc
+versions, none triggering here), plus a **static, version-independent**
+`sd_to_hdd_fw.iso` bootstrap disc bundled inside the tool itself — it
+doesn't need to be rebuilt per map version.
+
+**Real-world procedure** (from the tool's own `help.html`): prepare an
+8GB+ FAT32 SD card with `MAPS`/`MAPSDVD`/`test.mp3`, burn
+`sd_to_hdd_fw.iso` to a blank DVD+R (slow speed, Track-at-Once), then
+on the unit: insert the SD card (confirm `test.mp3` plays), enter
+Software Upgrade Mode (**SETUP + EJECT + MIC/INFO** buttons together),
+insert the firmware DVD, confirm the prompt, wait ~30 min while it
+copies SD → internal HDD.
+
+This project's own tools stop at producing an edited ISO — run
+`maps-tool` separately to prepare the actual SD card. See the
+[Road Editor Tool](Road-Editor-Tool) page for what's solid vs.
+experimental about the edits themselves.

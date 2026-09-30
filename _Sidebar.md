@@ -43,6 +43,7 @@
 - [Road naming join](Road-Naming-Join)
 - [Header trailer fields](Header-Trailer-Fields)
 - [Map viewer tool](Map-Viewer-Tool)
+- [Road editor tool](Road-Editor-Tool)
 - [Unexamined files](Unexamined-Files)
 - [Disc-root build script & subsystems](Disc-Root-Build-Script)
 

@@ -194,6 +194,7 @@ file on the whole disc has now been examined at least once** — see
 - [Header Trailer Fields](Header-Trailer-Fields) — 3 more cracked fields shared by every NOT_COMPRESSED file's header (record count, total size)
 - [ISO Container Handling](ISO-Container-Handling) — reading/writing the disc image itself
 - [Map Viewer Tool](Map-Viewer-Tool) — the visualization/debugging GUI built on top of all of the above
+- [Road Editor Tool](Road-Editor-Tool) — the actual editing tool that writes real changes back into a real ISO, and exactly what's solid vs. experimental about it
 - [Firmware Reversing](Firmware-Reversing) — the head unit's own PowerPC/VxWorks application (`FHDD6.FLI`), not the map disc: a recovered load base, a real symbol table, and 3 functions fully disassembled and understood
 - [SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System) — the factory flashing process, the real testmode/speed-lockout "unlock" pattern (confirmed 8 times across independent disc pairs), and a leaked internal engineering artifact in the oldest disc in the collection
 - [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) — the separate `HOST` processor's VxWorks BSP, the real `SetCoding`/`SetRegData` vehicle-coding protocol (fully disassembled), the real BAP wire protocol (recovered from working community source), and the gateway routing-table format (vendor identified: K2L GmbH)
