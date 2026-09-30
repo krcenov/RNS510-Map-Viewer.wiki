@@ -45,11 +45,10 @@ Run with `py rns510_map_viewer.py`.
   [Sirius TravelLink and North America Discs](Sirius-TravelLink-and-North-America-Discs)
   for the full format crack this feature is built on.
 
-**This page's own changelog below predates several later real
-features and fixes** (the Sirius POI layer above, separate Address/POI
-search boxes, live firmware-resolution reading, and more — see
-`README.md`'s own `## 10. Map viewer` section for the complete,
-up-to-date version history; not yet migrated here).
+- **Live firmware screen-shape reading**: `File > Open Firmware ISO
+  (real screen shape)...` reads a real firmware ISO's own `FHDD6.FLI`
+  and reshapes the canvas to the unit's own real aspect ratio
+  (letterboxed/pillarboxed) — nothing hardcoded. See "v40 → v41" below.
 
 ## Architecture
 
@@ -62,12 +61,13 @@ thousand points.
 
 ## Full changelog
 
-This tool has gone through many iterations (v1 → v23+), each one
-documented with real before/after numbers, root-caused bugs, and
-validation evidence. See the main README's **§10 "Map viewer
-(visualization/validation tool)"** section for the complete history.
+This tool has gone through many iterations (v1 → v42, as of this
+page), each one documented with real before/after numbers, root-caused
+bugs, and validation evidence. `README.md`'s own **§10 "Map viewer
+(visualization/validation tool)"** section is the original, even more
+detailed source this page condenses.
 
-**Latest ("v22 → v23")**: POI search — completes the POI feature arc
+**("v22 → v23")**: POI search — completes the POI feature arc
 (crack → display → icons → click-to-identify → search). The same
 unified search box that already merges road + city results now also
 searches real POI names, via a new `poi_db_reader.search_pois()` (a
@@ -200,3 +200,247 @@ dict (`mg4`/`mg3`: 5,000m; others unchanged at 200m), passed at both
 of `MapData`'s own call sites. Verified with a live redraw test:
 rendered connected-roads line pixels increased at 2 zoom levels
 (667→1,183, 1,055→1,460) — more real edges now drawn.
+
+## A 2nd false-edge bug ("v28 → v29"): the loosened `mg3` cap above let a sentinel-value bug finally surface
+
+Widening `mg3`'s edge cap to 5,000m (previous entry) let a different,
+pre-existing bug through: `_shared_value_edges()` (`research/
+map_compressed_reader.py`) never excluded the literal topology value
+`0` as a "not a real link id" sentinel — 5 earlier false edges (all
+`mg1`/`mg2`, 200m cap) happened to be masked by the tight distance cap
+alone, never by this exclusion actually existing. User right-clicked a
+real `mg3` edge (tile 9237, points 61↔227, 4,555.3m apart, sharing only
+value `0`) that the loose cap no longer caught. **Fixed at the
+source**: `0` is now excluded outright as a candidate link id, not
+relied on the distance cap to catch its symptoms. Re-validated: both
+human ground-truth tiles unchanged (`mg2` 20597 16/16, `mp0` 91124
+16/18), all 5 original false edges still excluded, this case now
+excluded too — by never being proposed as a candidate at all.
+
+## The viewer stops extracting files to disk — reads directly from the ISO instead ("v29 → v32", 3 sessions)
+
+A 3-step arc, each step widening what's read directly out of the
+6.48GB `.ISO` instead of being copied to a temp workdir first:
+
+- **"v29 → v30"**: the `MAP_COMPRESSED` tile layers (`mp0`/`mg1`-`mg4`).
+  `pycdlib.get_file_byte_extents()` exposes a file's absolute byte
+  range(s) inside the ISO; every file checked on this disc family
+  (including `mp0` at 2.14GB) is a single contiguous extent, so a tile
+  decompresses by seeking straight into the ISO — byte-identical to
+  reading an extracted copy (verified both at the raw-reader level and
+  end-to-end: identical geo-index tile counts for every layer, the
+  `mg2` 20597 ground-truth tile still resolves `shift=1`/`"high"`).
+  `load_heavy_layer()`'s ~2.14GB `mp0` copy step is gone entirely; only
+  its (unchanged) geo-index build remains. The road *editor*
+  (`rns510_gui.py`) is unaffected — editing needs a real mutable local
+  copy, so its extract-then-edit flow is unchanged.
+- **"v30 → v31"**: `eeu.cty`, `eeu.rd`/`.il`/`.iof`, and
+  `eeu.ctr`/`eeuz.rt` (the address-entry panel's own files) — each
+  reader module gained its own small, dependency-free `_open()` (same
+  duck-typing pattern, deliberately not centralized). `rns510_core.
+  MapProject` gained a `read_only=True` flag that resolves files as
+  ISO refs and refuses every edit/save call with a clear error.
+  Verified: after a full load, `workdir` contains **zero files** —
+  search, topology, and country-list loading all still work.
+- **"v31 → v32"**: `POI.DB3` too — the last extracted file. `sqlite3`
+  can't seek a byte-window inside a bigger file, but Python 3.11+'s
+  `sqlite3.Connection.deserialize()` loads a database straight from an
+  in-memory buffer. Verified end-to-end: read 5.0s, `deserialize()`
+  1.65s, decoded the same 4,733,183 real POIs and 61 icons as always,
+  `workdir` confirmed empty afterward. Real, accepted trade-off
+  (confirmed with the user before implementing): `POI.DB3`'s ~1.1GB
+  stays resident in memory for the life of the connection instead of
+  on disk. With this, the entire map viewer reads every file directly
+  from the ISO; only the road editor still extracts anything.
+
+## `tile_ids_in_bbox()` gains 2 more real tests, then one of them is reverted ("v32 → v37", 5 sessions)
+
+- **"v32 → v33"**: `tile_ids_in_bbox()` (decides which tiles to pool
+  for the current viewport, called on every pan/zoom) used to test
+  only a tile's single geo-index ANCHOR point against the query
+  rectangle — a tile whose anchor sat just outside the viewport but
+  whose real content still extended into it could be silently skipped.
+  Now unions that with a 2nd test: does the tile's own real content
+  bbox OVERLAP the query rectangle (a strict superset of the anchor
+  test wherever both exist, so this can only ADD tiles, never drop
+  any) — confirmed: the same small query that returned 1 tile via
+  anchor-only returned 4 via the union. Built as 2 new background
+  tasks (`FAST_LAYERS` right after `load()`; `mp0`'s as a tail step of
+  the existing heavy-layer load, deliberately AFTER `mp0_ready`, since
+  `build_bbox_index()` takes minutes vs. `build_geo_index()`'s tens of
+  seconds) — a missing/incomplete bbox index for any layer just falls
+  back to anchor-only, never an error.
+- **"v33 → v34"**: a 3RD test — a tile's native, no-decompression geo-
+  hint (a single coordinate bound, axis-ambiguous by construction,
+  read straight out of the pre-table region with no tile decompression
+  at all) — for fast partial coverage while the real bbox index is
+  still building. Same "only ever adds tiles" philosophy. Built
+  synchronously for `FAST_LAYERS` inside `load()` itself (2.7s
+  combined, cheap enough not to need a background task).
+- **"v34 → v35"**: `mp0_ready` reordered to wait on the (much faster)
+  native hint scan instead of the original `build_geo_index()` — street
+  -level detail usable in ~8s instead of 35-55s+. Timed stage by stage
+  on the real 194,705-tile file: native hints finish at 7.8s (53.7%
+  coverage, `mp0_ready` now flips here); `build_geo_index()` completes
+  at 158.9s, `build_bbox_index()` at 613.2s, both now pure background
+  enhancements.
+- **"v36 → v37": REVERTED, a real user-reported performance
+  regression, honestly measured and walked back.** User report: tile
+  search hung a long time on a first search at a new location. Root
+  cause, measured directly: the native-hint test (either-axis, by
+  construction) inflated pooled tile counts **4.5-10x** over
+  anchor-only at a realistic viewport (`mg1` 41→203, `mg2` 23→109,
+  `mg3` 13→54, `mg4` 6→24) — confirmed structural across box sizes
+  from ~170m to ~21km, not a large-viewport edge case. Every extra
+  tile costs a real `decode_tile()` call — this was the reported
+  slowdown, directly. **Reverted, not patched**: back to the 2-test
+  union (anchor + bbox); `mp0_ready` back to waiting on
+  `build_geo_index()` (flipping it after only the hint scan would
+  leave `mp0` "ready" but functionally near-empty for the ~150s gap
+  until the real geo-index finishes — worse than honestly still
+  loading). `scan_native_geo_hints()` itself is unchanged and still
+  built (cheap, ~4.35s) for possible future use — it was specifically
+  its use as a blind either-axis viewport filter that didn't hold up
+  at real scale.
+
+## A 3rd and 4th false edge found and fixed ("v35 → v36", "v37 → v38")
+
+- **"v35 → v36"**: a contaminated 3-point clique, not a sentinel value
+  this time. Same tile as the prior 2 false-edge fixes (`mg3` 9237):
+  user-reported points 60↔211, 4,215.8m apart, sharing non-zero
+  link-id value 11 with a 3rd point, 213 — but only the (211, 213)
+  pair is real (23.4m apart); both (60, 211) and (60, 213) are false,
+  all under `mg3`'s loose 5000m cap so the distance filter didn't
+  catch it either. `_shared_value_edges()` used to treat any clique of
+  size ≤`max_group` as fully connected (every pair an edge) — wrong
+  when an unrelated point just happens to also carry that value.
+  **Fixed**: for cliques of size >2, keep only pairs within `max(200m,
+  5× the clique's own shortest pairwise distance)`, instead of
+  accepting every pair uncritically. Re-validated: both ground-truth
+  tiles unchanged, all 6 previously-confirmed false edges still
+  excluded, this case excluded too, AND the real sibling edge (211,
+  213) confirmed to survive.
+- **"v37 → v38"**: a plain 2-point value collision (shared link-id
+  value 100, no 3rd point, well under `mg4`'s 5000m cap) — user-
+  reported points 98 ("OKOLOVRASTEN PAT", Bulgarian for "Ring Road")
+  ↔126, 772.8m apart. Gap alone isn't a safe signal (real validated
+  edges reach a gap of 21), but cross-referencing gap AGAINST distance
+  reveals a clean split that never overlaps in real data: large-gap
+  real edges always have small distance, large-distance real edges
+  always have tiny gap. This false edge is the one combination that
+  never occurs for real (gap ratio 0.168, distance 772.8m, both
+  large). **Fixed**: a new conjunctive filter — drop an edge only when
+  BOTH its gap ratio exceeds 0.10 AND its distance exceeds 200m — so a
+  short high-gap edge or a long low-gap edge each survive untouched.
+  Re-validated: both ground-truth tiles unchanged, all 7 previously-
+  confirmed false edges still excluded, this case excluded too, and
+  the real 1,518m interleaved-parallel-chains edge confirmed to
+  survive.
+
+## A 2nd, independent POI layer: real Sirius TravelLink data ("v38 → v40")
+
+- **"v38 → v39"**: a byproduct of the firmware-side investigation (see
+  [Sirius TravelLink and North America Discs](Sirius-TravelLink-and-North-America-Discs))
+  — a real, 158,088-POI Sirius TravelLink database from a factory SWL
+  disc, sharing enough of `POI.DB3`'s own schema that
+  `poi_db_reader.load_poi_cache()`/`load_poi_partitions()` work against
+  it completely UNCHANGED. New: `File > Load Sirius POIs...` (a plain
+  file picker — `SIRIUS.DB3` is a standalone SQLite file, no
+  extraction involved), a `Show Sirius POIs` checkbox, its own
+  declutter grid (independent of the regular-POI one). Appended into
+  the same `rendered_pois` list regular POIs use, so click-to-identify
+  picks them up with zero extra code. Verified: the real Northern-
+  California gas-station POIs (`"BLOXHAMS SHELL"`, `"CHEVRON"`,
+  `"UNION 76"`) decode and render correctly.
+- **"v39 → v40"**, immediate follow-up: real per-category icons for
+  Sirius POIs too, not plain dots — `load_poi_icons()` works UNCHANGED
+  against `SIRIUS.DB3` since the same `Image_BaseAttributes`/
+  `ImageBlob_BaseAttributes` tables exist in its schema. Visually
+  confirmed: partition 1 ("Fuel Station") decodes to a real, clean gas
+  -pump icon. `App._get_sirius_poi_icon()` (identical shape to the
+  regular-POI version), falls back to the plain teal dot only if a
+  partition has no resolvable icon.
+
+## The canvas matches the real firmware's own screen shape — read live, nothing hardcoded ("v40 → v41")
+
+Investigated what's recoverable from `FHDD6.FLI`'s own Java UI code —
+123 real embedded ZIP/JAR headers and several PNG/GIF-tagged byte
+regions exist, but none panned out as directly usable "menu look"
+assets. **A real overclaim caught and corrected, user-pushed ("why
+not")**: an early pass claimed "156 entries, confirmed via a real,
+parseable Central Directory" — wrong, trusted too quickly. A real
+sequential walk (not just the EOCD's own summary fields) found only 1
+entry genuinely self-consistent; only 4 real `PK\x01\x02` markers
+exist in a 30,000-byte window near the EOCD, nowhere near 156 — this
+archive is fragmentary, not a complete JAR (and even an intact one
+would only yield more compiled bytecode, never image/layout data).
+The 3 PNG hits are false positives (no valid `IEND`); the GIF-tagged
+regions have a real header and palette but an invalid block marker
+right after — some proprietary format borrowing GIF's header
+convention, not real GIF data; PIL correctly refuses it.
+
+**What WAS solidly recoverable and is now implemented: the real
+screen resolution, 800×480**, confirmed 2 independent ways here (a
+real `java.awt.Rectangle`-shaped widget-bounds string, and 11 of the
+GIF-tagged regions' own palette dimensions agreeing) — a 3rd and 4th
+independent confirmation came later, see
+[Theft Protection](Theft-Protection-and-the-CAN-Gateway) and
+[SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System).
+New, fully dynamic, nothing hardcoded: `rns510_iso.find_file()` walks
+a real disc's own directory tree for a filename pattern (necessary
+since EU vs. North-America discs genuinely differ in folder layout —
+see [Sirius TravelLink and North America Discs](Sirius-TravelLink-and-North-America-Discs));
+`swl_5238_reader.find_screen_resolution()` scans raw `FHDD6.FLI` bytes
+for every widget-bounds string and returns the most common
+`(width, height)` pair (a real `Counter`, correctly ignoring a
+non-full-screen 100×50 logo widget found the same way); `File > Open
+Firmware ISO (real screen shape)...` runs both in a background task
+and reshapes the canvas (letterboxed/pillarboxed, live on resize).
+Tested against all 3 real firmware ISOs on hand: 2 resolve to exactly
+`(800, 480)`; the 3rd (the newest, largest NAR build) returns `None` —
+a real, honest per-build limitation (that build's compiled UI code
+just doesn't contain the resolution-revealing string), not a bug.
+
+**A real, still-open splash-screen lead followed further, same
+session**: `H_PQEE.FRG`'s per-variant "remainder" region (past the
+shared BSP stream, see [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding))
+is 772,577 bytes; `800×480×2` (RGB555) = 768,000 — a promisingly
+close match to the real leftover 4,577 bytes (already known to hold a
+real VW part number/`"RNS-MID"` text). Rendered as raw 800×480 BGR555
+(the same convention validated for the Sirius `.DDB` format): a clean,
+regularly-repeating textured/banded image, NOT random noise, but not
+recognizable either. FFT autocorrelation found a broad periodicity
+plateau near 700-742px, not one sharp value. Checked for zlib
+compression directly — zero real zlib headers anywhere in the
+remainder. **3 more real attempts, made DEFINITIVE**: no plausible
+width/height header field in the first 64 bytes; `RGB565` at 4
+candidate widths produced the same banding, just a different hue
+(ruling out "right structure, wrong color format"); **the decisive
+test** — swept EVERY candidate width from 100 to 1600px and measured
+real row-to-row similarity (a standard, width-agnostic raw-image-
+forensics technique) — a true fixed-stride image shows one sharp
+minimum at its real width; **this data shows none** (the best 20
+candidates differ by under 2% from each other). **This rules out
+"raw, fixed-stride, 2-bytes-per-pixel bitmap, at ANY width" as a
+category**, not just the specific widths/formats already tried — a
+materially stronger negative result. Whatever this data is, it needs
+either a fundamentally different structural hypothesis or independent
+ground truth (a real photo of an actual unit's boot screen), not
+further blind guessing.
+
+## 2 separate search boxes — "Address" and "POI" ("v41 → v42")
+
+The single search box (road+city+POI all at once,
+`MapData.search_combined()`) is replaced in the UI by 2 separate
+boxes, each with its own Entry + Search button, stacked (`Address:`
+above `POI:`), sharing ONE results list below. New `MapData` methods,
+`search_address()` (roads+cities) and `search_all_pois()` (regular
+POIs + Sirius POIs together) — factored out of `search_combined()`'s
+own logic, left completely UNCHANGED (`test_map_viewer.py`'s existing
+tests still call it directly). `SearchHit` gains a 4th real `kind`,
+`"sirius"` (renders `[Sirius]` instead of `[POI]`). Verified directly:
+`search_address("SOFIA")` returns 20 real hits; `search_all_
+pois("MCDONALD")` returns real `POI.DB3` matches; a loaded Sirius
+database searched for `"CHEVRON"` returns 5,682 real `[Sirius]`-tagged
+hits. A window screenshot confirms the 2-row layout renders as
+intended.
