@@ -233,11 +233,207 @@ validation was searched for directly and not found anywhere in
 entirely by an external tester. `accKey` is `CTEST.OUT`'s own internal
 service-registry handle, unrelated to the vehicle's real security code.
 
+**Resolved, a later session: found live, over a real serial console —
+see [`TpPvVerifyPin` — found live, not in `FHDD6.FLI`](#tppvverifypin--found-live-not-in-fhdd6fli)
+below.** `TpPvVerifyPin` is a real, directly-callable VxWorks target-
+shell command, confirmed by decompiling a real community PIN-brute-
+force tool back to its original C# source — exactly the "external
+tester" possibility this paragraph names, now concretely confirmed
+rather than merely hypothesized.
+
 **Net result**: two genuinely distinct, real UDS (ISO 14229) diagnostic
 write paths (direct `ReadEcuData`/`WriteEcuData`, and the `pReg`
 service vtable), both confirmed at the disassembly level with real
 function names, real argument roles, and the real identifier-namespace
 offset (`+0x3000`) — not inferred from the `.WSH` comments alone.
+
+## `TpPvVerifyPin` — found live, not in `FHDD6.FLI`
+
+A community Windows tool, `RNS510_code_finder_ver20.exe`/`ver22.exe`
+(`BASE/Other/rns_code_finders`, no source included), turned out to be
+a real .NET/C# binary — decompiled cleanly with `ilspycmd` (a normal
+.NET IL decompiler; installing the tool's own *latest* version is
+currently broken upstream due to bad NuGet package metadata, pin
+`9.1.0.7988` instead). This is the most direct evidence this project
+has had that `TpPvVerifyPin` is real and live, not just a name found
+in disassembly.
+
+**The real mechanism, straight from the decompiled source**: the tool
+opens a real Windows COM (serial) port at **115200 baud** and, for
+each candidate PIN in a configurable range (**default 0-1999** — a
+2000-value keyspace, independently matching the separate
+`rns510-code-finder-main` Python brute-forcer's own known range),
+writes the literal ASCII line `TpPvVerifyPin(<pin>)` directly to the
+port, then watches the response for the literal strings `"Hash
+valid"`/`"Hash invalid"`. **This proves `TpPvVerifyPin` is a real,
+live, directly-invocable command in a VxWorks target shell reachable
+over this serial line** — not a symbol name recovered from static
+analysis. A separate `"version"` command's response is parsed for
+`"Made on "`/`"Kernel:"`/`"VxWorks"`/`"tShell"` — a real VxWorks
+target-shell banner, confirming the same real `tShell` already known
+from the BSP's own help text above is reachable live, not just present
+as strings in a flashed image.
+
+**A real, physical wiring diagram was recovered from the tool
+itself** — its "How connect RNS510?" button shows a `.resx`-embedded
+PNG (extracted by hand: `ilspycmd` doesn't decode `resx` `Bitmap`
+blobs, but the base64 blob contains a plain embedded PNG findable by
+its own file signature). Also saved to the main repo at
+`research/images/rns510_serial_debug_connector.png`.
+
+![RNS510 26-pin connector to DB9 serial wiring: pin 14 = GND, 2 adjacent pins carry RXD/TXD](images/rns510_serial_debug_connector.png)
+
+Shows a real **26-pin connector, part number `N91-10930`**, wired to a
+standard DB9: **pin 14 = GND** (explicitly labeled), 2 adjacent
+unlabeled pins (same column, one row up) carry RXD/TXD to DB9 pins
+2/3 — consistent with the 115200-baud serial config above. The exact
+numbers of the 2 data pins are inferred from the diagram's own
+row-numbering convention, not read off an explicit label — worth
+re-verifying against real hardware before relying on them physically.
+
+**A newer build of the tool (v22) adds 2 real operational facts**: a
+startup warning, *"Don't use USB TTL interface!"* (implies real
+reliability problems with cheap USB-serial adapters on this port), and
+*"Please wait ~1 min after boot RNS."* before the shell responds — the
+real target shell is not available immediately at power-on.
+
+## External validation: a real commercial coding tool confirms this whole mechanism
+
+`BASE/Other/Setconfig-for-rns510.pdf` is a real manual for "SetConfig
+for RNS510", a commercial third-party coding/diagnostic tool (sold
+with an FTDI cable). It independently corroborates this page's own
+disassembly from a completely different angle — a working tool's UI
+against real hardware, not more static analysis:
+
+- Its **Coding tab** lists individually togglable coding options —
+  **"Theft protection"** and **"PIN verification"** are both real,
+  named, Enabled/Disabled toggles (almost certainly further offsets in
+  the same `SetCoding(0x400,...)` byte array documented above,
+  alongside the already-known manufacturer/HDD/tuner/DAB/SDARS/MPEG
+  offsets — exact offsets not identified). **"Display protocol: BAP"**
+  is a real dropdown value — BAP is a real, user-facing, independently
+  togglable protocol choice, not only an internal implementation
+  detail (see the BAP protocol section below).
+- Its **Hardware tab** (service-mode only) exposes real HW-identity
+  fields (Product Id, Variant Id, HW Vehicle, HW Radio, HW part
+  number, A2C number, OEM supplier Id, ...) and a **4-digit PIN code
+  field with its own "Set" button** — external confirmation a tool
+  exists that can both read AND WRITE the theft-protection PIN,
+  independent of the serial-shell `TpPvVerifyPin` mechanism above.
+- Its **Logo tab** requires a custom boot screen as an **800×480
+  BMP** — a 3rd independent confirmation of the real screen resolution
+  (already found 2 other ways via `FHDD6.FLI`'s own widget-bounds
+  strings; see [Firmware Reversing](Firmware-Reversing)).
+- Its **Monitor tab** shows a real captured debug log from a running
+  unit, including `GW_print` and `RTDD_PS_VuC_HB` — real strings tying
+  directly to the CAN gateway ("VuC") this whole page's diagnostic
+  protocol talks to.
+- A real, literal `# by SetConfig 000015B4` comment was found LEFT
+  BEHIND by this exact tool in one SWL disc's own `HDD_20GB/
+  RNSMIDEC/CONFIG/DLSCRIPT.TXT` (build `3810a`, `BASE/Firmware/`) —
+  direct, concrete proof the tool really performs the same
+  `SetRegDataHex(0x21,...)`/`SetRegDataHex(0x0B3A,...)` edit documented
+  in the testmode-unlock pattern on
+  [SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System),
+  caught in the wild rather than only inferred from the manual.
+
+## The BAP wire protocol — recovered from a real, working community implementation
+
+`BASE/Other/rns510-online-dest-master` and `rns510-tv-input-master` are
+real C source (SocketCAN, Raspberry Pi target — one ships a prebuilt
+ARM ELF binary, confirming it's genuinely used) implementing BAP from
+the PC side: each emulates a MOST-over-CAN "function block" device and
+talks BAP to a real RNS510 over its CAN bus. The first byte-exact BAP
+transport this project has examined directly, rather than only
+inferring the protocol's existence.
+
+**Real frame framing**: long frames (`data_len > 6`, ISO-TP-style
+segmented, but with BAP's own header baked into the start frame rather
+than ISO-TP's PCI byte) — start frame: byte0 = `0x80 | (len>>8)`,
+byte1 = `len&0xFF`, byte2 = `(opcode<<4)|(lsg_id>>2)`, byte3 =
+`(lsg_id<<6)|fct_id`, bytes4-7 = first 4 data bytes; continuation
+frames: byte0 = `0xC0|(seqno&0x0F)`, up to 7 more data bytes. Short
+frames (`data_len<=6`): byte0 = `(opcode<<4)|(lsg_id>>2)`, byte1 =
+`(lsg_id<<6)|fct_id`, remaining bytes = data. `opcode`(3 bits)/
+`lsg_id`("Logical Service Group", 6 bits)/`fct_id`(6 bits) — a real
+3-level MOST/BAP function-addressing scheme.
+
+**Real, distinct CAN IDs per emulated virtual MOST device**: the
+Online Connectivity Unit (`lsg_id=0x37`, online-destination injection)
+sends on `0x6FD`, listens on `0x6B7`; the hybrid-TV-tuner emulator
+sends on `0x6D3`, listens on `0x6C7`, and sends its own presence
+heartbeat on `0x602`; both also watch `0x575` (ignition) and `0x661`
+(radio on/off).
+
+**Real function-ID catalogs**: OCU (`lsg_id=0x37`) — `GET_ALL`=0x01,
+`MOST_CATALOG_VERSION`=0x02, `FUNCTION_LIST`=0x03,
+`FBLOCK_AVAILABILITY`=0x04, `FSG_CONTROL`=0x0D, `FSG_SETUP`=0x0E,
+`FSG_OPERATION_STATE`=0x0F, `DESTINATION_LIST`=0x10,
+`ASG_CAPACITY`=0x11. Hybrid-TV (25 IDs, same `FSG_*` triad shared —
+plausibly a real MOST/BAP base-class convention): `MOST_CATALOG_
+VERSION`=0x01 ... `TVDISPLAY_NOTIFICATION`=0x28 (full list in
+`research/swl_5238_reader.py`).
+
+**A worked `DESTINATION_LIST` payload — the field layout is real, the
+coordinates are NOT**: the active example encodes a named destination
+("Pacanow", a real Polish town) as length-prefixed name/street/house-
+number/city/country/postal-code strings plus a 2-byte icon/flag field
+— a real, concrete template for the on-wire address format. **The
+apparent lat/lon sub-field is proven fake**: a 2nd, commented-out
+example in the same source ("Miekinia", a real, different, far-away
+Polish town) uses the byte-for-byte IDENTICAL coordinate bytes — two
+different real places cannot share one real coordinate pair, so these
+are placeholder/test bytes the tool's author reused, not real geocoded
+values for either place. Do not spend time trying to fit a fixed-point
+scale to these specific bytes.
+
+`rns510-online-dest-master`'s own README notes this only works for NAR
+(North American Region) because VW CarNet was only available there.
+
+A 3rd, standalone Qt/gstreamer DVB-T tuner application
+(`BASE/Other/rns510_dtv-master`) is built on this same BAP/MOST
+mechanism (most likely the hybrid-TV function-ID catalog above) —
+confirmed as real and dependent on BAP, not examined further.
+
+## `PQTABLE.FLI`/`SKTABLE.FLI` (`GWTABLE.FLI`) — the real gateway routing-table header, cracked
+
+These are the real per-platform CAN-gateway routing tables named
+`GWTABLE.FLI` internally (see
+[`INFO/INOUT.TXT`'s own manifest](SWL-Disc-Boot-Chain-and-Build-System)),
+flashed straight to the gateway ECU via `LOAD_ECU_BLOCK` (see the
+[boot-chain page](SWL-Disc-Boot-Chain-and-Build-System) for that
+command). A plain hex dump of the first 128 bytes (any build, either
+table) shows real, readable embedded text: **`K2L GmbHVer.1.43<hex>.
+<hex>.<hex>.<hex>       01.43...`** — `K2L GmbH` is a real, named
+third-party automotive CAN/LIN/MOST bus tooling vendor, evidently the
+real source of the tool that generates these tables. Same `AA55 AA55`
+magic already known from `FHDD.FLI`'s own header (see the
+[boot-chain page](SWL-Disc-Boot-Chain-and-Build-System)) — a real,
+shared container-format signature across multiple file types on this
+platform.
+
+**The version field is fully decoded**: the 4 hex-pair groups in that
+embedded string (e.g. `A5.2A.04.00`) are literally the raw header
+bytes at offset **`0x18-0x1B`**, rendered as dotted hex for a human
+reading a raw dump — verified byte-for-byte across every build
+checked. Using this, both tables' real version histories are now
+known exactly (`900`=2008-05-29 through `6276_original_update`
+=2014-03-20):
+
+```
+SKTABLE.FLI: A5.2A.02.00 (900) -> A5.2A.03.00 (1300, 2680) -> A5.2A.04.00 (3810 onward, stable)
+PQTABLE.FLI: 44.2A.03.00 (900) -> 44.2A.05.00 (1300)        -> 44.2A.09.00 (3810 onward, stable)
+```
+
+`PQTABLE.FLI` (the main/EU table, first header byte `44`) revised more
+times than `SKTABLE.FLI` (Skoda-specific, first header byte `A5` —
+plausibly a per-table-type id, not decoded further) over the same
+period — consistent with it being the more heavily used variant. A
+direct byte diff between the oldest and newest `SKTABLE.FLI` versions
+found **2,764 of 8,192 bytes differ (33.7%)** — a real, substantial
+content revision, not a trivial stamp change. Neither table's real
+per-entry routing content is decoded at the field level — this closes
+the header/versioning question, not the full routing-table format.
 
 ## Reproducing this work
 
@@ -257,5 +453,11 @@ with open("CTEST.OUT", "rb") as f:
 
 Full narrative and every validation number: `research/
 swl_5238_reader.py`'s own module docstring — search for `"DECOMPRESSED"`,
-`"real VxWorks bootrom/BSP"`, and `"CRACKED (a still-later session,
-user-asked \"check the files here\")"`.
+`"real VxWorks bootrom/BSP"`, `"CRACKED (a still-later session,
+user-asked \"check the files here\")"`,
+`"Setconfig-for-rns510.pdf"`, `"rns_code_finders"`,
+`"rns510-online-dest-master"`, and `"SOLVED: PQTABLE.FLI/SKTABLE.FLI's
+header format"`. The `TpPvVerifyPin` wiring diagram lives at
+`research/images/rns510_serial_debug_connector.png` in this repo.
+`ilspycmd` (any recent pinned version, e.g. `9.1.0.7988`) reproduces
+the C# decompile of `rns_code_finders/*.exe` directly.

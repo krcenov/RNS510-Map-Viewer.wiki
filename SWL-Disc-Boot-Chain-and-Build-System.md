@@ -75,8 +75,39 @@ UPDATE_SYS_CONFIG
 COMPARE_REG_ID <reg> <mask> <value> <goto-label-if-match> <default>
 GOTO <label>
 <label>                    -- a bare identifier line is a jump target
+VALIDATE_TFFS
+FILE_UPDATE <flash-path> <byte-size> <disc-path>
+LOAD_ECU_BLOCK <ecu-address> <byte-size> <flash-path>
 FINISHED_ECU
 ```
+
+**`FILE_UPDATE`/`LOAD_ECU_BLOCK`** are a 2nd, real, DISTINCT command
+family from `INSTALL_FRAGMENT`/`LOAD_FIB` above — not a later
+replacement, both real and in concurrent use in the newest builds
+checked (confirmed by direct comparison). `INSTALL_FRAGMENT`/`LOAD_FIB`
+target the `APPS` processor; `FILE_UPDATE`/`LOAD_ECU_BLOCK` write
+straight to a peripheral ECU's own flash at a **real, fixed numeric
+address** — confirmed identical across every variant checked:
+`LOAD_ECU_BLOCK 131242 884736 .../GATEWAY.FLI` and `LOAD_ECU_BLOCK
+65706 8192 .../PQTABLE.FLI` (the gateway/VUCI ECU — see
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) for what
+`PQTABLE.FLI` turned out to be), and — a real, concrete structural
+fact — the MPEG ECU's own addresses are each exactly ONE MORE:
+`LOAD_ECU_BLOCK 131243 .../MPEGAPPS.FLI`, `LOAD_ECU_BLOCK 65707
+.../MPEGSWL.FLI`, consistent with a shared flash-address numbering
+convention across ECUs on this platform (not decoded further — no
+claim about why they're adjacent).
+
+**The real official flashing sequence for the gateway ECU flashes
+`GATEWAY.FLI`+`PQTABLE.FLI` TWICE** — once before `GWBOOTL.FLI` (the
+gateway's own bootloader), once again after — while at least one real
+community repack does each only once. Real `EXPECTED_TIME` values
+recovered per step: `GATEWAY.FLI` 150s, `PQTABLE.FLI` 30s, `GWBOOTL.
+FLI` 90s — a genuine ~3-minute difference in total flash time between
+the two real sequences seen. Plausibly a real official reliability
+measure (re-flashing gateway+table after its own bootloader changes,
+to guard against an inconsistent state) that a repack strips to save
+time — not verified against real hardware.
 
 Every `<byte-size>` argument matches the real on-disc file's exact byte
 size (cross-checked: `LOAD_FIB 20 85658916 .../FHDD6.FLI` against the
@@ -240,7 +271,18 @@ subsystems never otherwise mentioned:
   entries in the build system's own master manifest, but a genuinely
   different, DVD-based or older-generation SWL disc would be needed to
   actually open one — not something a future session can route around
-  with files already on hand.
+  with files already on hand. **Update, a later session, a large new
+  firmware-build trove added under `BASE/`**: the OLDEST disc in the
+  whole collection (`900`, `VwSwIndex 0900`, 2008-05-29) ships
+  `FHDD.FLI` — no "4", a genuinely different filename from `FHDD4.FLI`
+  above, and NOT the same file being found — but a real, confirmed
+  direct ancestor of `FHDD6.FLI` (73,877,728 bytes, smaller than every
+  `FHDD6.FLI` checked; the real 800×480/`VxWorks`/`tShell` strings are
+  already present). The `FHDD.FLI` → `FHDD6.FLI` rename happened
+  sometime between `900` and build `1100` (2008-11-26) — not narrowed
+  further, and `FHDD4.FLI`/`FDVD.FLI` themselves remain genuinely
+  absent from every disc this project has, even after this much larger
+  BASE/ trove.
 - `CCC_NAVP.FRG`/`CCC_NAVP_BY.FRG` <- `JNAV\CCC_navp.frg` — a separate
   Java-navigation-specific fragment, distinct from `FHDD6.FLI`. Never
   examined.
@@ -264,9 +306,123 @@ CANCEL), `1 1` = no user input.
 
 **`INFO/HISTORY.TXT`**: confirmed genuinely empty, 0 bytes.
 
+**A 3rd, independent `TlaWtz#` instance found in the oldest disc's own
+`WA/FIXCOD.WSH`** (see the `FIXCOD.WSH` section below) — the same real
+internal bug-tracker convention as `TlaWtz#46435`/`#47169` above,
+naming a real Continental engineer directly: `#PR: 070720: wieder
+rausgenommen, wegen: TlaWtz#42671 und Mail von Ingo Georg Felzer`
+("taken back out again, because of: TlaWtz#42671 and an email from
+Ingo Georg Felzer"). Not decoded further (ticket content, register
+`0x25` it's attached to) — recorded as a 2nd real source confirming
+`TlaWtz#` and named-engineer references are a genuine, recurring
+internal process artifact on these discs, not a one-off.
+
+## The real "unlock" pattern — confirmed 8 times across the whole `BASE/` trove
+
+A large later addition to this project (`BASE/`, reorganized firmware/
+tools) let this page's own tree-diffing technique be applied directly
+to real community "unlock" discs, instead of only inferred from
+`.WSH` script content in isolation. Diffed every same-`VwSwIndex`-and-
+date official-vs-unofficial pair findable in the collection (`4120`,
+`5270`, `5269`, `5274`×2, `5238`, `3810`/`3810a`, plus a `6276` pair
+caught by a corpus-wide sweep below) — **every single one shows the
+exact same pattern, zero exceptions**:
+
+```diff
+- # Testmode: NOT active
+- SetRegDataHex(0x21,"00",0x0,0x1,0x1)
++ # Testmode: Active
++ SetRegDataHex(0x21,"01",0x0,0x1,0x1)
++
++ # Speed limit DVD/TV: 300km/h
++ SetRegDataHex(0x0B3A,"012C",0x0,0x2,0x89)
+```
+
+— the exact 2 registers already documented on
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) (`0x21`
+testmode, `0x0B3A` speed lockout). Consistently accompanied by: the
+"unlocked" disc declaring a BROADER real hardware scope in its own
+`VERSION.TXT` (`C3/C4A/C5C/C6/C10/C12` vs. the narrower official
+`C10/C12`), the official disc shipping `RADIO/1/RNSMIDEC/PROG/
+RADIO.FLI` genuinely ZEROED (0 bytes), and `HWIDMAP.TXT`/`PRJCTMAP.TXT`
+sizes tracking that narrower scope directly.
+
+**`VIM` = Video In Motion, confirmed directly**: `BASE/Other/
+VIM_Berto89` is a tiny, complete, standalone SWL disc (5 files + one
+`WA/VIM.WSH` script) whose ENTIRE payload is this exact 2-line patch —
+the file is literally named `VIM.WSH`. Confirms `VIM` throughout this
+whole family of community releases (including a disc actually named
+`5270_VIM_testmode`) is the well-known aftermarket term for bypassing
+the "no video while driving" lockout, not a vehicle-identifier
+acronym.
+
+**`#CommentStart` is proven unreliable as a signal in BOTH
+directions.** `5270_original` (named "original") carries the
+"unofficial SWL CD by josi" disclaimer and is the EARLIER, broader-
+scope build; `5270_VIM_testmode` (named "testmode") carries the
+official "VW delivery" text and is the LATER, narrower, more
+official-looking build — folder names and the comment string both
+point the wrong way here. Going the other direction: a cheap
+corpus-wide grep sweep (`grep -rl "Testmode: Active" */WA/`, no
+pairwise diffing needed) across every remaining un-paired build found
+**2 discs whose `VERSION.TXT` claims "VW delivery" but which actually
+carry the full unlock pattern** — `6276_MOD_C14` (a real, later
+official-looking revision of `6276_original_update`, same hardware
+scope, only 19 of 1,303,600 real firmware-image bytes differ between
+the pair — almost certainly a build stamp, not code) and `5218` (a
+completely plain-named folder, no `_MOD_`/`_josi` hint at all). One
+tempting explanation — that `-samples`-suffixed `#Integrationphase`
+strings might mark legitimate testmode-enabled internal builds — was
+tested directly against 6 confirmed testmode-INACTIVE discs and
+**found to be universal boilerplate, unrelated to testmode status**;
+ruled out, not just unconfirmed. **`5218` carries a 2nd, independent
+anomaly**: its `MPEG/1/RNSMIDEC/CONFIG/DLSCRIPT.TXT` is missing the
+`CYCFLAG1.TXT`/`CYCFLAG0.TXT` (`dlpSetCyclicFlag 1`/`0`) bracket every
+other build sets around its MPEG flash step — a real, likely dirty-
+flash/power-loss-recovery mechanism `5218` skips entirely. The real
+explanation for either "official-labeled but modified" disc (relabeled
+repack vs. a genuinely leaked/internal factory build) remains open —
+neither is provable from disc content alone.
+
+## `WA/FIXCOD.WSH` — a real, one-off leaked engineering artifact in the oldest disc
+
+Present, same filename, in literally every firmware build this project
+has examined (31 builds spanning 2007-2014) — but **7,050 bytes in
+`900`/`1020_1022`/`1024` (the 3 EARLIEST discs — `1020_1022`/`1024`
+both dated 2007-12-20, actually predating `900`'s 2008-05-29 despite a
+numerically smaller-looking index; `VwSwIndex` order is not
+chronological, worth remembering generally) vs. exactly 253 bytes in
+literally every other build checked, `1100` (2008-11-26) onward through
+`6276_original_update` (2014-03-20)** — permanently stripped within
+about 11 months of the collection's earliest disc, and never restored.
+
+The 253-byte version every later disc ships keeps only the 2 real
+cleanup lines already covered above
+([`/tffs0/lib/`](HOST-BSP-and-Vehicle-Coding) — `Arriba/dbal.out` and
+`/tffs0/data/fwdir/bundles/4`). **The REMOVED content is a real,
+large, structured table**: `SetRegDataHex` calls for every register
+from `0x0AC4` through `0x0B0B` (72 consecutive registers, 30 bytes
+each), in repeating ~12-register blocks whose content is near-
+identical except one trailing counter byte that increments once per
+block — consistent with (not confirmed as) an enumerated per-item
+lookup table. Not decoded at the field level. Immediately preceding
+it, the real `TlaWtz#42671`/Ingo Georg Felzer comment quoted above
+survives verbatim — the single most direct piece of real internal
+Continental engineering process evidence found on any disc this
+project has examined, attached to a `SetRegData(0x25,...)` call that's
+itself commented out even in `900`.
+
 ## Reproducing this work
 
 All plain text — no tooling needed beyond a text editor. `research/
 swl_5238_reader.py`'s own module docstring has the full narrative and
 every validation number: search for `"BLSCRIPT.CFG"`, `"INOUT.TXT"`,
-`"USER.CFG"`, `"CDSTRUCTTMP.CFG"`, and `".FRG"`'s own container section.
+`"USER.CFG"`, `"CDSTRUCTTMP.CFG"`, `".FRG"`'s own container section,
+`"4120_original vs 4120_testmode_tvfree"`, `"5270_original vs
+5270_VIM_testmode"`, `"VIM_Berto89"`, and `"FIXCOD.WSH is a REAL,
+UNIQUE, one-off artifact"`. `outlier_sweep.py`/`outlier_sweep_hash.py`
+(referenced in that same docstring, saved to the session scratchpad,
+not committed to this repo) implement the corpus-wide minority-outlier
+sweep used to find the `5218`/`6276_MOD_C14` anomalies above — a
+reusable technique: group every recurring file path across all
+builds, flag paths where all but 1-3 builds agree.
