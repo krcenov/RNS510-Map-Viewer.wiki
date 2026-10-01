@@ -214,6 +214,9 @@ about, one page each. **Status legend**:
 | `TransformHeadingAngleRelative` | `AdasTools::TransformHeadingAngleRelative` | 🟡* | [Firmware-Fn-TransformHeadingAngleRelative](Firmware-Fn-TransformHeadingAngleRelative) |
 | `UpdateSettingsDueToDVDChange` | `CArr_AdasMain::UpdateSettingsDueToDVDChange` | 🟡* | [Firmware-Fn-UpdateSettingsDueToDVDChange](Firmware-Fn-UpdateSettingsDueToDVDChange) |
 | `SetRouteObject` | `AdasRouteObject::SetRouteObject` | 🟡* | [Firmware-Fn-SetRouteObject](Firmware-Fn-SetRouteObject) |
+| (unnamed) | — | 🟢 | [Firmware-Fn-0x5ba570](Firmware-Fn-0x5ba570) |
+| (unnamed) | — | 🟡* | [Firmware-Fn-0x5ba5d0](Firmware-Fn-0x5ba5d0) |
+| `getCurrentCarPosition` | (global) | 🟢 | [Firmware-Fn-getCurrentCarPosition](Firmware-Fn-getCurrentCarPosition) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
@@ -443,6 +446,24 @@ referenced (`getId`, below, is the clearest example — it was earlier
 mis-called "the `findSegIndex`-referencing function"). Only the symbol
 table's own name field is authoritative; "references string X" is not
 evidence of identity.
+
+**Further confirmed, 2-for-2, this session**: picked 2 entries from
+the broader (non-"gold") catalog whose field-4 address happened to
+land exactly on a real prologue (`errorString__9CfcRegExp`,
+`parseAtom__15CfcRegExpEngine...`) and disassembled both — neither
+one's real content has anything to do with regular expressions (one is
+a `CfcMdlAspModelObjectChangedMessage`-building event handler, the
+other touches `CfcCtrlDestroyCompleteFuture`/`CfcTypeRoadwayBlockingStatus`).
+Both silently discarded rather than published under the wrong name.
+**Practical lesson: landing on a real prologue is NOT sufficient
+evidence the resolved address is that symbol's own — always check that
+the disassembled content is at least thematically plausible for the
+claimed name before trusting a position-4 resolution outside the
+already-validated 35-entry "gold" set.** A much more reliable source
+of new targets going forward: addresses confirmed via a real,
+already-disassembled caller's own `lis`/`addi` reference (as used for
+[`getCurrentCarPosition`](Firmware-Fn-getCurrentCarPosition)), not a
+cold symbol-table lookup.
 
 ## The "gold standard" catalog: real name + confirmed real caller
 
