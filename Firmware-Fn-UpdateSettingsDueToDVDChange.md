@@ -8,7 +8,15 @@ Part of [Firmware Reversing](Firmware-Reversing).
   anomaly documented on [Firmware Reversing](Firmware-Reversing) — the
   frame is popped (`addi r1,r1,0x10`) but no `blr` follows; instead the
   usual `<data>` word-pair, then different code continues with no
-  fresh `stwu`/`mflr` prologue of its own either. Not resolved.
+  fresh `stwu`/`mflr` prologue of its own either. **This is the
+  specific function used to resolve the "is it code or data" question
+  via real CPU emulation (Unicorn Engine, PPC32 big-endian)** — single-
+  stepping a real execution confirms every instruction through the
+  frame-pop runs correctly, then the CPU raises a genuine illegal-
+  instruction exception the instant it tries to execute the word right
+  after (`00130019`) — not a disassembler gap, real non-code data,
+  confirmed independently of capstone. What the data itself encodes,
+  and why code resumes with no fresh prologue, remains open.
 - **Full mangled name**: `UpdateSettingsDueToDVDChange__13CArr_AdasMain`
   (no explicit arguments beyond `this`/implicit `arg2`)
 

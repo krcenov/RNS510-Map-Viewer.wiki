@@ -286,7 +286,7 @@ candidates** across the whole 24MB native region. Does **not** find
 every real function — simple leaf functions can validly skip this exact
 frame-setup shape.
 
-## A recurring, unresolved pattern: no locally-visible `blr`
+## A recurring pattern: no locally-visible `blr` — confirmed, via real CPU emulation, to be genuine non-code data
 
 Confirmed on **8 separate functions now** ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
 [`getIndexOfVid`](Firmware-Fn-getIndexOfVid),
@@ -301,17 +301,41 @@ noise or specific to one subsystem (it shows up in both the original
 route-path functions and the newly-found ADAS family equally). In each
 case, the function pops its own stack frame (`addi r1,r1,N`) but the
 word(s) immediately after do NOT decode as `blr` or any other valid
-PowerPC instruction (most likely EH-descriptor table entries, the same
-kind seen between every function on this wiki — the exact word count
-varies per instance, 2 or 3 words seen so far). For `getNodeVidArmMP0`
-specifically a real backward loop branch explained one occurrence of
-this shape; for the others, no such explanation has been found, and on
+PowerPC instruction (the exact word count varies per instance, 2 or 3
+words seen so far). For `getNodeVidArmMP0` specifically a real backward
+loop branch explained one occurrence of this shape; for the others, no
+such explanation has been found, and on
 `addSegmentData`/`UpdateSettingsDueToDVDChange` specifically, the code
 that resumes afterward shows no fresh `stwu`/`mflr` prologue either —
 a real, distinct variant, not previously seen on the first few
-instances. **Not resolved** — recorded here once, centrally, instead
-of re-deriving it on every affected function's own page. Given how
-common this now is, assume any newly-traced function may show it too.
+instances.
+
+**UPDATE, resolved (the "is it code or data" half of the question):**
+built a real execution harness using Unicorn Engine (PPC32,
+big-endian) — not just reading the bytes, actually running them on an
+emulated CPU core. Loaded [`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange)'s
+real bytes at their real VA, set arguments so the one external call is
+skipped (keeping the test fully self-contained, no other code needed),
+and single-stepped from entry. Confirmed, unambiguously: every real
+instruction up to and including the frame-pop (`addi r1,r1,0x10`)
+executes correctly; the very next word (`00130019`, exactly the first
+word capstone already flagged as undecodable) causes a genuine CPU
+exception the instant the processor tries to execute it — the same
+illegal-instruction trap real hardware would raise. **This rules out
+"disassembler gap" definitively** — Unicorn/QEMU's PPC decoder is a
+mature, independent implementation from capstone's, and it agrees the
+bytes aren't valid code. The data really is data.
+
+**Still open**: what the data actually encodes (the EH-descriptor-table
+guess remains a guess, not confirmed), and why some functions show a
+fresh prologue right after it while others (`addSegmentData`,
+`UpdateSettingsDueToDVDChange`) don't — attempting to skip the blob and
+resume execution past it immediately hit unmapped memory, consistent
+with "whatever comes after needs more context/setup than a bare
+function call provides," not yet chased further. Given the harness
+now exists and works, this is a concrete, re-runnable next step rather
+than a dead end — see `emu_fli_func.py` in this session's scratchpad
+(not yet promoted into `research/`).
 
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
