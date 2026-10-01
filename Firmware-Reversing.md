@@ -512,6 +512,36 @@ per-entry value that varies freely (`0x000c, 0x001a, 0x0094, 0x0009,
 0x0007, 0x0162, 0x02ca` — no obvious shared pattern, consistent with a
 real per-entry payload rather than more index structure).
 
+**UPDATE: the "EH landing pad" hypothesis now has real documentary
+confirmation, not just inference.** This firmware's Cfront-style name
+mangling (`__vd__`, `Pv`, `Ui`, `RC9msgheader`, etc.) points to Wind
+River's own compiler (historically branded "Diab", `dcc`) rather than
+GNU GCC — confirmed independently via the real VxWorks 6.2 *Kernel
+Programmer's Guide* (`vxworks_kernel_programmers_guide_6.2.pdf`,
+legitimately obtained, chapter 11 "C++ Development"), which documents
+the exact compiler invocation (`dcc -tPPC604FH:vxworks61 ...
+-DTOOL_FAMILY=diab -DTOOL=diab -c hello.cpp`) and states the Wind
+River Compiler's C++ front end is the **Edison Design Group (EDG)**
+front end, a different lineage from both classic Cfront and GCC. Section
+**11.5.2 "Exception Handling"** of that same manual states, verbatim:
+
+> "The Wind River Compiler exception handling model is **table driven**
+> and requires little run-time overhead if a given exception is not
+> thrown. Exception handling does, however, involve a size increase."
+
+This matches this project's own independently-derived hypothesis on
+every point: a genuinely **table-driven** mechanism (not inline branch
+logic), **zero overhead on the non-throwing path** (consistent with
+ordinary execution never reaching or branching to the blob at all), and
+a **size cost** attached to functions that use exceptions (consistent
+with the blob being real, compiler-emitted per-function data). This
+doesn't yet give us the exact byte-level table layout — that would
+need the Wind River/Diab Compiler User's Guide itself, or a real Diab
+install's runtime headers — but it is the first genuine, citable,
+vendor-authored confirmation that this project's reverse-engineered
+model of the anomaly (table-driven EH metadata, not broken code) is the
+right shape, not just the best of several guesses.
+
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
 Found while tracing [`mv_check_turn`](Firmware-Fn-mv-check-turn): the
