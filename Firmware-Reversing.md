@@ -609,12 +609,30 @@ symbol-table lookup.
 address landed on pure readable string/debug data (literal ASCII like
 `"GetD..."`, `"N:/s..."` misdecoded as instructions with suspicious
 immediate values), not code at all — discarded, not published.
-Reinforces the same lesson: this project now has 3-for-3 bad
-resolutions from the broader catalog this session alone, and 2-for-2
-good ones from real caller references
+
+**4th and 5th bad resolutions, caught a different way — not from a
+cold catalog lookup this time, but from 2 names that were already
+published** on [`registerBlocking`](Firmware-Fn-registerBlocking)'s
+own page (`cleanupMemory__9MapLoader`, `__vn__11MapJobQueueUi`). Their
+call ADDRESSES were real (confirmed relocations in already-verified
+code), but once [`Draw`](Firmware-Fn-Draw-ElectronicHorizon)'s own
+byte range was independently established, both addresses turned out to
+land mid-body of `Draw`'s own tag-scanning logic — i.e.
+`registerBlocking` really does call those 2 addresses, but the NAMES
+attached to them (from the same broader catalog) were wrong; both were
+really just `registerBlocking` jumping into `Draw`'s shared code a 2nd
+and 3rd time, not 2 separate classes. Corrected on that page rather
+than left standing.
+
+This project now has **5 confirmed-bad name resolutions from the
+broader catalog this session**, against **2 confirmed-good targets
+from real caller references**
 ([`getCurrentCarPosition`](Firmware-Fn-getCurrentCarPosition),
 [`Draw`](Firmware-Fn-Draw-ElectronicHorizon)) — a stark, now
-well-evidenced contrast favoring caller-reference-based targets.
+well-evidenced contrast favoring caller-reference-based targets, and a
+concrete reminder to re-check EVERY call-target name against any
+newly-established byte ranges, not just trust it once at the moment
+it's first resolved.
 
 ## The "gold standard" catalog: real name + confirmed real caller
 
