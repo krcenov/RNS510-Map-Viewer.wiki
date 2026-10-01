@@ -231,6 +231,8 @@ about, one page each. **Status legend**:
 | `getCurrentCarPosition` | (global) | 🟢 | [Firmware-Fn-getCurrentCarPosition](Firmware-Fn-getCurrentCarPosition) |
 | `registerBlocking` | `CArr_DYNA_Main::registerBlocking` | 🟡* | [Firmware-Fn-registerBlocking](Firmware-Fn-registerBlocking) |
 | `Draw` | `ElectronicHorizon::Draw` | 🟡* | [Firmware-Fn-Draw-ElectronicHorizon](Firmware-Fn-Draw-ElectronicHorizon) |
+| `getIso2CountryCode` | `CfcAspectISO2CountryCodeChangedEvent::getIso2CountryCode` | 🟡* | [Firmware-Fn-getIso2CountryCode](Firmware-Fn-getIso2CountryCode) |
+| `setRouteSectionDetourId` | `CfcTypeJourneyRouteId::setRouteSectionDetourId` | 🟡* | [Firmware-Fn-setRouteSectionDetourId](Firmware-Fn-setRouteSectionDetourId) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
@@ -302,14 +304,18 @@ frame-setup shape.
 
 ## A recurring pattern: no locally-visible `blr` — confirmed, via real CPU emulation, to be genuine non-code data
 
-Confirmed on **8 separate functions now** ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
+Confirmed on **9 separate functions now** ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
 [`getIndexOfVid`](Firmware-Fn-getIndexOfVid),
 [`filterToggleSeg`](Firmware-Fn-filterToggleSeg),
 [`addSegmentData`](Firmware-Fn-addSegmentData),
 [`TransformHeadingAngleRelative`](Firmware-Fn-TransformHeadingAngleRelative),
 [`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange),
 [`SetRouteObject`](Firmware-Fn-SetRouteObject),
-[`mv_lefthand_traffic`](Firmware-Fn-mv-lefthand-traffic)) — this is a real,
+[`mv_lefthand_traffic`](Firmware-Fn-mv-lefthand-traffic),
+[`getIso2CountryCode`](Firmware-Fn-getIso2CountryCode) — notably, this
+last one is a clean, boundary-unambiguous "gold standard" function,
+confirming the anomaly is NOT an artifact of uncertain boundaries
+elsewhere on this list) — this is a real,
 pervasive architectural pattern across this codebase, not per-function
 noise or specific to one subsystem (it shows up in both the original
 route-path functions and the newly-found ADAS family equally). In each
@@ -714,10 +720,16 @@ address `0x85400c` isn't the scanned-backward prologue at `0x853d88`,
 *and* isn't itself a clean instruction stream either — tried and not
 pursued further for that reason). Only **4** of the 455 reachable gold
 functions are ALSO an exact, clean strict-prologue match with no
-boundary ambiguity at all: `getIso2CountryCode`, a `CfcGuidanceSpeed
-TableFuture` destructor, `setRouteSectionDetourId`, and
+boundary ambiguity at all: [`getIso2CountryCode`](Firmware-Fn-getIso2CountryCode)
+(now traced — confirmed bounded, 1,332 bytes, ends in the 9th instance
+of the central `blr` anomaly), a `CfcGuidanceSpeedTableFuture`
+destructor (not yet traced), [`setRouteSectionDetourId`](Firmware-Fn-setRouteSectionDetourId)
+(now partially traced — real early logic confirmed, but no matching
+epilogue found within 768 bytes, so not fully bounded), and
 [`prepareOutputForMap`](Firmware-Fn-prepareOutputForMap) (the 5th
-fully-traced function on this wiki, added from this list).
+fully-traced function on this wiki, added from this list). **3 of the
+4 now have some real documentation** — only the `CfcGuidanceSpeedTableFuture`
+destructor remains completely untouched.
 
 **Triaged every other directly-relevant reachable gold name
 (`IsValid__15EHDatagramGraph`, `GetFirstSegment__10EHTreeNode`,
