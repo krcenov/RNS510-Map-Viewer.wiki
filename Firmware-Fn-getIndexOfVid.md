@@ -102,4 +102,9 @@ an open question rather than assumed away.
 
 ## Callees
 
-Not traced yet.
+Checked (cross-referencing every `lis`/`addi` pair in the function's
+confirmed range against the real symbol catalog, the same technique
+used elsewhere on this wiki): **zero named call targets found** — both
+`blrl` calls here go through a computed vtable pointer with no direct
+`lis`/`addi` reference to a named function, i.e. these are genuine
+virtual calls whose real target can't be resolved statically this way.

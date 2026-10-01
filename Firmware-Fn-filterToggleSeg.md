@@ -63,4 +63,6 @@ function's own logic.
 
 ## Callees
 
-Not traced.
+Checked: zero `lis`/`addi` call targets exist in this function's body
+— it's a genuine leaf function (bounds check + array indexing only, no
+calls at all), consistent with its short size (108 bytes).
