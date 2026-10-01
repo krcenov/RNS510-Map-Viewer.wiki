@@ -327,15 +327,30 @@ mature, independent implementation from capstone's, and it agrees the
 bytes aren't valid code. The data really is data.
 
 **Still open**: what the data actually encodes (the EH-descriptor-table
-guess remains a guess, not confirmed), and why some functions show a
-fresh prologue right after it while others (`addSegmentData`,
-`UpdateSettingsDueToDVDChange`) don't — attempting to skip the blob and
-resume execution past it immediately hit unmapped memory, consistent
-with "whatever comes after needs more context/setup than a bare
-function call provides," not yet chased further. Given the harness
-now exists and works, this is a concrete, re-runnable next step rather
-than a dead end — see `emu_fli_func.py` in this session's scratchpad
-(not yet promoted into `research/`).
+guess remains a guess, not confirmed). **Partially advanced**: why some
+functions show a fresh prologue right after it while
+[`addSegmentData`](Firmware-Fn-addSegmentData)/
+[`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange)
+don't. Re-ran the emulation with the ENTIRE 24MB native region mapped
+from the real file (`emu_fli_wide.py`, same scratchpad) instead of a
+narrow window, then manually skipped the 8-byte gap and resumed: 5
+further real, valid instructions execute cleanly before the trail goes
+cold on an unmapped read — confirming genuine, well-formed machine
+code really does resume right after the gap, it just isn't a fresh
+function prologue (no `stwu` — it writes into stack offsets BEYOND the
+small frame the preceding function reserved, i.e. it reuses the
+just-popped caller frame rather than allocating its own). Reads as a
+shared trampoline/stub reached by multiple small functions' tails
+rather than each one's own independent continuation — plausibly where
+"what the data encodes" and "why no fresh prologue" turn out to be the
+same answer (the data might be exactly what tells this stub where to
+dispatch to, keyed by which function fell into it). Not confirmed
+further; the specific addresses this test computed depend on
+synthetic register state and aren't trustworthy without the function's
+real caller context. Given the harness now exists and works, this is
+a concrete, re-runnable next step rather than a dead end — see
+`emu_fli_func.py`/`emu_fli_wide.py` in this session's scratchpad (not
+yet promoted into `research/`).
 
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 

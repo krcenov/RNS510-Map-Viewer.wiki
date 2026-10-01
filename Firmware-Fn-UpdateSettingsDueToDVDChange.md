@@ -15,8 +15,24 @@ Part of [Firmware Reversing](Firmware-Reversing).
   frame-pop runs correctly, then the CPU raises a genuine illegal-
   instruction exception the instant it tries to execute the word right
   after (`00130019`) — not a disassembler gap, real non-code data,
-  confirmed independently of capstone. What the data itself encodes,
-  and why code resumes with no fresh prologue, remains open.
+  confirmed independently of capstone (and the word's own primary
+  opcode field is `0`, a value never allocated on any real Power ISA
+  implementation — ruling out even an exotic/vendor-specific valid
+  encoding). **Follow-up, same tooling**: manually skipping exactly
+  8 bytes and resuming execution (with the ENTIRE 24MB native region
+  mapped from the real file this time, so nothing faults purely from
+  missing context) runs 5 further real, valid instructions cleanly —
+  confirming genuine, well-formed machine code really does resume
+  immediately after an 8-byte gap here. That code (`stw r30,8(r1)` /
+  `stw r31,0xc(r1)` / `stw r0,0x14(r1)` / ...) writes to stack offsets
+  BEYOND the 8 bytes this function's own small frame reserved — i.e.
+  it's reusing space in the just-popped (caller's) frame rather than
+  establishing a fresh one of its own, consistent with a shared
+  trampoline/stub mechanism rather than an independent function. Where
+  that stub leads (it next loads a global pointer and branches on it)
+  wasn't chased further — the specific address it computed in this
+  test is an artifact of synthetic register state, not trustworthy
+  without the function's real caller context.
 - **Full mangled name**: `UpdateSettingsDueToDVDChange__13CArr_AdasMain`
   (no explicit arguments beyond `this`/implicit `arg2`)
 
