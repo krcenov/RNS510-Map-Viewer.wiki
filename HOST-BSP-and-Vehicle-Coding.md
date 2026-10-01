@@ -337,17 +337,11 @@ scale to these specific bytes.
 
 A 3rd, standalone Qt/gstreamer DVB-T tuner application
 (`BASE/Other/rns510_dtv-master`) was initially assumed to build on
-this same BAP/MOST mechanism — **read in full since, and corrected**:
-its real `QMostInterface` class does NOT speak BAP at all, despite
-the name. A real, complete, buildable embedded-Linux DVB-T set-top-box
-product (links a real named tuner-chipset driver, `libdibcomcontrol.so`
-[Dibcom, a real DVB-T silicon vendor], plus the real open-source DVB
-stack `libdvbapi`/`libdvben50221`/`libucsi`/`libtsi`/`libesg` — real
-dedicated hardware, not a software demo). It instead talks over a
-plain RS232 UART with its own real, much simpler custom protocol —
-full transport framing, checksum, and every real inbound/outbound
-command byte: see
-[The rns510_dtv-master Serial Protocol](DTV-Serial-Protocol).
+this same BAP/MOST mechanism — **corrected**: its real `QMostInterface`
+class does NOT speak BAP at all, despite the name. It instead talks
+over a plain RS232 UART with its own separate, much simpler custom
+protocol — out of scope for this wiki (which documents the RNS510
+head unit itself, not 3rd-party retrofit hardware's own protocols).
 
 ## `PQTABLE.FLI`/`SKTABLE.FLI` (`GWTABLE.FLI`) — the real gateway routing-table header, cracked
 

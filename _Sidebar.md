@@ -53,4 +53,3 @@
 - [HOST BSP & vehicle coding](HOST-BSP-and-Vehicle-Coding)
 - [Theft protection & CAN gateway](Theft-Protection-and-the-CAN-Gateway)
 - [Sirius TravelLink & NAR discs](Sirius-TravelLink-and-North-America-Discs)
-- [DTV serial protocol](DTV-Serial-Protocol)
