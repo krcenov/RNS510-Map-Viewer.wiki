@@ -1,9 +1,12 @@
-# A real, confirmed struct layout — the object compared/accessed at `0x76ec40`-`0x76ed68`
+# A real, confirmed struct layout — the object constructed/compared/accessed around `0x76ea6c`-`0x76ed68`
 
 Part of [Firmware Reversing](Firmware-Reversing).
 
-- **File offset**: `0x76ec40`-`0x76ed68` (VA `0xf6ffc934`-`0xf6ffca5c`),
-  568 bytes total
+- **File offset**: core accessor/comparison cluster `0x76ec40`-`0x76ed68`
+  (VA `0xf6ffc934`-`0xf6ffca5c`, 568 bytes); a real constructor for the
+  same object sits a little earlier at `0x76ea6c` (see below) — not
+  claimed to be perfectly contiguous with the cluster, just the same
+  real class
 - **Status**: 🟢 Fully traced — an unusually clean case: ~20 real,
   tiny, unambiguous leaf functions back-to-back, each either a
   comparison or a single-field getter/setter, no branches except the
@@ -52,6 +55,27 @@ cross-validates both the offsets and the field sizes:
 Every accessor is a true leaf (no stack frame, 1-2 instructions, ends
 in a bare `blr`) — about as unambiguous as real-world compiled C++ gets
 to read.
+
+## A real constructor, found the same way, confirms and extends this layout
+
+A 2nd broader-catalog name built on the same call address
+(`__vd__20CfcNetAbstractSocketPv`, claimed on
+[`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr)) resolves to
+`0x76ea6c`, just before this cluster — also wrong (it's clearly not a
+socket destructor), but again worth reading rather than discarding:
+it's a real **constructor** for this same object. Zero-initializes
+fields at `0x1c`, `0x34`, `0x38` (all already confirmed above) and
+`0x08`/`0x0c` (also already confirmed), computes `this+0x20` (the same
+embedded sub-object pointer already confirmed), stores a real computed
+function-pointer value into THAT sub-object's own `+4` (absolute
+`+0x24`) — a real vtable-pointer store, confirming the `+0x20`
+sub-object is itself a genuine C++ object, not a plain buffer — and
+calls a new real function, **`getData__21VpSimEventSetPositionPlN21PUlPb`**,
+passing the sub-object as a parameter. "VpSimEventSetPosition" (vehicle-
+position simulation, "set position" event) is a real, previously-
+uncatalogued class name, and ties this whole struct back to the
+vehicle-position-simulation infrastructure also seen via
+`simATASwitch`/`VpSimEvent` elsewhere in this ADAS-adjacent code.
 
 ## Net read
 

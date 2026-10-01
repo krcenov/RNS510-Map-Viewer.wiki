@@ -41,20 +41,15 @@ named symbol-table entries — see [Firmware Reversing](Firmware-Reversing),
 | `parseMessage__13CArr_AdasMainRC9msgheader` (called 3 times) | **A previously-unknown real class, `CArr_AdasMain`** — "Adas" strongly implies Advanced Driver Assistance System. Called repeatedly with a message header, i.e. this function is (partly) an ADAS message-parsing/dispatch loop, not pure maneuver math |
 | ~~`writeProtocolHeader__19CfcNetMemoryChannel`~~ | **Wrong name** — this address ALSO lands inside the same confirmed accessor cluster linked above (a trivial single-field getter/setter, not a protocol-header writer) |
 | ~~`close__21CfcIoFileOutputStream`~~ | **Wrong name** — re-checked this round: the real content is another string/constant selector dispatching on a small integer (`cmpwi r29,0/1/2`), not a file-close operation |
-| `__vd__20CfcNetAbstractSocketPv` | Destructor of a real `CfcNetAbstractSocket` class — **not independently re-verified**; given 3 of 4 checked names from this exact call-target list are now confirmed wrong, treat as unverified, not confirmed |
-| `__vd__29CfcTypeNavMediaUpdateProgressPvUi` | Destructor of a real `CfcTypeNavMediaUpdateProgress` class — **not independently re-verified**, same caveat |
+| ~~`__vd__20CfcNetAbstractSocketPv`~~ | **Wrong name, checked** — this address (`0x76ea6c`) is actually a real CONSTRUCTOR for the same object documented on [the struct-layout page](Firmware-Fn-EHTreeNode-struct-layout), zero-initializing several already-confirmed fields and calling a new real function, `getData__21VpSimEventSetPositionPlN21PUlPb` — not a socket destructor at all, but a genuinely valuable find in its own right |
+| `__vd__29CfcTypeNavMediaUpdateProgressPvUi` | **Wrong name, checked** — this address (`0xa41608`-adjacent range, `0xa406b4`) is pure embedded DATA (every word fails to decode, including 2 literal pointer-shaped values) — not a destructor, not even code. Consistent with it already being flagged lower-confidence (beyond the reliable <9MB window) |
 | `getOffroadDistanceFromRouteToDestination__25CfcTypeRoadClassStatistic` | A real, directly nav-relevant function — this one recurs across several INDEPENDENT call sites on this wiki (`mv_lefthand_traffic`, `registerBlocking`'s own neighbor, etc.), which is much stronger evidence than a single resolution; treated as reliable |
-| `setParameter__Q24edal17CSqlExecStatementlRC9CfcEntity` | Possible SQL-statement parameter binding — already flagged lower-confidence (resolves past the confirmed-reliable <9MB window) |
+| `setParameter__Q24edal17CSqlExecStatementlRC9CfcEntity` | Possible SQL-statement parameter binding — already flagged lower-confidence (resolves past the confirmed-reliable <9MB window); given the pattern above, likely also wrong, not re-checked |
 
-**Caveat, strengthened after this correction pass**: 3 of the 4 names
-checked from this list (`IsValid`, `writeProtocolHeader`, `close`) are
-now confirmed wrong, all sharing the same resolution method as the 2
-not yet re-checked (`CfcNetAbstractSocket`, `CfcTypeNavMediaUpdateProgress`
-destructors). A 75% confirmed-wrong rate on direct spot-checks means
-those 2 remaining names should be read as "probably also wrong" by
-default, not "awaiting verification" — the "real subsystems" framing
-in the Net Read below is substantially weaker than originally stated;
-only `setJunctionId`, `parseMessage__13CArr_AdasMain`, and
+**Final tally for this page's original call-target list: 5 of 7
+checked names confirmed wrong** (`IsValid`, `writeProtocolHeader`,
+`close`, `CfcNetAbstractSocket` destructor, `CfcTypeNavMediaUpdateProgress`
+destructor) — only `setJunctionId`, `parseMessage__13CArr_AdasMain`, and
 `getOffroadDistanceFromRouteToDestination` (recurring across
 independent call sites) should be trusted from this page.
 
