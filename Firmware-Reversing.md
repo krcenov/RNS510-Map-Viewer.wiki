@@ -693,6 +693,28 @@ addresses was reliable. A future session should re-examine even those
 with this harsher, now better-calibrated standard before leaning on
 them further.
 
+**UPDATE, a later session, tally now 11-for-11 and a real silver lining
+found**: re-checking [`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr)'s
+own previously-published call targets (not a fresh cold lookup — these
+were ALREADY on the wiki) turned up 3 more confirmed-wrong names:
+`IsValid__10EHTreeNodel`, `writeProtocolHeader__19CfcNetMemoryChannel`,
+and `close__21CfcIoFileOutputStream`. The real content at the `IsValid`/
+`writeProtocolHeader` address, though, turned out to be something
+genuinely valuable: a complete, unambiguous cluster of ~20 tiny
+getter/setter leaf functions plus one object-comparison function,
+together confirming a real, high-confidence in-memory struct layout —
+see [the dedicated page](Firmware-Fn-EHTreeNode-struct-layout). **A
+correction cascaded to every other page that had cited these same
+addresses as confirmed**: [`SetRouteObject`](Firmware-Fn-SetRouteObject)
+(same 2 names, same address, same fix) and
+[`0x78834c`](Firmware-Fn-0x78834c) (whose own `CfcNetMemoryChannel`
+claim leaned on `mv_convert_slot_nr`'s now-retracted one — spot-checked
+independently too, also not confirmed). **Practical lesson, sharpened
+further: a wrong name can still mark a real, valuable discovery** — the
+struct-layout page exists only because the "IsValid" call address was
+followed up on despite the name being wrong. Don't just discard a
+bad-name call target; read what's actually there before writing it off.
+
 ## The "gold standard" catalog: real name + confirmed real caller
 
 The single most valuable capability to come out of this page: cross-

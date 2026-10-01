@@ -21,8 +21,8 @@ object. Real, confirmed call targets:
 |---|---|
 | `setJunctionId__16CfcTypeNavDBInfoi` (called twice) | Same shared primitive seen throughout the `mv_*`/Adas functions on this wiki |
 | `parseMessage__13CArr_AdasMainRC9msgheader` | Same ADAS message dispatch already confirmed on [`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr) |
-| `writeProtocolHeader__19CfcNetMemoryChannel` | Same network protocol-header writer already confirmed on `mv_convert_slot_nr` |
-| `IsValid__10EHTreeNodel` | Same `EHTreeNode` validation seen on `mv_convert_slot_nr` |
+| ~~`writeProtocolHeader__19CfcNetMemoryChannel`~~ | **Wrong name, corrected** — same call ADDRESS as [`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr)'s own reference to this, now confirmed to be a trivial single-field getter/setter inside [a real, confirmed struct-layout cluster](Firmware-Fn-EHTreeNode-struct-layout), not a protocol-header writer |
+| ~~`IsValid__10EHTreeNodel`~~ | **Wrong name, corrected** — same address resolves to a field-by-field object-comparison function (`operator==`-shaped), part of the same struct-layout cluster linked above, not a validity check |
 | `swap_poss_leafs__FP10master_recPP14possible_pathsT1` / `on_pattern_fact__FP10master_recP14possible_pathsii` | **Real route-search/pattern-matching internals** — `master_rec`/`possible_paths` are real global function parameter types, strongly suggesting this function drives (or queries) the SAME route-search algorithm machinery this wiki's own name-search catalog pages document from the map-disc side, now confirmed reachable from the ADAS subsystem too |
 | `getCurrentCarPosition__FR11DyCoCCPDataR16vehicle_location` | A real, previously-uncatalogued global function — reads the current car position into a real `vehicle_location` struct from a `DyCoCCPData` source (plausibly "Dynamic Coordinate/Car Position" data) — called conditionally near the end, gated on the function's own 3rd argument equalling `1` |
 

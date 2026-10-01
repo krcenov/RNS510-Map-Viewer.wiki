@@ -21,26 +21,42 @@ Part of [Firmware Reversing](Firmware-Reversing).
 
 Despite living in the maneuver-generator (`mv_*`) internals and taking
 a single `int*`, this function is a substantial, branchy routine (one
-backward loop, ~15 real calls, several bounds/validity checks) that
-touches at least 4 real, previously-uncatalogued subsystems. Only the
-very first and one later call actually do what the name suggests —
-most of the body is handling something else entirely.
+backward loop, ~15 real calls, several bounds/validity checks). Only
+the very first and one later call actually do what the name suggests.
+**Update, on re-checking**: several of the "other subsystems" this
+section originally claimed (network sockets, file-output logging) were
+built on call-target names now confirmed wrong — see the corrected
+table and Net Read below. What survives re-verification: real ADAS
+message dispatch (`CArr_AdasMain::parseMessage`) and real route/
+road-class-statistic math.
 
 ## Real, confirmed call targets (via `lis`/`addi` pairs resolving to
 named symbol-table entries — see [Firmware Reversing](Firmware-Reversing),
-"The load base")
+"The load base") — **corrected**: 2 of these names turned out wrong
 
 | Target | What it suggests |
 |---|---|
 | `setJunctionId__16CfcTypeNavDBInfoi` (called twice — once near the top, once inside a conditional branch) | The one part that matches the function's own name: converts a raw slot number into a junction ID and stores it via `CfcTypeNavDBInfo::setJunctionId(int)` |
-| `IsValid__10EHTreeNodel` | Validates an `EHTreeNode` (the same "expanded highway" tree class already known from [`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0)/[`getIndexOfVid`](Firmware-Fn-getIndexOfVid)) before using it |
+| ~~`IsValid__10EHTreeNodel`~~ | **Wrong name** — this call address is real (confirmed), but the content at it is a field-by-field OBJECT COMPARISON (`operator==`-shaped), not a validity check against a `long`. See [the real, confirmed struct layout](Firmware-Fn-EHTreeNode-struct-layout) this call address anchors — plausibly still `EHTreeNode`-related by context, but not literally "IsValid" |
 | `parseMessage__13CArr_AdasMainRC9msgheader` (called 3 times) | **A previously-unknown real class, `CArr_AdasMain`** — "Adas" strongly implies Advanced Driver Assistance System. Called repeatedly with a message header, i.e. this function is (partly) an ADAS message-parsing/dispatch loop, not pure maneuver math |
-| `writeProtocolHeader__19CfcNetMemoryChannel` | Writes a real network/IPC protocol header onto a "net memory channel" — a real inter-subsystem transport this project hadn't catalogued before, plausibly how the native nav engine talks to the ADAS subsystem above |
-| `close__21CfcIoFileOutputStream` | Closes a real file output stream — some real result/log is written to a file as part of this routine |
-| `__vd__20CfcNetAbstractSocketPv` | Destructor of a real `CfcNetAbstractSocket` class — confirms the "net memory channel" above rides over a real abstract-socket class, not raw IPC |
-| `__vd__29CfcTypeNavMediaUpdateProgressPvUi` | Destructor of a real `CfcTypeNavMediaUpdateProgress` class — a real, separate "map/media update progress" tracking object, unrelated to maneuvers, touched somewhere in this same routine |
-| `getOffroadDistanceFromRouteToDestination__25CfcTypeRoadClassStatistic` | A real, directly nav-relevant function: computes the off-road distance from the current route to the destination, scoped to a `RoadClassStatistic` object |
-| `setParameter__Q24edal17CSqlExecStatementlRC9CfcEntity` | Possible SQL-statement parameter binding (the `edal`/EDB SQL layer already known from [Firmware Reversing](Firmware-Reversing)) — **flagged with lower confidence**: this symbol resolves at file offset `0xa41608` (~10.25MB), just past the confirmed-reliable <9MB window for this load base, so treat as plausible, not certain |
+| ~~`writeProtocolHeader__19CfcNetMemoryChannel`~~ | **Wrong name** — this address ALSO lands inside the same confirmed accessor cluster linked above (a trivial single-field getter/setter, not a protocol-header writer) |
+| ~~`close__21CfcIoFileOutputStream`~~ | **Wrong name** — re-checked this round: the real content is another string/constant selector dispatching on a small integer (`cmpwi r29,0/1/2`), not a file-close operation |
+| `__vd__20CfcNetAbstractSocketPv` | Destructor of a real `CfcNetAbstractSocket` class — **not independently re-verified**; given 3 of 4 checked names from this exact call-target list are now confirmed wrong, treat as unverified, not confirmed |
+| `__vd__29CfcTypeNavMediaUpdateProgressPvUi` | Destructor of a real `CfcTypeNavMediaUpdateProgress` class — **not independently re-verified**, same caveat |
+| `getOffroadDistanceFromRouteToDestination__25CfcTypeRoadClassStatistic` | A real, directly nav-relevant function — this one recurs across several INDEPENDENT call sites on this wiki (`mv_lefthand_traffic`, `registerBlocking`'s own neighbor, etc.), which is much stronger evidence than a single resolution; treated as reliable |
+| `setParameter__Q24edal17CSqlExecStatementlRC9CfcEntity` | Possible SQL-statement parameter binding — already flagged lower-confidence (resolves past the confirmed-reliable <9MB window) |
+
+**Caveat, strengthened after this correction pass**: 3 of the 4 names
+checked from this list (`IsValid`, `writeProtocolHeader`, `close`) are
+now confirmed wrong, all sharing the same resolution method as the 2
+not yet re-checked (`CfcNetAbstractSocket`, `CfcTypeNavMediaUpdateProgress`
+destructors). A 75% confirmed-wrong rate on direct spot-checks means
+those 2 remaining names should be read as "probably also wrong" by
+default, not "awaiting verification" — the "real subsystems" framing
+in the Net Read below is substantially weaker than originally stated;
+only `setJunctionId`, `parseMessage__13CArr_AdasMain`, and
+`getOffroadDistanceFromRouteToDestination` (recurring across
+independent call sites) should be trusted from this page.
 
 Several short, paired "undecodable" 4-byte words appear right after
 `mtlr` in a few of these call sequences (e.g. right before the 2nd and
@@ -48,17 +64,22 @@ Several short, paired "undecodable" 4-byte words appear right after
 shape already documented on [`filterToggleSeg`](Firmware-Fn-filterToggleSeg),
 not re-investigated here.
 
-## Net read
+## Net read — revised after correction
 
 `mv_convert_slot_nr` is a real maneuver-generator entry point that, in
-addition to its namesake slot-to-junction-ID conversion, also handles
-(or at least touches) ADAS message dispatch, a network-socket-backed
-IPC channel, file-output logging, and road-class/off-road-distance
-statistics — likely a shared "do bookkeeping for this maneuver slot"
-routine rather than pure arithmetic. The real `CArr_AdasMain` /
-`CfcNetMemoryChannel` / `CfcNetAbstractSocket` names are new,
-previously-uncatalogued subsystems worth searching for elsewhere in
-future sessions.
+addition to its namesake slot-to-junction-ID conversion, calls into the
+real `CArr_AdasMain` ADAS messaging class (`parseMessage`, recurring
+consistently across many independent call sites project-wide — this
+name is trusted) and touches real route/road-class-statistic math
+(`getOffroadDistanceFromRouteToDestination`, same reasoning). **The
+"network-socket-backed IPC channel" and "file-output logging" claims
+from the original pass are retracted** — both rested on names now
+confirmed wrong (`writeProtocolHeader`, `close__21CfcIoFileOutputStream`),
+and the remaining `CfcNetMemoryChannel`/`CfcNetAbstractSocket` entries
+project-wide trace back to the same unverified resolution method, so
+that whole narrative thread should be treated as unconfirmed rather
+than real until independently re-checked, not just this one page's
+copy of it.
 
 ## Callees
 
