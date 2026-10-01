@@ -193,6 +193,66 @@ for the full evidence and every real example line found):
 | `SetRegDataHex(0x0B3A, "012C", 0x0, 0x2, 0x89)` | Speed limit DVD/TV override | `0x012C` = 300 km/h, overrides the real factory "no video while driving" lockout |
 | `SetRegDataHex(0x0a0a, "01", 0x0, 0x1, 0x1)` | "Big VW Splashscreen in NAND: Not Active" | Skoda-specific real per-brand splash-screen selector |
 
+## Screenshot capture (`SCREENSH.OUT`)
+
+A real, separate, standalone PowerPC ELF object
+(`WA/SCREENSH.OUT`, 14754 bytes, byte-identical across every firmware
+version it appears in) — loaded the same way as `CTEST.OUT`
+(`ld < /tffs0/...`) and confirmed real/shell-callable by a real
+flashed `WA/SCREENSH.WSH`, whose entire content is the literal line
+`sp DoScreenshotHMI` (`sp` = the real shell built-in that spawns a
+task by function name — see below). This is a genuinely
+previously-undocumented RNS510 diagnostic capability: **live BMP
+screenshots of the unit's own display, grabbed straight off a real
+unit over the serial console.**
+
+Confirmed two ways at once: disassembly of all 6 of its real `FUNC`
+symbols, AND — unusually — the object embeds its own complete, real
+help text (`DoScreenshotUsage`'s literal `printf` strings), so this
+table is effectively quoting the vendor's own documentation directly:
+
+| Command | Real signature | What it does |
+|---|---|---|
+| `DoScreenshot` | `DoScreenshot([szFilename],[nOverlay])` | Captures ANY single raw hardware overlay by number, no compositing. Real confirmed overlay IDs: `0`=HMI, `1`=Video, `2`=Map (the embedded help text literally says `"%i = HMI, %i = Map display, ..."`) |
+| `DoScreenshotHMI` | `DoScreenshotHMI([szFilename])` | Shortcut for `DoScreenshot(name, 0)` — the HMI overlay alone |
+| `DoScreenshotVideo` | `DoScreenshotVideo([szFilename])` | Shortcut for `DoScreenshot(name, 1)` — the video overlay alone |
+| `DoScreenshotMap` | `DoScreenshotMap([szFilename])` | Shortcut for `DoScreenshot(name, 2)` — the map overlay alone |
+| `DoScreenshotGUI` | `DoScreenshotGUI([szFilename])` | **Not** a single-layer dump — queries overlay `2` (map) AND overlay `0` (HMI) together and blends them, matching the embedded help text verbatim: `"a blend screenshot of the HMI and map overlay"` / `"includes HMI and map display"` |
+| `DoScreenshotUsage` | `DoScreenshotUsage()` | Prints the full real help text this table is built from |
+
+**Real, confirmed mechanics** (from disassembling `doScreenshot`/
+`doScreenshotGUI`/`makeFilename`/`writeSwapWord`/`writeSwapDword`):
+captures via `uglsvdoOverlayQuery()` + `uglPageVisibleGet()` (real
+VxWorks UGL graphics-library driver calls) to get the live framebuffer
+pointer, width, height and row stride for the requested overlay; each
+pixel is read as a native 16-bit value, byte-swapped, then expanded
+from 16-bit (RGB565-shaped: 5/6/5 bit fields) into a 24-bit RGB triple
+written through `writeSwapWord`/`writeSwapDword` (both confirmed
+little-endian byte-swap-then-`fwrite` helpers — real, deliberate
+endian conversion, since the CPU itself is big-endian PowerPC). The
+output is a **real, standard, uncompressed Windows BMP file**: magic
+`"BM"`, a 54-byte header (`0x36` pixel-data offset, `0x28`-byte
+`BITMAPINFOHEADER`), 24 bits/pixel, `BI_RGB` (no compression), and a
+**negative height** (the standard BMP convention for top-down row
+order) — each row correctly padded to a 4-byte boundary. If no
+filename is given, a real default path/name is generated from the
+current time: literally `/tffs0/[OverlayName]@D|M|YYYY|H:M:S.bmp`
+(`OverlayName` is one of the real internal names `HMIOverlay`/
+`VideoOverlay`/`MapDisplay`/`MapDisplayAndGUI`/`Overlay`, per command)
+— confirming output lands on the unit's own internal flash filesystem,
+`/tffs0/`, from where it would need a separate real transfer
+mechanism (FTP, the diag link, etc.) to retrieve. The embedded help
+text has one real, verbatim vendor typo: `DoScreenshotGUI`'s example
+line says `"/tffs0/screenshot.tga"` even though the actual written
+format — confirmed by the "BM" magic byte and every other help
+line — is BMP, not TGA.
+
+Real confirmed error paths (`doScreenshot`'s own early-exit checks,
+each with its own distinct real printed message): invalid overlay id,
+overlay-information query failure, no visible page for the overlay,
+invalid DDB (device descriptor block), invalid video-memory address,
+and file-open failure.
+
 ## Theft protection / PIN verification
 
 Full evidence, the wiring diagram, and the real `ClusterID`
