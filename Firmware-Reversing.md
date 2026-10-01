@@ -285,13 +285,14 @@ frame-setup shape.
 
 ## A recurring, unresolved pattern: no locally-visible `blr`
 
-Confirmed on **7 separate functions now** ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
+Confirmed on **8 separate functions now** ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
 [`getIndexOfVid`](Firmware-Fn-getIndexOfVid),
 [`filterToggleSeg`](Firmware-Fn-filterToggleSeg),
 [`addSegmentData`](Firmware-Fn-addSegmentData),
 [`TransformHeadingAngleRelative`](Firmware-Fn-TransformHeadingAngleRelative),
 [`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange),
-[`SetRouteObject`](Firmware-Fn-SetRouteObject)) — this is a real,
+[`SetRouteObject`](Firmware-Fn-SetRouteObject),
+[`mv_lefthand_traffic`](Firmware-Fn-mv-lefthand-traffic)) — this is a real,
 pervasive architectural pattern across this codebase, not per-function
 noise or specific to one subsystem (it shows up in both the original
 route-path functions and the newly-found ADAS family equally). In each
@@ -325,6 +326,53 @@ one the naive scan found. This means at least one page on this wiki
 function, not that symbol's own complete, isolated body — flagged
 honestly on that page rather than silently treated as complete. Worth
 checking for on any future page built this same way.
+
+**UPDATE, resolved**: disassembling from that earlier candidate start
+confirms it IS `mv_check_turn`'s own real, complete body — a genuine
+undershoot, now fixed. See
+[`mv_check_turn`](Firmware-Fn-mv-check-turn) for the real preamble this
+recovers (a `MDEDMDatabase` SQL query plus `oslibVfs_register`, feeding
+the already-captured switch statement).
+
+**A related but DIFFERENT trap, found on
+[`mv_generate_mnvr_name`](Firmware-Fn-mv-generate-mnvr-name): a
+function using a callee-saved register (`r30`/`r31`) before any visible
+assignment is NOT automatically evidence of a boundary undershoot.**
+Checked directly by disassembling the immediately preceding real
+function: it ends cleanly and independently, immediately followed by
+this function's own fresh, genuine prologue — ruling out undershoot
+here. The real explanation: GCC can pass extra arguments to a static/
+internal-linkage helper through callee-saved registers instead of the
+standard `r3`-`r10` parameter registers, since no external ABI
+constrains it — the callee still faithfully saves/restores the
+original value for the caller's benefit, it just also reads the
+incoming value as a real input first. **Net lesson: before concluding
+a "used before set" register implies wrong boundaries, always check
+whether the immediately preceding function ends cleanly right before
+the prologue in question** — if it does, the usage is far more likely
+an extra hidden argument than evidence of undershoot.
+
+## A third methodological gap: a long scan can OVERSHOOT into a neighboring function
+
+The mirror-image mistake to the undershoot above, confirmed twice while
+re-examining [`calculateManeuvers`](Firmware-Fn-calculateManeuvers) and
+[`getSegProperty`](Firmware-Fn-getSegProperty): scanning a long way
+past a function's own body to collect `lis`/`addi` call targets can
+silently run through a real `blr` belonging to a DIFFERENT, textually-
+adjacent function and keep going, picking up that neighbor's (and even
+a further neighbor's) own call targets as if they belonged to the
+function being traced. A `blr` appearing is NOT sufficient evidence of
+"this is where my function ends" — the only reliable test is whether
+the epilogue immediately before it (`addi r1,r1,N`, or the equivalent
+frame-chain restore) pops EXACTLY the same frame size `N` the function's
+own prologue allocated. On both functions above, a `blr` was found
+whose preceding frame-pop size did NOT match, and a genuinely different
+function's own fresh prologue started right after — the real fix in
+both cases was scanning the suspect range specifically for ANY `stwu`
+at all (not just the expected one) to find exactly where the
+contamination began, then discarding everything past that point. Both
+pages were corrected after this check; apply it to any future long scan
+before trusting its output.
 
 **UPDATE, immediately following, same session: built and validated a
 real call-target cross-reference tool — confirms the "no discoverable

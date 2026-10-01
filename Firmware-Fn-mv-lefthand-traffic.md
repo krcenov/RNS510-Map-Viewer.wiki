@@ -4,12 +4,17 @@ Part of [Firmware Reversing](Firmware-Reversing).
 
 - **Naive symbol-table address**: `0x75079c` (VA `0xf6fde490`)
 - **True prologue start**: `0x7503dc` (VA `0xf6fde0d0`)
-- **Status**: 🟡* Partially traced — real call-target evidence confirmed
-  for the function's first ~760 bytes; the function itself is clearly
-  much larger (internal branches target offsets 760+ bytes past the
-  start, e.g. `0x750870`/`0x750780`/`0x75086c`), so a full
-  line-by-line trace wasn't pursued — disproportionate for what this
-  pass needed, see [Firmware Reversing](Firmware-Reversing).
+- **Status**: 🟡* Partially traced — now fully bounded: a verified-safe
+  scan (checked for any embedded `stwu` belonging to a different
+  function, none found) confirms the real end at `0x7507a4`
+  (`addi r1,r1,0x1a0`, matching this function's own prologue frame
+  size exactly), size **`0x3c8` (968) bytes**. This is the **8th
+  confirmed instance** of the "no locally-visible `blr`" anomaly
+  documented centrally on [Firmware Reversing](Firmware-Reversing) —
+  the frame pops cleanly but no `blr` follows. Real call-target
+  evidence below covers the whole confirmed range; the internal
+  branches/switch-like dispatch between them weren't individually
+  traced line-by-line — disproportionate for what this pass needed.
 - **Full mangled name**: `mv_lefthand_traffic__FP8position` (2 real
   symbol-table records share this general name — see below)
 

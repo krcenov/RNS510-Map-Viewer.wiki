@@ -3,11 +3,13 @@
 Part of [Firmware Reversing](Firmware-Reversing).
 
 - **Naive symbol-table address**: `0x587440` (VA `0xf6e15134`)
-- **Nearest preceding prologue**: `0x5872d0` (VA `0xf6e14fc4`)
-- **Status**: 🟡* Partially traced — a real methodological complication
-  was found (see below); what's disassembled is coherent real code, but
-  it's NOT confirmed to be this symbol's own complete, isolated function
-  body
+- **Nearest preceding prologue found FIRST (undershot)**: `0x5872d0`
+  (VA `0xf6e14fc4`)
+- **Real, confirmed true start**: `0x586f3c` (VA `0xf6e14c30`) — see
+  "Boundary mystery resolved" below
+- **Status**: 🟡* Partially traced — the real boundary question is now
+  resolved (see below), but the function is large (at least `0x62c`
+  / 1,580 bytes) and wasn't transcribed line-by-line in full
 - **Full mangled name**: `mv_check_turn__Fii` (global function, 2 `int` args)
 
 Part of the maneuver-generator (`mv_*`) internals — see
@@ -50,6 +52,33 @@ uncertain range contains real, separately-invokable structure — most
 consistent with a shared case/label inside the same larger enclosing
 routine, reached via computed call from elsewhere, rather than
 `mv_check_turn` being a simple standalone function.
+
+## Boundary mystery resolved: the real true start is `0x586f3c`
+
+Disassembling from the next-earlier real prologue (`0x586f3c`, the
+"roughly 900 bytes earlier" candidate flagged above as unexplored)
+finds real, coherent, on-topic code the whole way through to the
+already-confirmed `blr` at `0x587568` — this IS the function's real,
+complete body, confirming the earlier backward-prologue-scan undershot
+by exactly one real function. Real, confirmed evidence this is the
+correct boundary (not just "a" prologue):
+
+- Calls **`resetStatement__C13MDEDMDatabaseP31CfcPredefinedStatementInterface`**
+  — a real precompiled-SQL-statement reset on a `MDEDMDatabase`
+  (the same real EDB/SQL layer documented on
+  [Firmware Reversing](Firmware-Reversing)) — then iterates over the
+  query's results with a classic `lwz`/`stw`-pair copy loop.
+- Calls **`oslibVfs_register__Fi`** — a real, direct VxWorks OS-library
+  virtual-filesystem registration call.
+- Classifies each result row's extracted angle-ish field (`rlwinm`
+  bit-extraction, compared against `0x20`/`0x40`) into one of 3 real
+  turn-type codes (`0x32`/`0x3a`/`0x2a`) — directly matching the
+  function's own name ("check turn"), and feeding straight into the
+  6-case switch statement already captured below.
+
+This is now a **confirmed, resolved true start**, not just a
+plausible candidate — real size at least `0x587568 - 0x586f3c =
+0x62c` (1,580) bytes.
 
 ## What was disassembled (real code, but see caveat above)
 
@@ -107,12 +136,18 @@ A real `for`-loop (`0x5872f4`-`0x5872fc`, `0x587540`-`0x587548`) over a
 count field at `this+0x420`, with a genuine compiler-generated switch
 statement (`mtctr`/`bctr` off a computed jump-table lookup,
 `0x587354`-`0x587374`) inside it, dispatching to (at least) 6 real
-cases. This is consistent with the function's own name — checking/
-classifying a turn type across several distinct cases per loop
-iteration — but whether this loop and switch belong to `mv_check_turn`
-itself or to a larger enclosing function is unresolved (see caveat
-above).
+cases. Now confirmed (see "Boundary mystery resolved" above) to be the
+back half of the SAME function that starts at `0x586f3c` with a real
+SQL-query/angle-classification preamble — together, the whole function
+queries a predefined turn-geometry statement from the real `MDEDMDatabase`,
+classifies each result row into one of 3 turn-type codes, and the
+switch/loop captured here dispatches on that classification across (at
+least) 6 cases, consistent with the function's own name end to end.
 
 ## Callees
 
-Not traced.
+- `resetStatement__C13MDEDMDatabaseP31CfcPredefinedStatementInterface`
+- `oslibVfs_register__Fi`
+
+The switch statement's own 6 case targets and the loop body back to
+`0x587150` were not individually traced — a real, scoped-out next step.
