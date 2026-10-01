@@ -655,6 +655,36 @@ in place of the original claim rather than deleting the mistake
 silently — a real example of exactly the kind of overclaim this
 project tries to catch.
 
+**Final tally, this session, for the "resolve a name from the broader
+catalog, then find its nearest preceding prologue" method specifically**
+(as opposed to a name confirmed via a real caller reference): attempted
+on `errorString__9CfcRegExp`, `parseAtom__15CfcRegExpEngine...`,
+`createLocation__19LocationManagerImplP17CfcTypeCoordinate`,
+`cleanupMemory__9MapLoader`, `__vn__11MapJobQueueUi`,
+`SetDispatcherState__20Adas_Most_DispatcherUc`,
+`oslibVfs_register__Fi` (as a standalone target, not as evidence inside
+`mv_check_turn`'s own already-verified body), and
+`CallbackFunction__13CArr_AdasMainP12DispMqStruct` — **8 attempts, 8
+content mismatches, 0 confirmed hits.** Every single one, once
+disassembled, turned out thematically unrelated to its claimed name
+(string/token comparison code claiming to be a VFS register call, EDB
+stack-storage and route-tree math claiming to be a MOST-bus callback,
+etc.). **Conclusion: this specific method should be considered
+effectively unusable going forward** without independent content
+verification making the name itself irrelevant to trust — at that
+point the "name" is just a label on whatever was actually found by
+reading the code, not a confirmed identification. The handful of
+earlier pages this session built the same way
+([`DumpNavGraph`](Firmware-Fn-DumpNavGraph),
+[`TransformHeadingAngleRelative`](Firmware-Fn-TransformHeadingAngleRelative),
+[`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange),
+[`SetRouteObject`](Firmware-Fn-SetRouteObject)) survive only because
+their own content was separately, individually argued to match their
+claimed names at the time — not because the method that found their
+addresses was reliable. A future session should re-examine even those
+with this harsher, now better-calibrated standard before leaning on
+them further.
+
 ## The "gold standard" catalog: real name + confirmed real caller
 
 The single most valuable capability to come out of this page: cross-
