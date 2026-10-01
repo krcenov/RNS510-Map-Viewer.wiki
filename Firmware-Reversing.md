@@ -544,11 +544,12 @@ right shape, not just the best of several guesses.
 
 **UPDATE: the anomaly is now definitively, completely explained — not
 just supported — via the actual Wind River Compiler User's Guide**
-(`wr_compiler_users_guide_mips_5.4.pdf`, legitimately obtained; the
-MIPS-target edition, but this mechanism is described as a general
-compiler/linker feature, not an architecture-specific appendix, so it
-applies identically to the PowerPC edition). **Section 23.8
-".frame_info sections"** states, verbatim:
+([`wr_compiler_users_guide_mips_5.4.pdf`](references/wr_compiler_users_guide_mips_5.4.pdf),
+legitimately obtained and archived in this wiki's own repo for
+reference; the MIPS-target edition, but this mechanism is described as
+a general compiler/linker feature, not an architecture-specific
+appendix, so it applies identically to the PowerPC edition). **Section
+23.8 ".frame_info sections"** states, verbatim:
 
 > "The compiler generates `.frame_info` sections for C++ programs when
 > exception-handling is enabled. A section is created for any function
