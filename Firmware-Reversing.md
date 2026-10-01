@@ -113,6 +113,73 @@ point data only (name/lat/lon) — **no road geometry or routing
 fields**, so this cannot be used to add roads, only custom POIs
 ("Personal POI" is an explicit, supported list type).
 
+## A real, previously-uncatalogued ADAS subsystem
+
+Found while tracing [`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr)
+and [`mv_lefthand_traffic`](Firmware-Fn-mv-lefthand-traffic) (both call
+into a then-unknown `CArr_AdasMain` class) and confirmed at scale by
+searching the full symbol catalog for related names: this codebase
+contains a real, substantial **Advanced Driver Assistance System**
+integration, previously entirely unmentioned anywhere on this wiki.
+Real, confirmed class/function names (all under 9MB, several hundred
+real symbol-table entries, not individually catalogued here):
+
+- **`Adas_Most_Dispatcher`** — a real, dedicated MOST-bus dispatcher
+  class for this subsystem specifically (`SendToMOST`, `SendEvent`,
+  `DumpMessage`, `GetLocalDeviceId`, `GetMostAvailable`,
+  `GetFBlockAvailable`, `SetTransmissionMode`/`GetTransmissionMode`,
+  `SetDispatcherState`, `Instance`/`RemoveInstance` — a singleton) —
+  the same general real "FBlock available"/"local device id"
+  vocabulary already confirmed on the real `ConfigFblockTest.c`
+  protocol documented on
+  [RNS510 Serial Console Commands](RNS510-Serial-Console-Commands),
+  now shown to be a shared pattern across multiple real MOST FBlocks,
+  not unique to vehicle coding.
+- **`CArr_AdasMain`** — the real main ADAS task/controller class:
+  `SendToMOST`/`Send`, `Update`, `SetState` (takes a real
+  `ADAS_MAIN_STATE` enum), `Deactivate`, `RetrieveNavSysInfData`,
+  `UpdateSettingsDueToDVDChange`, `initializePartlyDatabase`/
+  `cleanupPartlyDatabase`, `CallbackFunction`.
+- **`AdasTools`** — a real utility class for unpacking datagrams
+  received from the ADAS module: `UnPackNavGraphDatagram`,
+  `UnPackNavSysInfDatagram`, `UnPackNavGraphResyncDatagram`,
+  `UnPackNavGraphMatchDatagram`, plus angle-transform helpers
+  (`ReverseTransformAngle`, `TransformHeadingAngleRelative`) and
+  several `Dump*` diagnostic functions (one,
+  [`DumpNavGraph`](Firmware-Fn-DumpNavGraph), now traced) — strong
+  evidence the real wire format is a family of named `NAV_GRAPH`/
+  `NAV_SYS_INF`/`NAV_GRAPH_RESYNC`/`NAV_GRAPH_MATCH` struct types
+  (seen directly as real parameter types in the symbol table).
+- **`AdasSpeedTime`**/**`AdasEntranceExit`**/**`AdasRouteObject`**/
+  **`AdasMessage`**/**`AdasDBAccess`** (already partly known from
+  [`ResolveUnsetNodeID`](Firmware-Fn-ResolveUnsetNodeID)) — real,
+  separate helper classes; `AdasDBAccess::GetStreetTypeFromDatabase`
+  and `AdasEntranceExit::GetStreetTypeForRamp` tie this subsystem
+  directly into the road-network/street-type data this wiki otherwise
+  documents from the map-disc side.
+- **A separate, parallel "VAdas" name family** —
+  `CfcTypeVadasOpOrTimePt`/`CfcTypeVAdasTimeDuration`/
+  `CfcTypeVAdasTimeStart`/`CfcTypeVAdasSpeedLimit` — real classes for
+  time-windowed, direction-aware speed limits (`ADAS_SPEED_DIRECTION`,
+  `PSD_getAdasSpeedLimit`, see
+  [`0x78834c`](Firmware-Fn-0x78834c)) and day/week/month-scoped
+  validity windows (`IsValidWeek`/`IsValidYear`/
+  `IsValidHourAndMinute`/`IsValidExactWeekAndWeekDay`) — consistent
+  with real variable/time-restricted speed-limit signage (school
+  zones, time-of-day limits), not just static posted limits.
+
+**Net read**: the RNS510 firmware has a real, substantial, previously
+undocumented integration with an external ADAS module (plausibly a
+forward-facing camera unit doing traffic-sign recognition, given the
+speed-limit/time-window vocabulary) communicating over the MOST bus
+through its own dedicated FBlock dispatcher, feeding detected speed
+limits and navigation-graph data into the existing navigation/TMC
+pipeline (`TIMEx_FlowExplorer`, `CArr_NavigationMain`) confirmed by
+[`DumpNavGraph`](Firmware-Fn-DumpNavGraph) and
+[`0x78834c`](Firmware-Fn-0x78834c). Worth a dedicated future session —
+only 2 of the many real functions in this family have been traced so
+far.
+
 ## Function list
 
 Every function this project has named and can say something concrete
@@ -142,6 +209,8 @@ about, one page each. **Status legend**:
 | `mv_generate_mnvr_name` | (global) `mv_generate_mnvr_name` | 🟡* | [Firmware-Fn-mv-generate-mnvr-name](Firmware-Fn-mv-generate-mnvr-name) |
 | `mv_lefthand_traffic` | (global) `mv_lefthand_traffic` | 🟡* | [Firmware-Fn-mv-lefthand-traffic](Firmware-Fn-mv-lefthand-traffic) |
 | `mv_convert_slot_nr` | (global) `mv_convert_slot_nr` | 🟡* | [Firmware-Fn-mv-convert-slot-nr](Firmware-Fn-mv-convert-slot-nr) |
+| `DumpNavGraph` | `AdasTools::DumpNavGraph` | 🟡* | [Firmware-Fn-DumpNavGraph](Firmware-Fn-DumpNavGraph) |
+| (unnamed) | — | 🟡* | [Firmware-Fn-0x78834c](Firmware-Fn-0x78834c) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
