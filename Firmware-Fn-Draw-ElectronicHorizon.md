@@ -9,11 +9,13 @@ Part of [Firmware Reversing](Firmware-Reversing).
 - **Status**: 🟡* Partially traced — fully bounded (672 bytes,
   `0x81e070`-`0x81e384`, clean matching `blr`), but with a real
   stack-frame allocation (`stwu r1,-0x30(r1)`) appearing PARTWAY
-  through rather than at the very start — the function's true entry
-  (per the confirmed call site) does real work with no frame at all
-  before that point, consistent with everything else learned this
-  session about this codebase's unusual inline-data/frame layout, not
-  independently resolved further.
+  through rather than at the very start. **Important: this address is
+  also reached as the ordinary fallthrough continuation of a different,
+  separate function** (`0x81dfcc`, see Callees below) — meaning the
+  logic described here is most likely a shared tag-scanning utility
+  `Draw` jumps into, not code written exclusively for `Draw` itself.
+  See the caveat section at the bottom before trusting the "Net read"
+  below too literally.
 - **Full mangled name**: `Draw__17ElectronicHorizonRC8MapPoint`
 
 ## Real, confirmed behavior
@@ -47,6 +49,25 @@ rather than a fixed, compiled-in icon table.
 
 ## Callees
 
-- `0x81dfcc` (direct relative call, not yet separately traced — the
-  nearby, guaranteed-correct target this function calls while scanning
-  for a tag's closing `>`)
+- `0x81dfcc` (direct relative call) — traced. Turns out to be another
+  real, separate piece of logic (character-range classification —
+  checks a scanned byte against ranges including `0x09`-`0x0a`/`0x15`/
+  `0x1e`, consistent with whitespace/control-character detection in a
+  tokenizer) that **itself falls straight through, via ordinary
+  execution, into the exact same address (`0x81e070`) this page
+  documents as `Draw`'s own entry point.**
+
+## Important caveat, found while tracing the callee above
+
+`0x81e070` is reached TWO different ways: directly, via
+`registerBlocking`'s own confirmed call (what this page is built on),
+AND as the natural fallthrough continuation of `0x81dfcc`'s own
+character-classification logic. This means `0x81e070` is most likely
+a **shared, reused tag-scanning utility** rather than code written
+specifically as `ElectronicHorizon::Draw`'s own exclusive body — the
+real `Draw` may just be a thin wrapper whose whole job is to jump into
+this shared utility. This is consistent with (and adds a THIRD
+concrete, traced example to) the broader "fragments of a few larger
+structures, not independently-broken small functions" phenomenon
+documented on [Firmware Reversing](Firmware-Reversing) — not chased
+further, flagged honestly rather than overclaimed.
