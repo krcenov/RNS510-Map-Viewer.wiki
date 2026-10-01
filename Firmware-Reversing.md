@@ -230,6 +230,7 @@ about, one page each. **Status legend**:
 | (unnamed) | — | 🟡* | [Firmware-Fn-0x5ba5d0](Firmware-Fn-0x5ba5d0) |
 | `getCurrentCarPosition` | (global) | 🟢 | [Firmware-Fn-getCurrentCarPosition](Firmware-Fn-getCurrentCarPosition) |
 | `registerBlocking` | `CArr_DYNA_Main::registerBlocking` | 🟡* | [Firmware-Fn-registerBlocking](Firmware-Fn-registerBlocking) |
+| `Draw` | `ElectronicHorizon::Draw` | 🟡* | [Firmware-Fn-Draw-ElectronicHorizon](Firmware-Fn-Draw-ElectronicHorizon) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
@@ -599,8 +600,21 @@ claimed name before trusting a position-4 resolution outside the
 already-validated 35-entry "gold" set.** A much more reliable source
 of new targets going forward: addresses confirmed via a real,
 already-disassembled caller's own `lis`/`addi` reference (as used for
-[`getCurrentCarPosition`](Firmware-Fn-getCurrentCarPosition)), not a
-cold symbol-table lookup.
+[`getCurrentCarPosition`](Firmware-Fn-getCurrentCarPosition) and
+[`registerBlocking`](Firmware-Fn-registerBlocking)), not a cold
+symbol-table lookup.
+
+**A 3rd bad resolution, same session, via the SAME broader catalog**:
+`createLocation__19LocationManagerImplP17CfcTypeCoordinate`'s resolved
+address landed on pure readable string/debug data (literal ASCII like
+`"GetD..."`, `"N:/s..."` misdecoded as instructions with suspicious
+immediate values), not code at all — discarded, not published.
+Reinforces the same lesson: this project now has 3-for-3 bad
+resolutions from the broader catalog this session alone, and 2-for-2
+good ones from real caller references
+([`getCurrentCarPosition`](Firmware-Fn-getCurrentCarPosition),
+[`Draw`](Firmware-Fn-Draw-ElectronicHorizon)) — a stark, now
+well-evidenced contrast favoring caller-reference-based targets.
 
 ## The "gold standard" catalog: real name + confirmed real caller
 
