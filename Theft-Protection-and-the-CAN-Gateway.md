@@ -370,7 +370,9 @@ catalogs — is documented in full on the
 [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) page):
 `rns510-online-dest-master`/`rns510-tv-input-master` (real, working
 SocketCAN BAP clients), `rns510_dtv-master` (a standalone Qt/GStreamer
-DVB-T player riding the same MOST/BAP mechanism), and
+DVB-T player — initially assumed to ride the same BAP mechanism, since
+corrected: it actually uses its own, much simpler RS232 protocol, see
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)), and
 `rns510_1020_1022_1024` — another real, complete SWL disc, the OLDEST
 build this project had before the later `BASE/` reorganization (see
 [SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System)

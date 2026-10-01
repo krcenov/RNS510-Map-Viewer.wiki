@@ -336,9 +336,31 @@ scale to these specific bytes.
 (North American Region) because VW CarNet was only available there.
 
 A 3rd, standalone Qt/gstreamer DVB-T tuner application
-(`BASE/Other/rns510_dtv-master`) is built on this same BAP/MOST
-mechanism (most likely the hybrid-TV function-ID catalog above) —
-confirmed as real and dependent on BAP, not examined further.
+(`BASE/Other/rns510_dtv-master`) was initially assumed to build on
+this same BAP/MOST mechanism — **read in full since, and corrected**:
+its real `QMostInterface` class does NOT speak BAP at all, despite
+the name. A real, complete, buildable embedded-Linux DVB-T set-top-box
+product (links a real named tuner-chipset driver, `libdibcomcontrol.so`
+[Dibcom, a real DVB-T silicon vendor], plus the real open-source DVB
+stack `libdvbapi`/`libdvben50221`/`libucsi`/`libtsi`/`libesg` — real
+dedicated hardware, not a software demo). Its own real `init_can_uart()`
+(`src/QT/QMostInterface/QMostInterface.cpp`) opens a plain RS232 port,
+**`/dev/ttyS1`, 115200 baud, 8N1** — not CAN, not BAP's binary frame
+format. The real wire protocol is a much simpler, bespoke ASCII frame:
+
+```
+STX (0x02) <hex-nibble-encoded payload> ETB (0x17) <2 hex CRC digits> ETX (0x03)
+```
+
+— checksum = `(sum(payload) XOR 0xFF) + 1`, rendered as 2 ASCII hex
+digits; a fixed real ACK frame `STX 0x06 ETB 0x46 0x41 ETX`; real
+command byte-pairs found in use: `(0,9)` query device status, `(0,1)`
+send one channel-list entry (≤24 chars), `(0,2)` set the selected
+channel position. **115200 baud matches the already-documented
+`TpPvVerifyPin` shell console and `rns_code_finders`'s own port
+speed** — plausibly a platform-wide standard rate, though `/dev/ttyS1`
+here is a genuinely separate physical link from either of those, not
+confirmed to be the same UART.
 
 ## `PQTABLE.FLI`/`SKTABLE.FLI` (`GWTABLE.FLI`) — the real gateway routing-table header, cracked
 
