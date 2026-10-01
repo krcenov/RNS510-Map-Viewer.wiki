@@ -234,6 +234,7 @@ about, one page each. **Status legend**:
 | `getIso2CountryCode` | `CfcAspectISO2CountryCodeChangedEvent::getIso2CountryCode` | 🟡* | [Firmware-Fn-getIso2CountryCode](Firmware-Fn-getIso2CountryCode) |
 | `setRouteSectionDetourId` | `CfcTypeJourneyRouteId::setRouteSectionDetourId` | 🟡* | [Firmware-Fn-setRouteSectionDetourId](Firmware-Fn-setRouteSectionDetourId) |
 | `operator new` | `CfcGuidanceSpeedTableFuture::operator new` | 🟡* | [Firmware-Fn-CfcGuidanceSpeedTableFuture-new](Firmware-Fn-CfcGuidanceSpeedTableFuture-new) |
+| (comparison fn + ~18 accessors) | plausibly `EHTreeNode` (name not confirmed) | 🟢 | [Firmware-Fn-EHTreeNode-struct-layout](Firmware-Fn-EHTreeNode-struct-layout) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
