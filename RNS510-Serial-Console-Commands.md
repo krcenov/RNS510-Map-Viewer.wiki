@@ -34,10 +34,10 @@ examined before.** Dumped directly from the ELF (`struct.unpack`
 against `.symtab`/`.strtab`, no tooling beyond Python's own `struct`),
 grouped by the real source file each belongs to (`CodingTest.c`/
 `RegTest.c`/`ConfigFblockTest.c`, per the object's own `STT_FILE`
-symbols). See [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)
-for the full disassembly evidence on the 9 already fully traced
-(marked 🟢 below); the other 18 are real, confirmed-present, and
-individually named here for the first time, but not yet disassembled.
+symbols). **All 27 are now fully disassembled** — see
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) for the
+detailed evidence on the original 9; the rest are documented directly
+in the tables below.
 
 **`CodingTest.c`** (the `SetCoding`/`TestCoding` family):
 
@@ -45,14 +45,15 @@ individually named here for the first time, but not yet disassembled.
 |---|---|---|---|
 | `SetCoding` | 620B | 🟢 | `SetCoding(reg, value, offset, width)` — patches the UDS "long coding" byte array via `ReadEcuData`/`WriteEcuData` (register `0x400` → real ECU id `0x3400`) |
 | `TestCoding` | 472B | 🟢 | Reads back and checks the coding byte array (the function this project's own first capstone test targeted) |
-| `SetCodingHex` | 900B | ⚪ | A hex-string variant of `SetCoding`, mirroring the `SetRegData`/`SetRegDataHex` pairing below |
+| `SetCodingHex` | 900B | 🟢 | `SetCodingHex(reg, hex_string, offset, width)` — manually parses an ASCII hex-digit string (`'0'-'9'`/`'A'-'F'`/`'a'-'f'`) a byte at a time into a local binary buffer, then reads the *main* coding-data array via `CodingApi_GetCodingData(reg, buffer, 0xff)`, clamps `offset`/`width` against the real returned array length (a genuine bounds check — truncates the copy instead of overflowing), `memcpy`s the parsed bytes in at `offset`, and writes the patched array back via `CodingApi_SetCodingData(reg, buffer, length)` |
 | `SetDetail` | 280B | 🟢 | `SetDetail(reg, value_ptr, width, offset)` — reads a SEPARATE real "coding detail" byte array via `CodingApi_GetCodingDetail(reg, buffer, offset)`, `memcpy`s `width` bytes into it at the given position, writes it back via `CodingApi_SetCodingDetail(reg, buffer, length)`. Structurally identical to `SetCoding`, but through the `CodingApi_*` family instead of `ReadEcuData`/`WriteEcuData` |
 | `TestDetail` | 692B | 🟢 | `TestDetail(reg, offset)` — reads the same detail array via `CodingApi_GetCodingDetail()`, registers a change-notification callback (`test_notify1`) via `CodingApi_RegisterNotificationDetail(reg, test_notify1)`, then dumps the buffer as a real hex-dump, 16 bytes per `printf` row, advancing until the returned length is covered — a genuine diagnostic/read-and-display tool, not just a check |
-| `SetBrifHex` | 716B | ⚪ | Real; "Brif" not expanded/confirmed |
-| `SyncSave` | 216B | ⚪ | Real |
-| `TestDoSync` / `TestRegSync` | 92B / 100B | ⚪ | Real, sync-related pair |
-| `TestSDCRegister` | 280B | ⚪ | Real; the only GLOBAL symbol in a small `TestSDC*` family (`TestSDCStartUp`/`RunUp`/`ShutDown`/`RunDown` are real but file-LOCAL, not shell-callable) |
-| `test_notify` / `test_notify1` | 88B each | ⚪ | Real, generic test notification callbacks |
+| `SetBrifHex` | 716B | 🟢 | `SetBrifHex(reg, hex_string)` — parses an ASCII hex string the same way as `SetCodingHex`, but skips the `CodingApi_*` layer entirely: calls `WriteEcuData(0x63, 1, reg, buffer, length, 0)` directly — a raw, lower-level UDS write-by-identifier, bypassing the coding/detail/data array abstractions above it. "Brif" still not expanded/confirmed as an acronym |
+| `SyncSave` | 216B | 🟢 | `SyncSave(reg)` — lazily registers a listener (global `pFunc`, slot `sServiceReg+0x18`) via `svcb_addServiceListener()` the first time it's called, then calls through `pFunc` with `(&reg_byte, 1, 0, 0, 0)` — same generic service-listener pattern as `ResetEcu`, through a different slot of the shared `sServiceReg` table |
+| `TestDoSync` | 92B | 🟢 | A trivial `printf`-only stub — the real notification callback registered by `TestRegSync`, confirming `CodingApi_RegisterNotification`'s callback signature |
+| `TestRegSync` | 100B | 🟢 | `TestRegSync(reg)` — calls **`CodingApi_RegisterNotification(reg, TestDoSync)`** directly (reloc-confirmed). This resolves the 6th and final previously-unknown `CodingApi_*` function — see the note below the table |
+| `TestSDCRegister` | 280B | 🟢 | No arguments; the first function in the object (`.text+0x0`). Builds a real boot-manager shutdown-consumer lifecycle object (`TestSDC`: function-pointer slots for shutdown/rundown/runup/startup at `+0`/`+4`/`+8`/`+0xc`, a handle at `+0x10`, a name string at `+0x14`, a flag at `+0x18`) and registers it via `bootMgrAddShutdownConsumer(&TestSDC)`. Names 4 more real but file-local functions: `TestSDCStartUp`/`TestSDCRunDown`/`TestSDCRunUp`/`TestSDCShutDown` |
+| `test_notify` / `test_notify1` | 88B each | 🟢 | Both trivial `printf`-only stub callbacks — generic diagnostic notification handlers (`test_notify1` is the one `TestDetail` registers via `CodingApi_RegisterNotificationDetail`) |
 | `ResetEcu` | 324B | 🟢 | **Disassembled.** Takes 1 argument; only `0x63` (99) and `0xa0` (160) are valid — any other value just `printf`s a message and returns. For a valid value, resolves a function pointer from a real local vtable (`pFunc[]`, indexed 0 or 1), lazily registering it via `svcb_addServiceListener(&sServiceReg[idx*12])` the first time, then calls through it with a real argument tuple `(struct_ptr, 1, 0, 0, 0)`. Which real ECU action `0x63` vs. `0xa0` triggers is not named in this object — only that these are the 2 real, valid reset modes |
 
 **`RegTest.c`** (the `SetRegData`/`pReg` family — see
@@ -67,7 +68,8 @@ full `pReg` vtable layout):
 | `ReadRegData` | 448B | 🟢 | Pure read half, no write-back |
 | `DeleteRegData` | 252B | 🟢 | Requires `pReg`'s `accKey` already non-zero |
 | `SaveRegData` | 280B | 🟢 | 9-arg real signature; no `.WSH` script examined calls it |
-| `RegTestDoSync` / `TestRegistrySync` | 108B / 248B | ⚪ | Real, sync-related pair, parallel to `CodingTest.c`'s own `TestDoSync`/`TestRegSync` |
+| `RegTestDoSync` | 108B | 🟢 | A trivial `printf`-only stub — the registry family's own notification callback, parallel to `CodingTest.c`'s `TestDoSync` |
+| `TestRegistrySync` | 248B | 🟢 | `TestRegistrySync(reg)` — lazily registers a listener on `&sServiceReg` (global `pReg`) the first time it's called; then, if a cached access key (global `accKey`) is still zero, calls a function pointer at `pReg+0x10` with `(0)` to acquire one and caches it; finally calls a function pointer at `pReg+8` with `(reg, RegTestDoSync, accKey)` to register the notification. This is the `RegTest.c` family's own parallel to `CodingTest.c`'s `CodingApi_RegisterNotification` — same purpose, different (generic, key-gated `sServiceReg` vtable) mechanism instead of a named `CodingApi_*` function |
 
 **`ConfigFblockTest.c`** — a real, separate MOST-bus config/
 authentication protocol, now **fully disassembled end to end** (all 6
@@ -81,7 +83,7 @@ real functions) — ties directly to `GATEWAY.FLI`'s own
 | `configLogin` | 244B | `configLogin(str)` — sends a real MOST message, sub-command **`0x0a02`**, carrying the string's pointer/length and a callback pointer to `configTestShadowSink` |
 | `configRegister` | 312B | `configRegister(a, b, c)` — packs its 3 arguments into a 7-byte structure, sends sub-command **`0x0a01`** with that structure as payload |
 | `configTestReadReg` | 356B | `configTestReadReg(a, b)` — packs its 2 arguments into a 10-byte structure, sends sub-command **`0x0a00`** |
-| `configSetRegHex` | 1072B | Not yet individually disassembled — real, present, same family |
+| `configSetRegHex` | 1072B | `configSetRegHex(id, hex_string, param3, param4)` — builds the same 16-byte wire header as the state machine below (`id` and `param4` as 32-bit fields, `param3` as a 16-bit field, a reserved byte, then message-type byte `3`, then a 4-byte payload-length field), parses `hex_string` into raw bytes appended after that header, and sends it via `cc_tla_most_send()` with sub-command **`0x0a00`** — the same sub-command value `configTestReadReg` uses, but here carrying an arbitrary hex-encoded payload instead of a fixed 10-byte struct. This is the generic/raw send path underlying the fixed-shape helpers above it |
 | `configTestShadowSink` | 1264B | The real receive callback — see the state machine below |
 
 **A real, complete, confirmed protocol state machine** — all from
@@ -126,19 +128,43 @@ query is sent automatically → only then would `configLogin`/
 caller chooses) send their own real `0x0a0x` requests and get a type-3
 reply back through the same sink.
 
+**The send side's own real wire format**, confirmed by disassembling
+`configSetRegHex` (it builds the message by hand instead of through a
+fixed-shape helper like `configLogin`/`configRegister`): the MOST
+message descriptor passed to `cc_tla_most_send()` carries, at the
+offsets used throughout this family, a type byte (`3`), a total
+frame-length halfword, a pointer to the payload buffer, the
+**`configTestShadowSink`** callback pointer (installed again on every
+send, not just once at init), a destination-device halfword
+(`m_wHostDeviceId`, read back out of the very global `configTestShadowSink`
+fills in), a fixed byte pair `0xf0 0x50` (plausibly a real MOST
+FBlockID/InstID pair for this ConfigFBlock), and the sub-command
+halfword at offset `0x16` — directly observed here being set to
+**`0x0a00`**, matching the value inferred from the receive side. The
+payload buffer itself is just as simple: two 32-bit fields, a 16-bit
+field, a reserved byte, the same message-type byte (`3`) again, a
+4-byte payload-length field, then the raw payload bytes. This confirms
+the receive-side field layout inferred above from the send side as
+well, end to end.
+
 **A real, previously-undocumented external function family this
 object depends on** (not defined here — `shndx=0`/`UNDEF`, meaning
 they must already exist in the live VxWorks image for `CTEST.OUT` to
-link against). **3 of 6 now resolved** via `SetDetail`/`TestDetail`
-above: `CodingApi_GetCodingDetail(reg, buffer, offset)` (read),
+link against). **All 6 now resolved**: via `SetDetail`/`TestDetail`,
+`CodingApi_GetCodingDetail(reg, buffer, offset)` (read),
 `CodingApi_SetCodingDetail(reg, buffer, length)` (write),
 `CodingApi_RegisterNotificationDetail(reg, callback)` (register a
 change-notification callback) — a real, separate "coding detail"
 array, parallel to but distinct from the UDS long-coding array
-`SetCoding` operates on. **Still unresolved** (real names, no
-confirmed caller yet): `CodingApi_GetCodingData`,
-`CodingApi_SetCodingData`, `CodingApi_RegisterNotification` — plausibly
-called by `SetCodingHex`/`configSetRegHex`, not yet disassembled.
+`SetCoding` operates on; and via `SetCodingHex` (above),
+`CodingApi_GetCodingData(reg, buffer, maxlen)` (read) and
+`CodingApi_SetCodingData(reg, buffer, length)` (write) — the *main*
+coding-data array, a third sibling array alongside the UDS long-coding
+array and the "detail" array; and via `TestRegSync`,
+`CodingApi_RegisterNotification(reg, callback)` (reloc-confirmed) — the
+main array's own change-notification registration, parallel to
+`CodingApi_RegisterNotificationDetail`. **All 6 `CodingApi_*` functions
+are now resolved.**
 Also real and already expected: `ReadEcuData`/`WriteEcuData`,
 `cc_tla_most_addSink`/`cc_tla_most_send`/`cc_tla_most_getLocalDeviceId`,
 the `bootMgrNotify*`/`bootMgrAddShutdownConsumer` lifecycle family,
