@@ -352,6 +352,42 @@ a concrete, re-runnable next step rather than a dead end — see
 `emu_fli_func.py`/`emu_fli_wide.py` in this session's scratchpad (not
 yet promoted into `research/`).
 
+**UPDATE, a bigger reframing — tested on [`filterToggleSeg`](Firmware-Fn-filterToggleSeg),
+changes how this whole section should be read.** `filterToggleSeg` was
+previously documented as a clean, complete, standalone 108-byte leaf
+function ending at its own blob. Emulating past that blob (full 24MB
+mapped, realistic register values — not synthetic garbage) shows **13
+more real instructions execute cleanly, and the operation is
+independently verified correct**: a test value placed in a synthetic
+source record is correctly copied through to the destination record by
+the code that "shouldn't" be reachable. Continuing further: a real call
+to `getOffroadDistanceFromRouteToDestination` (already known from 2
+other functions), a genuine array-copy loop, a `mr r3,r31` ("return
+`this`") idiom, and what looks like a clean, correctly-matching
+epilogue — which is ITSELF immediately followed by yet another blob
+and still more real code (`CfcAspectGuidanceStatusChangedEvent`
+construction, also already known from 2 other functions). At least 3
+separate blobs, each followed by real, meaningful, on-topic logic, all
+chained together.
+
+**This changes the right interpretation of the whole anomaly.** It is
+very unlikely that 8 unrelated functions all independently "forgot"
+their own return instruction. Far more likely: this compiler/codebase
+lays out groups of logically-related functions (or a function plus its
+exception/call-site metadata) as one contiguous block, where real
+control flow branches AROUND each inline data blob via jumps this
+project hasn't mapped yet — and this project's function-at-a-time,
+linear-disassembly approach has been slicing that contiguous block at
+each blob and mistaking the pieces for separate, independently-broken
+functions. Every individual finding on every affected page (the real
+call targets, the real logic) remains correct and stands — what's
+revised is the FRAME: these are very likely fragments of a few larger
+real structures, not N independently-anomalous small functions. Fully
+mapping this would mean finding the real branch instructions that skip
+each blob in normal (non-exceptional) execution — a concrete, scoped
+research question for a future session, now that the execution harness
+to test hypotheses against exists and works.
+
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
 Found while tracing [`mv_check_turn`](Firmware-Fn-mv-check-turn): the
