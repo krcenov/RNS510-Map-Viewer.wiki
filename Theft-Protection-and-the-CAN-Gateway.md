@@ -85,8 +85,20 @@ mechanism: `CodingShadow_*` functions (`CodingShadow_Check_Coding`,
 plus `_REGCHANGE`/`_REGDATA`) and named `CODING_*`/`CL_CODING_*` items
 (`CODING_SW_ID`, `CODING_NAV_EXISTS`, `CODING_MFL_ONOFF_ID`,
 `CODING_CAR_TYPE`, `CODING_VZE_VZA_ID` — "VZE"/"VZA" not confidently
-translated). A 2nd, parallel, gateway-side coding representation, not
-cross-referenced against the `APPS`-side one.
+translated). A 2nd, parallel, gateway-side coding representation.
+
+**The `APPS`-side half of `CONFIG_FKTID_AUTHENTICATE` is now found and
+disassembled, closing the cross-reference**: `WA/CTEST.OUT`'s real
+`configLogin()` function builds a fixed-format record (a string
+pointer/length, the real `m_wHostDeviceId` global, 4 literal constant
+bytes, and the real address of a local callback,
+`configTestShadowSink`, embedded as a function pointer) and transmits
+it via `cc_tla_most_send()` — a genuine MOST-bus login/authenticate
+message, not a local-only check. See
+[RNS510 Serial Console: Command Reference](RNS510-Serial-Console-Commands)
+for the full disassembly and the other 26 real, shell-callable
+`CTEST.OUT` functions found alongside it (most previously undocumented
+anywhere in this project).
 
 Confirmed the EU and both North-America builds' `GATEWAY.FLI` all
 carry the IDENTICAL set of 37 `THP`/`TheftProtection` strings — no

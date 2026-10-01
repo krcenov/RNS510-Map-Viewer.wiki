@@ -27,21 +27,80 @@ or by a real community tool's own confirmed live usage
 
 Implemented in `WA/CTEST.OUT`, a real, complete, standalone PowerPC
 ELF object loaded into the shell via `ld < /tffs0/lib/diag/
-CodingTest.out` before these become callable. Fully disassembled —
-see [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) for the
-complete evidence (real `.text` offsets, the `pReg` service-vtable
-layout, the `ReadEcuData`/`WriteEcuData` identifier-namespace
-mechanism).
+CodingTest.out` before these become callable. **Its real `.symtab`
+lists 102 entries; 27 of them are GLOBAL `FUNC` symbols — i.e. 27 real,
+shell-callable functions, not the 7 this project had individually
+examined before.** Dumped directly from the ELF (`struct.unpack`
+against `.symtab`/`.strtab`, no tooling beyond Python's own `struct`),
+grouped by the real source file each belongs to (`CodingTest.c`/
+`RegTest.c`/`ConfigFblockTest.c`, per the object's own `STT_FILE`
+symbols). See [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)
+for the full disassembly evidence on the 9 already fully traced
+(marked 🟢 below); the other 18 are real, confirmed-present, and
+individually named here for the first time, but not yet disassembled.
 
-| Command | Real signature | What it does |
-|---|---|---|
-| `SetCoding` | `SetCoding(reg, value, offset, width)` | Patches `width` bytes at byte-offset `offset` of the real UDS "long coding" byte array (logical register `0x400` → real ECU identifier `0x3400`) via `ReadEcuData`/`WriteEcuData` |
-| `SetRegData` | `SetRegData(reg, value, ?, width, extra)` | Same read→patch→write-back shape as `SetCoding`, but through the `pReg` service vtable instead of `ReadEcuData`/`WriteEcuData` directly |
-| `SetRegDataHex` | `SetRegDataHex(reg, "hexstring", ?, width, extra)` | Same as `SetRegData`, value given as a hex string |
-| `SetRegDataStr` | `SetRegDataStr(reg, "string", ?, ?, extra)` | A 2nd, variable-length write style: `strlen()`s the input and `memcpy`s the STRING content directly into the buffer, bounds-checked against `0xfe` — not a fixed-width integer patch |
-| `ReadRegData` | `ReadRegData(reg, ...)` | Pure read half of the `pReg` channel, no patch/write-back |
-| `DeleteRegData` | `DeleteRegData(reg, ...)` | Requires `pReg`'s own `accKey` to already be non-zero (acquired by a prior `Read`/`Set*` call) — errors out otherwise |
-| `SaveRegData` | `SaveRegData(param1, 2, 0,0,0,0,0, accKey, param2)` | The most complex real signature in the family (9 args); same `accKey` precondition as `DeleteRegData`; no `.WSH` script examined by this project actually calls it |
+**`CodingTest.c`** (the `SetCoding`/`TestCoding` family):
+
+| Command | Size | Status | What it does |
+|---|---|---|---|
+| `SetCoding` | 620B | 🟢 | `SetCoding(reg, value, offset, width)` — patches the UDS "long coding" byte array via `ReadEcuData`/`WriteEcuData` (register `0x400` → real ECU id `0x3400`) |
+| `TestCoding` | 472B | 🟢 | Reads back and checks the coding byte array (the function this project's own first capstone test targeted) |
+| `SetCodingHex` | 900B | ⚪ | A hex-string variant of `SetCoding`, mirroring the `SetRegData`/`SetRegDataHex` pairing below |
+| `SetDetail` | 280B | ⚪ | Real, paired with `TestDetail`; role not individually disassembled |
+| `TestDetail` | 692B | ⚪ | Real, paired with `SetDetail` |
+| `SetBrifHex` | 716B | ⚪ | Real; "Brif" not expanded/confirmed |
+| `SyncSave` | 216B | ⚪ | Real |
+| `TestDoSync` / `TestRegSync` | 92B / 100B | ⚪ | Real, sync-related pair |
+| `TestSDCRegister` | 280B | ⚪ | Real; the only GLOBAL symbol in a small `TestSDC*` family (`TestSDCStartUp`/`RunUp`/`ShutDown`/`RunDown` are real but file-LOCAL, not shell-callable) |
+| `test_notify` / `test_notify1` | 88B each | ⚪ | Real, generic test notification callbacks |
+| `ResetEcu` | 324B | 🟢 | **Disassembled.** Takes 1 argument; only `0x63` (99) and `0xa0` (160) are valid — any other value just `printf`s a message and returns. For a valid value, resolves a function pointer from a real local vtable (`pFunc[]`, indexed 0 or 1), lazily registering it via `svcb_addServiceListener(&sServiceReg[idx*12])` the first time, then calls through it with a real argument tuple `(struct_ptr, 1, 0, 0, 0)`. Which real ECU action `0x63` vs. `0xa0` triggers is not named in this object — only that these are the 2 real, valid reset modes |
+
+**`RegTest.c`** (the `SetRegData`/`pReg` family — see
+[HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding) for the
+full `pReg` vtable layout):
+
+| Command | Size | Status | What it does |
+|---|---|---|---|
+| `SetRegData` | 872B | 🟢 | `SetRegData(reg, value, ?, width, extra)` — same shape as `SetCoding` via the `pReg` vtable |
+| `SetRegDataHex` | 1152B | 🟢 | Same, value as a hex string |
+| `SetRegDataStr` | 668B | 🟢 | Variable-length write: `strlen()`s and `memcpy`s the string directly, bounds-checked against `0xfe` |
+| `ReadRegData` | 448B | 🟢 | Pure read half, no write-back |
+| `DeleteRegData` | 252B | 🟢 | Requires `pReg`'s `accKey` already non-zero |
+| `SaveRegData` | 280B | 🟢 | 9-arg real signature; no `.WSH` script examined calls it |
+| `RegTestDoSync` / `TestRegistrySync` | 108B / 248B | ⚪ | Real, sync-related pair, parallel to `CodingTest.c`'s own `TestDoSync`/`TestRegSync` |
+
+**`ConfigFblockTest.c`** (a real, separate MOST-bus config/
+authentication family — ties directly to `GATEWAY.FLI`'s own
+`CodingShadow_*`/`CONFIG_FKTID_*` protocol on
+[Theft Protection and the CAN Gateway](Theft-Protection-and-the-CAN-Gateway)):
+
+| Command | Size | Status | What it does |
+|---|---|---|---|
+| `configLogin` | 244B | 🟢 | **Disassembled — the real implementation behind `CONFIG_FKTID_AUTHENTICATE`.** Takes 1 argument (a string pointer), computes its length, and builds a real fixed-format record on the stack: the string pointer/length, a real global (`m_wHostDeviceId`), 4 literal constant bytes (`0xf0`, `0x50`, `0x01`, and a `0x0a02` field), and the real ADDRESS of `configTestShadowSink` (a callback pointer) — then transmits it with `cc_tla_most_send()`. This is a genuine, confirmed MOST-bus "login"/authenticate message, not a local-only function |
+| `configRegister` | 312B | ⚪ | Real, name suggests a registration step alongside `configLogin` |
+| `configTestShadowSink` | 1264B | ⚪ | Real; its own address is embedded in `configLogin`'s outgoing message as a callback — almost certainly the real local receiver for the gateway's own `CodingShadow_Received_*` replies |
+| `configTestReadReg` | 356B | ⚪ | Real |
+| `configSetRegHex` | 1072B | ⚪ | Real |
+| `ConfigTestShadowInit` | 140B | ⚪ | Real, plausibly one-time setup for `configTestShadowSink` |
+
+**A real, previously-undocumented external function family this
+object depends on** (not defined here — `shndx=0`/`UNDEF`, meaning
+they must already exist in the live VxWorks image for `CTEST.OUT` to
+link against): `CodingApi_GetCodingData`, `CodingApi_GetCodingDetail`,
+`CodingApi_SetCodingData`, `CodingApi_SetCodingDetail`,
+`CodingApi_RegisterNotification`, `CodingApi_RegisterNotificationDetail`
+— real names, not yet tied to any specific caller in this object (none
+of the 9 disassembled functions above call them directly; plausibly
+used by one of the 18 ⚪ functions). Also real and already expected:
+`ReadEcuData`/`WriteEcuData`, `cc_tla_most_addSink`/`cc_tla_most_send`/
+`cc_tla_most_getLocalDeviceId`, the `bootMgrNotify*`/
+`bootMgrAddShutdownConsumer` lifecycle family, `svcb_addServiceListener`,
+plus real logging infra (`LOG_PRINT`, `ErrorLog_SetError`,
+`_DebugList`) not previously named individually.
+
+**Status legend**: 🟢 fully disassembled, real confirmed behavior; ⚪
+real and confirmed present (name, real size, real source file) but not
+yet disassembled.
 
 **Real, confirmed register/coding-array values** (not an exhaustive
 list — see [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding)
