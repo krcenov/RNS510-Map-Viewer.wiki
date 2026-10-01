@@ -233,6 +233,7 @@ about, one page each. **Status legend**:
 | `Draw` | `ElectronicHorizon::Draw` | 🟡* | [Firmware-Fn-Draw-ElectronicHorizon](Firmware-Fn-Draw-ElectronicHorizon) |
 | `getIso2CountryCode` | `CfcAspectISO2CountryCodeChangedEvent::getIso2CountryCode` | 🟡* | [Firmware-Fn-getIso2CountryCode](Firmware-Fn-getIso2CountryCode) |
 | `setRouteSectionDetourId` | `CfcTypeJourneyRouteId::setRouteSectionDetourId` | 🟡* | [Firmware-Fn-setRouteSectionDetourId](Firmware-Fn-setRouteSectionDetourId) |
+| `operator new` | `CfcGuidanceSpeedTableFuture::operator new` | 🟡* | [Firmware-Fn-CfcGuidanceSpeedTableFuture-new](Firmware-Fn-CfcGuidanceSpeedTableFuture-new) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
@@ -722,14 +723,18 @@ pursued further for that reason). Only **4** of the 455 reachable gold
 functions are ALSO an exact, clean strict-prologue match with no
 boundary ambiguity at all: [`getIso2CountryCode`](Firmware-Fn-getIso2CountryCode)
 (now traced — confirmed bounded, 1,332 bytes, ends in the 9th instance
-of the central `blr` anomaly), a `CfcGuidanceSpeedTableFuture`
-destructor (not yet traced), [`setRouteSectionDetourId`](Firmware-Fn-setRouteSectionDetourId)
-(now partially traced — real early logic confirmed, but no matching
+of the central `blr` anomaly), **`CfcGuidanceSpeedTableFuture`'s own
+`operator new`** (corrected from an earlier claim this 4th slot was a
+destructor — re-checked directly this session: the real destructor
+isn't actually a clean match, `operator new` for the same class is;
+see [its page](Firmware-Fn-CfcGuidanceSpeedTableFuture-new)),
+[`setRouteSectionDetourId`](Firmware-Fn-setRouteSectionDetourId)
+(partially traced — real early logic confirmed, but no matching
 epilogue found within 768 bytes, so not fully bounded), and
 [`prepareOutputForMap`](Firmware-Fn-prepareOutputForMap) (the 5th
-fully-traced function on this wiki, added from this list). **3 of the
-4 now have some real documentation** — only the `CfcGuidanceSpeedTableFuture`
-destructor remains completely untouched.
+fully-traced function on this wiki, added from this list). **All 4 now
+have some real documentation** — this specific, highest-confidence
+list is fully worked through.
 
 **Triaged every other directly-relevant reachable gold name
 (`IsValid__15EHDatagramGraph`, `GetFirstSegment__10EHTreeNode`,
