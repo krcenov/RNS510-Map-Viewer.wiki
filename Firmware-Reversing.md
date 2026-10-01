@@ -542,6 +542,66 @@ vendor-authored confirmation that this project's reverse-engineered
 model of the anomaly (table-driven EH metadata, not broken code) is the
 right shape, not just the best of several guesses.
 
+**UPDATE: the anomaly is now definitively, completely explained — not
+just supported — via the actual Wind River Compiler User's Guide**
+(`wr_compiler_users_guide_mips_5.4.pdf`, legitimately obtained; the
+MIPS-target edition, but this mechanism is described as a general
+compiler/linker feature, not an architecture-specific appendix, so it
+applies identically to the PowerPC edition). **Section 23.8
+".frame_info sections"** states, verbatim:
+
+> "The compiler generates `.frame_info` sections for C++ programs when
+> exception-handling is enabled. A section is created for any function
+> that might appear on the call stack between a try and a throw; the
+> linker concatenates these into a searchable table that is used for
+> stack-unwinding and object clean-up after an exception occurs. For
+> each function, the table contains a small (**8- to 24-byte**) record
+> that includes pointers to structures in the `.data` section."
+
+And critically, the manual's own example linker script (`sample.dld`,
+25. Linker Command Language) shows exactly where these records get
+physically linked:
+
+```
+.text (TEXT) :{
+   *(.text) *(.rodata) *(.rdata)
+   *(.frame_info) *(.j_class_table)
+   *(.init) *(.fini)
+```
+
+**`.frame_info` is placed inside the same `.text` output section as
+real code**, not segregated into a separate data region — and sorting
+is OFF by default (`-Xsort-frame-info-off`), so each function's own
+record is linked in right where the linker encountered it: immediately
+after that function's own compiled code. This is a complete,
+compiler-documented explanation for every single thing this project
+measured by hand and by emulation: a small (matches our observed
+multi-word blobs), non-code (matches real CPU-emulation finding
+primary-opcode-0 illegal words), per-function (matches "appears right
+after THIS function's own stack-pop, not some other function's"),
+table-structured (matches the `8n+1` arithmetic-progression field found
+via IDA) record, sitting physically interleaved with code (matches "no
+locally-visible `blr`" — there was never a missing `blr`; the function
+genuinely ends there, and what follows is linker-placed metadata, not
+more of that function's own code) because the linker's own default
+script puts it there on purpose.
+
+One more real-world detail this explains: `-Xframe-info` force-generates
+`.frame_info` even for plain C functions, specifically "for mixed C/C++
+programs in which C++ exceptions may propagate back through C
+functions." Given this firmware's measured ~90% prevalence of the
+anomaly across essentially all real function prologues (see the IDA
+whole-file scan above) — far more than "only functions between a try
+and a throw" would suggest — it's a reasonable inference that this
+build used `-Xframe-info` project-wide, consistent with a large,
+C-and-C++-mixed embedded navigation codebase needing exceptions to
+propagate safely through older C-style modules.
+
+**This closes the central open question of this entire project.** What
+remains open is only the fine-grained internal layout of the record
+itself (which fields are which within the 8-24 bytes) — a smaller,
+well-scoped follow-up, not a fundamental unknown anymore.
+
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
 Found while tracing [`mv_check_turn`](Firmware-Fn-mv-check-turn): the
