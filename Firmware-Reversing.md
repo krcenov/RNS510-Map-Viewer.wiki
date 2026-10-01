@@ -388,6 +388,55 @@ each blob in normal (non-exceptional) execution — a concrete, scoped
 research question for a future session, now that the execution harness
 to test hypotheses against exists and works.
 
+**UPDATE, immediately following, same session: that specific
+hypothesis (a direct static branch jumps around each blob) is
+REFUTED.** Scanned the entire 24MB native region for any real `b`/`bc`-
+family branch (direct or conditional, both relative and absolute forms
+decoded) whose own encoded target lands exactly on the address right
+after 5 different known blobs. Result: **zero** real branches target 4
+of the 5; the one addressed that did get a hit
+(`0x606f3c`, after `filterToggleSeg`'s 3rd blob) turned out to be a
+branch already known and accounted for as part of that function's own
+ordinary conditional logic (its `beq` skipping the "then" half of the
+record-copy) — not a dedicated "jump around the blob" instruction, just
+a coincidence of where that already-understood branch happens to land.
+**This rules out the simplest explanation.** Whatever actually reaches
+these post-blob addresses in real, intended execution, it is not a
+plain direct or conditional branch anywhere in the 24MB region — which
+leaves either an INDIRECT/computed branch (`bctr`/`bclr` off a register
+or jump table, invisible to this kind of static address scan since the
+real target is only known at runtime) or something this project hasn't
+considered yet. Narrows the search, doesn't close it.
+
+**UPDATE, same session: also checked whether these post-blob addresses
+are independently-called real function entry points** (the same raw-
+data/vtable scan used elsewhere on this wiki, plus the direct
+`lis`/`addi` scan) — **zero hits, for all of them, anywhere in the
+whole 85.6MB file.** Nothing calls them, nothing branches to them, and
+yet real, meaningful, independently-verified-correct code sits there.
+
+**Current best synthesis, converging 3 independent negative results
+with the project's own original hypothesis**: these addresses are most
+likely real **C++ exception-handling landing pads** — real,
+compiler-generated cleanup/catch code that genuinely exists and genuinely
+works, but is reached only by the C++ runtime's own stack unwinder
+during an actual `throw`, which jumps there by READING the "data blob"
+as an EH range-table entry (PC-range → handler-address mapping), not by
+executing it or branching to it in the normal instruction stream. This
+would cleanly explain every piece of evidence gathered: no static
+branch or call targets it (the runtime computes the jump from table
+data, not from a branch instruction anywhere in this function's own
+bytes); it's genuinely unreachable via ordinary execution (consistent
+with "function appears to end here" being literally true for the
+NORMAL, non-throwing path); and it's still real, correct, meaningful
+compiled code (because it genuinely is real cleanup code, just invoked
+through an unusual, data-driven path this project's tooling doesn't
+model). **Not proven** — confirming it would need either the real EH
+table format fully decoded, or a from-scratch VxWorks/GCC unwinder
+reference to compare against — but it is now the best-supported
+explanation this project has had for this anomaly, strengthened rather
+than weakened by this session's attempts to find a simpler one.
+
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
 Found while tracing [`mv_check_turn`](Firmware-Fn-mv-check-turn): the
