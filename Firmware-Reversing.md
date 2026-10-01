@@ -459,6 +459,59 @@ reference to compare against — but it is now the best-supported
 explanation this project has had for this anomaly, strengthened rather
 than weakened by this session's attempts to find a simpler one.
 
+**UPDATE, new session: independently confirmed and quantified at whole-
+file scale using IDA Professional 9.3's real PowerPC analyzer**, not
+just this project's own hand tracing. Loaded `FHDD6.FLI`'s native
+0-24,000,000-byte region into IDA as raw 32-bit big-endian PowerPC at
+the project's own established load base (`0xF688DCF4`), ran full
+autoanalysis, then scripted (IDAPython) a whole-region scan for every
+word-aligned real `stwu r1,-N(r1)` function-prologue byte pattern (the
+same signal IDA's own `Patfind` prologue matcher uses) and asked IDA to
+bind each one into a complete function via `add_func`:
+
+- **8,015** real prologue candidates found across the 24MB region
+- Only **9.4%** (754, combining already-recognized plus newly-bound)
+  could be bound into a complete function
+- **90.6%** (7,261) failed — IDA's own flow analysis could not find a
+  function end for them
+
+This is a professional, independently-implemented PowerPC disassembler
+and cross-reference engine hitting essentially the same wall as this
+project's manual work, at full-file scale rather than on a handful of
+examples. For a real compiled 24MB PowerPC binary, a true function
+density of ~9% (vs. the expected near-100%, since `stwu r1,-N(r1)` is
+about as unambiguous a real-function-start signal as PowerPC code
+produces) is itself strong evidence something systematic — not
+isolated disassembler confusion on a few hand-picked functions — is
+going on across the whole native region.
+
+Manually single-stepped IDA's own instruction decoder forward from 15
+of the failing prologues (not just checking the end result, but exactly
+where decoding stops). **All 15 stopped at a word whose primary opcode
+field is 0** — the exact same "universally illegal on real Power ISA"
+signature independently confirmed via live CPU emulation earlier in
+this project (see above). 15-for-15 is a strong replication, via a
+completely different tool and method, of the original emulation
+finding.
+
+A new structural detail turned up by looking at all 15 stop-words
+together: the **low 16 bits of each undecodable word form a tight
+arithmetic progression** — `0x0019, 0x0019, 0x0021, 0x0029, 0x0021,
+0x0029, 0x0021, 0x0029, 0x0021, 0x0021, 0x0029, 0x0019, 0x0021,
+0x0019, 0x0031` — every single one is `8n + 1` (25, 33, 41, 49...),
+across 15 completely unrelated call sites with no other connection to
+each other. Raw noise or ad-hoc embedded constants would not be
+expected to share this property. This is new, independent evidence
+favoring the "structured table" framing over "arbitrary data blob" —
+consistent with (though still not proof of) the EH range-table
+hypothesis above: a small, fixed-stride field (plausibly a type-index
+or table-slot number, scaled by a fixed per-entry byte size) sitting in
+the low half-word of each entry, with the high half-word carrying a
+per-entry value that varies freely (`0x000c, 0x001a, 0x0094, 0x0009,
+0x024f, 0x0008, 0x01f0, 0x0115, 0x002b, 0x001c, 0x0009, 0x0018,
+0x0007, 0x0162, 0x02ca` — no obvious shared pattern, consistent with a
+real per-entry payload rather than more index structure).
+
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
 Found while tracing [`mv_check_turn`](Firmware-Fn-mv-check-turn): the
