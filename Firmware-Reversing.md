@@ -134,13 +134,13 @@ about, one page each. **Status legend**:
 | `ResolveUnsetNodeID` | `AdasDBAccess::ResolveUnsetNodeID` | 🟢 | [Firmware-Fn-ResolveUnsetNodeID](Firmware-Fn-ResolveUnsetNodeID) |
 | `prepareOutputForMap` | `TIMEx_Explorer::prepareOutputForMap` | 🟢 | [Firmware-Fn-prepareOutputForMap](Firmware-Fn-prepareOutputForMap) |
 | `getIndexOfVid` | `RoutePath::getIndexOfVid` | 🟡* | [Firmware-Fn-getIndexOfVid](Firmware-Fn-getIndexOfVid) |
-| `calculateManeuvers` | `ManeuverGeneratorManager::calculateManeuvers` | 🟡 | [Firmware-Fn-calculateManeuvers](Firmware-Fn-calculateManeuvers) |
-| `addSegmentData` | `DYNA_SegmentList::addSegmentData` | 🟡 | [Firmware-Fn-addSegmentData](Firmware-Fn-addSegmentData) |
+| `calculateManeuvers` | `ManeuverGeneratorManager::calculateManeuvers` | 🟡* | [Firmware-Fn-calculateManeuvers](Firmware-Fn-calculateManeuvers) |
+| `addSegmentData` | `DYNA_SegmentList::addSegmentData` | 🟡* | [Firmware-Fn-addSegmentData](Firmware-Fn-addSegmentData) |
 | `filterToggleSeg` | (global) `filterToggleSeg` | 🟡* | [Firmware-Fn-filterToggleSeg](Firmware-Fn-filterToggleSeg) |
 | `getSegProperty` | `RoutePath::getSegProperty` | 🟡* | [Firmware-Fn-getSegProperty](Firmware-Fn-getSegProperty) |
 | `mv_check_turn` | (global) `mv_check_turn` | 🟡* | [Firmware-Fn-mv-check-turn](Firmware-Fn-mv-check-turn) |
 | `mv_generate_mnvr_name` | (global) `mv_generate_mnvr_name` | 🟡* | [Firmware-Fn-mv-generate-mnvr-name](Firmware-Fn-mv-generate-mnvr-name) |
-| `mv_lefthand_traffic` | (global) `mv_lefthand_traffic` | 🟡 | [Firmware-Fn-mv-lefthand-traffic](Firmware-Fn-mv-lefthand-traffic) |
+| `mv_lefthand_traffic` | (global) `mv_lefthand_traffic` | 🟡* | [Firmware-Fn-mv-lefthand-traffic](Firmware-Fn-mv-lefthand-traffic) |
 | `mv_convert_slot_nr` | (global) `mv_convert_slot_nr` | 🟡* | [Firmware-Fn-mv-convert-slot-nr](Firmware-Fn-mv-convert-slot-nr) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
@@ -213,20 +213,26 @@ frame-setup shape.
 
 ## A recurring, unresolved pattern: no locally-visible `blr`
 
-Confirmed on 3 separate functions now ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
+Confirmed on 4 separate functions now ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
 [`getIndexOfVid`](Firmware-Fn-getIndexOfVid),
-[`filterToggleSeg`](Firmware-Fn-filterToggleSeg)) — this is a real,
+[`filterToggleSeg`](Firmware-Fn-filterToggleSeg),
+[`addSegmentData`](Firmware-Fn-addSegmentData)) — this is a real,
 repeating architectural pattern in this codebase, not per-function
 noise. In each case, the function pops its own stack frame
 (`addi r1,r1,N`) but the word immediately after does NOT decode as
 `blr` or any other valid PowerPC instruction; instead, non-code data
 (most likely EH-descriptor table entries, the same kind seen between
-every function on this wiki) sits there, and a genuinely different
-function's own prologue starts shortly after. For
-`getNodeVidArmMP0` specifically a real backward loop branch explained
-one occurrence of this shape; for the other 2, no such explanation has
-been found. **Not resolved** — recorded here once, centrally, instead
-of re-deriving it on every affected function's own page.
+every function on this wiki) sits there. For `getNodeVidArmMP0`
+specifically a real backward loop branch explained one occurrence of
+this shape; for the others, no such explanation has been found. On 3
+of the 4 (not `addSegmentData`), a genuinely different function's own
+clean prologue starts shortly after the data; on `addSegmentData`
+specifically, code resumes immediately with NO new `stwu`/`mflr`
+prologue at all, referencing a register (`r31`) in a way inconsistent
+with straight-line fallthrough from an already-exited frame — a real,
+distinct variant of this same anomaly, not previously seen. **Not
+resolved** — recorded here once, centrally, instead of re-deriving it
+on every affected function's own page.
 
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
