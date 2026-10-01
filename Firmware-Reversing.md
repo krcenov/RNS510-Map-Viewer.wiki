@@ -634,6 +634,29 @@ concrete reminder to re-check EVERY call-target name against any
 newly-established byte ranges, not just trust it once at the moment
 it's first resolved.
 
+**A specific, concrete "low-trust zone" identified**: listed every
+broader-catalog name landing in the `0x81d000`-`0x820000` range (the
+neighborhood [`Draw`](Firmware-Fn-Draw-ElectronicHorizon) and
+[`registerBlocking`](Firmware-Fn-registerBlocking)'s bad resolutions
+came from) — **33 different names packed into ~36KB, averaging barely
+1KB apart.** 3 of them (`Draw`, `cleanupMemory__9MapLoader`,
+`__vn__11MapJobQueueUi`) are now independently confirmed to collapse
+onto ONE real function's body, not 3 separate ones. A 4th name checked
+the same session (`__34CfcMdlAspModelObjectChangedMessage`, at
+`0x81f624`) shows the exact same signature as `Draw`'s own code — a
+bare unconditional branch with no prologue, immediately followed by
+more character/tag-scanning logic interspersed with the same
+"undecodable data paired with a conditional branch" shape — strongly
+suggesting it's ANOTHER entry point into a shared parsing utility
+rather than its own distinct function, though not independently
+bounded/confirmed. **Practical guidance for any future session working
+in this specific byte range: treat every name here as unverified until
+its content is independently checked, regardless of how it was found**
+— the density alone (33 names in 36KB, when real functions elsewhere
+on this wiki commonly run 500-2,000+ bytes) is a strong structural
+warning sign on its own, separate from the specific confirmed
+collisions.
+
 ## The "gold standard" catalog: real name + confirmed real caller
 
 The single most valuable capability to come out of this page: cross-
