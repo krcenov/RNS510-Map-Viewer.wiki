@@ -708,6 +708,84 @@ whether the immediately preceding function ends cleanly right before
 the prologue in question** — if it does, the usage is far more likely
 an extra hidden argument than evidence of undershoot.
 
+## First real Hex-Rays decompilation results — a confirmation and a correction
+
+With the whole-file recovery above giving IDA real function objects
+covering 98.9% of real prologues, Hex-Rays decompilation (PowerPC
+decompiler, `hexppc.dll`) is now usable broadly rather than
+theoretically. Ran it on five already-documented, hand-traced
+functions/addresses to directly compare against this wiki's own prior
+work: [`filterToggleSeg`](Firmware-Fn-filterToggleSeg),
+[`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr),
+[`registerBlocking`](Firmware-Fn-registerBlocking), and the two
+[`EHTreeNode`-struct-layout](Firmware-Fn-EHTreeNode-struct-layout)
+addresses (the "constructor" and the "accessor cluster start").
+
+**New confirming evidence that functions in this codebase genuinely
+escape our forced boundaries.** Every single decompiled function
+contains at least one `JUMPOUT(0x...)` marker — Hex-Rays' own explicit
+signal that real control flow branches to an address it could not
+incorporate into the function (because it lies outside the bounds we
+gave `add_func`). For `mv_convert_slot_nr`, one such target
+(`0xF701F774`) is provably past the end address we forced
+(`0xf701f6ec`) — not a decompiler quirk, but real, live confirmation
+(independent of, and agreeing with, the earlier CPU-emulation/static-
+scan work) that this codebase's functions do not always end where the
+next textual prologue starts. This is the same "shared trampoline"
+phenomenon already documented on
+[`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange),
+now independently reproduced by Hex-Rays across multiple unrelated
+functions rather than being a one-off. Net effect: treat every
+`add_func(ea, next_prologue)`-bounded function from the whole-file
+recovery pass as a close, usable approximation for decompilation, not
+a proven-exact boundary — a `JUMPOUT` in the output is the decompiler
+telling you exactly where that approximation broke down for this
+particular function.
+
+**A real correction to the `EHTreeNode` struct-layout page.** The
+"constructor" address this wiki identified at `0xf6ffc760` is **not
+itself a function entry point** — Hex-Rays reports its real containing
+function spans `0xf6ffc500`-`0xf6ffc7c4`. Likewise the "accessor
+cluster start" at `0xf6ffc934` belongs to a real function spanning
+`0xf6ffc7c4`-`0xf6ffca5c`. Both addresses remain real, reachable,
+correctly-identified code (confirmed via real callers elsewhere) — what
+was wrong was describing them as independent function entries, rather
+than call-reachable points inside one larger compiled function. This
+actually fits, and slightly sharpens, the struct-layout page's own
+"~20 tiny leaf accessors back-to-back" description: they are back-to-
+back because the compiler emitted them as one single function, not
+because the compiler happened to place ~20 separate zero-frame
+functions adjacent to each other.
+
+**Two new, concrete content findings** (independent of the boundary
+question above):
+
+- `filterToggleSeg`'s real logic is a **virtual function call**:
+  `(*(vtable + 28))(a1 + *(int16*)(vtable + 24))`, i.e. a genuine
+  C++ vtable dispatch at a specific, now-known offset — more precise
+  than this wiki's earlier "record-copy operation" framing, and worth
+  folding into that page.
+- `registerBlocking` uses the classic **int-to-double bit-trick
+  conversion** idiom: XOR a raw 32-bit value with `0x80000000`, pair it
+  with the magic high word `0x43300000` (`2^52` in double
+  representation), and subtract `2^52` as a double — the standard
+  software technique for converting an unsigned integer to a double
+  without a hardware int→float instruction. Consistent with the e300
+  core's real floating-point capabilities, and plausibly how this
+  function turns raw fixed-point position/coordinate data into a real
+  `double` before the `sqlite3`-adjacent work already documented on
+  that page.
+
+**Standing caveat carried over from setup**: this IDA database treats
+the whole 24MB region as one read-only "ROM" segment, so Hex-Rays
+inlines every global's ROM-image value as a constant — including ones
+that are actually mutable at runtime (copied to RAM at startup, per
+standard embedded `.data` initialization). A decompiled "constant"
+global should be read as "this was its value in the flashed image," not
+necessarily "this value never changes" — relevant context for any
+future reading of Hex-Rays output from this database, not a defect to
+fix.
+
 ## A third methodological gap: a long scan can OVERSHOOT into a neighboring function
 
 The mirror-image mistake to the undershoot above, confirmed twice while
