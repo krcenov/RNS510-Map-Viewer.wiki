@@ -603,7 +603,70 @@ remains open is only the fine-grained internal layout of the record
 itself (which fields are which within the 8-24 bytes) — a smaller,
 well-scoped follow-up, not a fundamental unknown anymore.
 
-## A second methodological gap: "nearest preceding prologue" can undershoot
+## Turning the `.frame_info` discovery into whole-file function recovery (9.4% → 98.9%)
+
+Knowing exactly what the blobs are (and that the linker interleaves
+them directly into `.text`) made it possible to go from "explain the
+anomaly" to "recover real function boundaries across the whole 24MB
+region" — not just the ~90 functions this wiki had hand-traced one at a
+time. Done entirely inside IDA Professional 9.3 (loaded per the setup
+documented elsewhere on this wiki: PowerPC big-endian 32-bit, generic
+`ppc` device, load base `0xF688DCF4`, 24,000,000-byte native region),
+scripted with IDAPython.
+
+**Baseline measurement.** A whole-region scan for every word-aligned
+real `stwu r1,-N(r1)` function-prologue byte pattern found **8,015**
+real prologue candidates. IDA's own autoanalysis + `add_func` could
+only bind **754 of them (9.4%)** into complete functions — the rest
+failed because flow analysis walked straight into a `.frame_info` blob
+and gave up, exactly as this page documents above.
+
+**Recovery approach, validated as a read-only dry run before any
+mutation**: for each unbound candidate, decode forward from its
+prologue; on hitting an undecodable (primary-opcode-0) word, treat it
+as the start of a `.frame_info`-shaped blob, and search forward
+(word-aligned) for the point where real code resumes — but *strictly
+bounded* by the address of the next already-known real prologue, so
+the search can never overshoot into a different, already-correct
+function. This dry run found a validated, in-bounds resume point for
+**99.9%** of all candidates, confirming the approach was sound before
+touching the live database.
+
+**First attempt, 9.4% → 9.7%: barely moved.** Patching the first blob
+per candidate and calling `add_func(ea, BADADDR)` (asking IDA to
+auto-detect the end via its own control-flow trace) still failed for
+nearly everyone. Root cause, found by iterating: **a single function
+can contain many `.frame_info` blobs**, one per call site that might
+throw — not just one trailing blob. Patching only the first blob left
+later ones still blocking flow analysis deeper in the same function.
+Looping blob-detection-and-patch within each candidate (up to 25 blobs,
+still bounded by the next real prologue) got every byte in range
+decoding cleanly — but `add_func(ea, BADADDR)` **still** refused almost
+all of them (recovered: 0 new). `ida_funcs.find_func_bounds` confirmed
+the refusal (`FIND_FUNC_UNDEF`) without more detail, but the real cause
+is `BADADDR`-mode `add_func` demands IDA's own control-flow tracer
+*prove* the function's extent (follow every branch, resolve any
+computed jump/`bctr`, etc.) — a stricter bar than "every byte decodes."
+
+**The actual fix: stop asking IDA to infer the end; give it the end we
+already validated.** Switching to `add_func(ea, upper_bound)` — passing
+the next known real prologue as an explicit end address, rather than
+`BADADDR` — bypasses IDA's conservative flow-closure requirement
+entirely and just takes our own already-validated boundary. Result:
+**7,149 additional functions recovered**, taking the whole-file bind
+rate from 9.4% to **98.9%** (7,923 of 8,015 candidates), with only 92
+unresolved stragglers left for manual follow-up.
+
+**Why this matters beyond a bigger number**: real IDA function objects
+across virtually the whole 24MB region means Hex-Rays decompilation is
+now available broadly — not just for the small set of functions this
+project traced by hand over many sessions. This changes the project's
+realistic next phase from "trace one function at a time" to "decompile
+and read," a fundamentally faster way to cover the rest of this
+firmware. (Caveat carried over from elsewhere on this page: IDA's
+auto-assigned `sub_XXXXXXXX` names carry none of this project's
+already-confirmed real names — reconciling the two is a separate,
+future task.)
 
 Found while tracing [`mv_check_turn`](Firmware-Fn-mv-check-turn): the
 "scan backward for the nearest real prologue" technique (used to find
