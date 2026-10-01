@@ -634,28 +634,26 @@ concrete reminder to re-check EVERY call-target name against any
 newly-established byte ranges, not just trust it once at the moment
 it's first resolved.
 
-**A specific, concrete "low-trust zone" identified**: listed every
-broader-catalog name landing in the `0x81d000`-`0x820000` range (the
-neighborhood [`Draw`](Firmware-Fn-Draw-ElectronicHorizon) and
-[`registerBlocking`](Firmware-Fn-registerBlocking)'s bad resolutions
-came from) — **33 different names packed into ~36KB, averaging barely
-1KB apart.** 3 of them (`Draw`, `cleanupMemory__9MapLoader`,
-`__vn__11MapJobQueueUi`) are now independently confirmed to collapse
-onto ONE real function's body, not 3 separate ones. A 4th name checked
-the same session (`__34CfcMdlAspModelObjectChangedMessage`, at
-`0x81f624`) shows the exact same signature as `Draw`'s own code — a
-bare unconditional branch with no prologue, immediately followed by
-more character/tag-scanning logic interspersed with the same
-"undecodable data paired with a conditional branch" shape — strongly
-suggesting it's ANOTHER entry point into a shared parsing utility
-rather than its own distinct function, though not independently
-bounded/confirmed. **Practical guidance for any future session working
-in this specific byte range: treat every name here as unverified until
-its content is independently checked, regardless of how it was found**
-— the density alone (33 names in 36KB, when real functions elsewhere
-on this wiki commonly run 500-2,000+ bytes) is a strong structural
-warning sign on its own, separate from the specific confirmed
-collisions.
+**UPDATE, caught and corrected within the same session**: an earlier
+version of this note claimed the `0x81d000`-`0x820000` neighborhood
+(33 broader-catalog names in ~36KB) was a specific, unusually dense
+"low-trust zone." **Checked properly against the catalog's own overall
+density and that claim doesn't hold up**: the 8,041-entry broader
+catalog spans only `0x56ffd8`-`0x895130` (3.3MB) — an average spacing
+of just ~410 bytes between names, meaning a RANDOM 36KB window should
+contain ~88 names on average. 33 in 36KB is, if anything, BELOW
+average density, not an outlier. There is no evidence this specific
+neighborhood is worse than anywhere else in the broader catalog —
+**the correct lesson is simply the one already established: the
+entire broader catalog is this unreliable everywhere**, confirmed now
+6 times this session (5 bad resolutions plus this density check
+itself turning out not to isolate anything special). No specific
+sub-region should be treated as worse (or better) than any other
+outside the strictly-validated ~35-90 "gold" entries; verify content
+independently every time, everywhere, full stop. Left this correction
+in place of the original claim rather than deleting the mistake
+silently — a real example of exactly the kind of overclaim this
+project tries to catch.
 
 ## The "gold standard" catalog: real name + confirmed real caller
 
