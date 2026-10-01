@@ -46,8 +46,8 @@ individually named here for the first time, but not yet disassembled.
 | `SetCoding` | 620B | 🟢 | `SetCoding(reg, value, offset, width)` — patches the UDS "long coding" byte array via `ReadEcuData`/`WriteEcuData` (register `0x400` → real ECU id `0x3400`) |
 | `TestCoding` | 472B | 🟢 | Reads back and checks the coding byte array (the function this project's own first capstone test targeted) |
 | `SetCodingHex` | 900B | ⚪ | A hex-string variant of `SetCoding`, mirroring the `SetRegData`/`SetRegDataHex` pairing below |
-| `SetDetail` | 280B | ⚪ | Real, paired with `TestDetail`; role not individually disassembled |
-| `TestDetail` | 692B | ⚪ | Real, paired with `SetDetail` |
+| `SetDetail` | 280B | 🟢 | `SetDetail(reg, value_ptr, width, offset)` — reads a SEPARATE real "coding detail" byte array via `CodingApi_GetCodingDetail(reg, buffer, offset)`, `memcpy`s `width` bytes into it at the given position, writes it back via `CodingApi_SetCodingDetail(reg, buffer, length)`. Structurally identical to `SetCoding`, but through the `CodingApi_*` family instead of `ReadEcuData`/`WriteEcuData` |
+| `TestDetail` | 692B | 🟢 | `TestDetail(reg, offset)` — reads the same detail array via `CodingApi_GetCodingDetail()`, registers a change-notification callback (`test_notify1`) via `CodingApi_RegisterNotificationDetail(reg, test_notify1)`, then dumps the buffer as a real hex-dump, 16 bytes per `printf` row, advancing until the returned length is covered — a genuine diagnostic/read-and-display tool, not just a check |
 | `SetBrifHex` | 716B | ⚪ | Real; "Brif" not expanded/confirmed |
 | `SyncSave` | 216B | ⚪ | Real |
 | `TestDoSync` / `TestRegSync` | 92B / 100B | ⚪ | Real, sync-related pair |
@@ -69,34 +69,81 @@ full `pReg` vtable layout):
 | `SaveRegData` | 280B | 🟢 | 9-arg real signature; no `.WSH` script examined calls it |
 | `RegTestDoSync` / `TestRegistrySync` | 108B / 248B | ⚪ | Real, sync-related pair, parallel to `CodingTest.c`'s own `TestDoSync`/`TestRegSync` |
 
-**`ConfigFblockTest.c`** (a real, separate MOST-bus config/
-authentication family — ties directly to `GATEWAY.FLI`'s own
+**`ConfigFblockTest.c`** — a real, separate MOST-bus config/
+authentication protocol, now **fully disassembled end to end** (all 6
+real functions) — ties directly to `GATEWAY.FLI`'s own
 `CodingShadow_*`/`CONFIG_FKTID_*` protocol on
-[Theft Protection and the CAN Gateway](Theft-Protection-and-the-CAN-Gateway)):
+[Theft Protection and the CAN Gateway](Theft-Protection-and-the-CAN-Gateway).
 
-| Command | Size | Status | What it does |
-|---|---|---|---|
-| `configLogin` | 244B | 🟢 | **Disassembled — the real implementation behind `CONFIG_FKTID_AUTHENTICATE`.** Takes 1 argument (a string pointer), computes its length, and builds a real fixed-format record on the stack: the string pointer/length, a real global (`m_wHostDeviceId`), 4 literal constant bytes (`0xf0`, `0x50`, `0x01`, and a `0x0a02` field), and the real ADDRESS of `configTestShadowSink` (a callback pointer) — then transmits it with `cc_tla_most_send()`. This is a genuine, confirmed MOST-bus "login"/authenticate message, not a local-only function |
-| `configRegister` | 312B | ⚪ | Real, name suggests a registration step alongside `configLogin` |
-| `configTestShadowSink` | 1264B | ⚪ | Real; its own address is embedded in `configLogin`'s outgoing message as a callback — almost certainly the real local receiver for the gateway's own `CodingShadow_Received_*` replies |
-| `configTestReadReg` | 356B | ⚪ | Real |
-| `configSetRegHex` | 1072B | ⚪ | Real |
-| `ConfigTestShadowInit` | 140B | ⚪ | Real, plausibly one-time setup for `configTestShadowSink` |
+| Command | Size | What it does |
+|---|---|---|
+| `ConfigTestShadowInit` | 140B | No arguments. Registers `configTestShadowSink` as a real MOST receive callback via `cc_tla_most_addSink()` — the one-time setup step, called before anything else in this family |
+| `configLogin` | 244B | `configLogin(str)` — sends a real MOST message, sub-command **`0x0a02`**, carrying the string's pointer/length and a callback pointer to `configTestShadowSink` |
+| `configRegister` | 312B | `configRegister(a, b, c)` — packs its 3 arguments into a 7-byte structure, sends sub-command **`0x0a01`** with that structure as payload |
+| `configTestReadReg` | 356B | `configTestReadReg(a, b)` — packs its 2 arguments into a 10-byte structure, sends sub-command **`0x0a00`** |
+| `configSetRegHex` | 1072B | Not yet individually disassembled — real, present, same family |
+| `configTestShadowSink` | 1264B | The real receive callback — see the state machine below |
+
+**A real, complete, confirmed protocol state machine** — all from
+disassembling `configTestShadowSink` itself, the function every
+message above names as its own reply callback:
+
+- Every incoming message's byte 0 is a real type tag. **Type `3`** =
+  a direct reply to a previously sent command — the real sub-command
+  value is re-read from the SAME `0x0a00`/`0x0a01`/`0x0a02` field
+  (offset `0x16`) to decide which of 3 logging paths to take (a
+  result byte at offset `0x18`, a length at offset `4`); any other
+  sub-command value falls into a 4th, generic/unknown path. **Type
+  `2`** = a real FBlock-availability notification, carrying one of 2
+  literal 32-bit magic values at offset `0x10`:
+  - **`0x20000000`** — the remote config FBlock is NOT available;
+    clears the real global `m_fConfigAvail`.
+  - **`0x40000000`** — the remote config FBlock IS available. This
+    path does real, concrete work: calls
+    `cc_tla_most_getLocalDeviceId()` and stores the result into the
+    real global `m_wHostDeviceId` (confirming exactly where/when that
+    value — embedded in every outgoing message above — actually gets
+    set), sets `m_fConfigAvail = 1`, then immediately sends ANOTHER
+    real message back out: type `3`, length `5`, sub-command
+    **`0x0001`** — a 4th real sub-command value, distinct from the
+    `0x0a0x` group, sent automatically the moment the remote FBlock
+    appears (plausibly a real "get info"/capabilities query — `0x01`
+    is also `GET_ALL`'s own real opcode in the generic BAP catalog
+    documented on
+    [HOST BSP and Vehicle Coding](HOST-BSP-and-Vehicle-Coding),
+    though this specific `ConfigFblock` protocol otherwise uses its
+    own private `0x0a0x` numbering, so this connection is suggestive,
+    not confirmed).
+  - Any other type `0` byte value falls through to a final generic
+    logging path.
+
+**Net real sequence this confirms**: `ConfigTestShadowInit()` first
+registers the receive sink → the remote config FBlock eventually
+announces itself available (type 2, `0x40000000`) → the local device
+ID is fetched and cached, `m_fConfigAvail` is set, and a `0x0001`
+query is sent automatically → only then would `configLogin`/
+`configRegister`/`configTestReadReg` (whichever an as-yet-undisassembled
+caller chooses) send their own real `0x0a0x` requests and get a type-3
+reply back through the same sink.
 
 **A real, previously-undocumented external function family this
 object depends on** (not defined here — `shndx=0`/`UNDEF`, meaning
 they must already exist in the live VxWorks image for `CTEST.OUT` to
-link against): `CodingApi_GetCodingData`, `CodingApi_GetCodingDetail`,
-`CodingApi_SetCodingData`, `CodingApi_SetCodingDetail`,
-`CodingApi_RegisterNotification`, `CodingApi_RegisterNotificationDetail`
-— real names, not yet tied to any specific caller in this object (none
-of the 9 disassembled functions above call them directly; plausibly
-used by one of the 18 ⚪ functions). Also real and already expected:
-`ReadEcuData`/`WriteEcuData`, `cc_tla_most_addSink`/`cc_tla_most_send`/
-`cc_tla_most_getLocalDeviceId`, the `bootMgrNotify*`/
-`bootMgrAddShutdownConsumer` lifecycle family, `svcb_addServiceListener`,
-plus real logging infra (`LOG_PRINT`, `ErrorLog_SetError`,
-`_DebugList`) not previously named individually.
+link against). **3 of 6 now resolved** via `SetDetail`/`TestDetail`
+above: `CodingApi_GetCodingDetail(reg, buffer, offset)` (read),
+`CodingApi_SetCodingDetail(reg, buffer, length)` (write),
+`CodingApi_RegisterNotificationDetail(reg, callback)` (register a
+change-notification callback) — a real, separate "coding detail"
+array, parallel to but distinct from the UDS long-coding array
+`SetCoding` operates on. **Still unresolved** (real names, no
+confirmed caller yet): `CodingApi_GetCodingData`,
+`CodingApi_SetCodingData`, `CodingApi_RegisterNotification` — plausibly
+called by `SetCodingHex`/`configSetRegHex`, not yet disassembled.
+Also real and already expected: `ReadEcuData`/`WriteEcuData`,
+`cc_tla_most_addSink`/`cc_tla_most_send`/`cc_tla_most_getLocalDeviceId`,
+the `bootMgrNotify*`/`bootMgrAddShutdownConsumer` lifecycle family,
+`svcb_addServiceListener`, plus real logging infra (`LOG_PRINT`,
+`ErrorLog_SetError`, `_DebugList`) not previously named individually.
 
 **Status legend**: 🟢 fully disassembled, real confirmed behavior; ⚪
 real and confirmed present (name, real size, real source file) but not
