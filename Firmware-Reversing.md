@@ -34,6 +34,25 @@ Wind River GCC 2.96 cross-toolchain. All 3 layers — native navicore
 code, the Java class store, and the VxWorks kernel/BSP — are packed
 into the one `FHDD6.FLI` file described above.
 
+**A real, complete on-disk module inventory for the live system**,
+recovered from a real flashed maintenance script (`WA/DEL_OUT.WSH`,
+"Delete out files acc. to CR 54634") that lists every real loadable
+`.out` object it tidies up, by its real full path — the clearest
+single real confirmation of how the running system is actually laid
+out on `/tffs0/`: `lib/mm/` (multimedia) holds `mostgen.out` (MOST-bus
+protocol generation), `madMM.out`, `WMADEC.out` (WMA audio decoder),
+`MpegAtaSwitcher.out`, `mm_drives.out`, `dab.out`, `util.out`,
+`servicebroker.out`, `micromedia.out`/`micromedia_wma.out`,
+`mpeg4_celp_lib.out`/`mpeg4_celp_micromedia.out` (MPEG-4 CELP speech
+codec — likely TTS/voice-prompt audio), `recorder.out`,
+`msdcontrol.out`; `lib/pos/pos.out` (positioning); **`lib/arriba/
+navcore.out`** — a SECOND real internal codename for the navigation
+engine, "arriba", alongside the "e60"/"navicore" name already known
+from DWARF paths below — this one is the real deployed library path,
+not a build-tree path; `lib/kernel/libDelayImage.out`/`fileMgr.out`;
+plus `data/SysCfgConfig`, a real system-config data file sitting
+alongside the code.
+
 **2 satellite MCUs identified** (checked against real datasheets —
 neither has anywhere near enough RAM to run the UI/nav engine itself,
 but likely handle sub-systems): **ST10F276E** (STMicroelectronics,

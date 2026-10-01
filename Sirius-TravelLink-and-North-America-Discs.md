@@ -147,6 +147,25 @@ per-channel logo CACHE keyed directly by `SourceId` — separate from
 by the map disc's own `POI.DB3` icon-chain precedent, not
 independently verified).
 
+**The disc ships (at least) 3 real resolution variants, not just
+128×88** — confirmed by the real `CH_ARTS.WSH`/`DEL_CA.WSH` flashing
+scripts, which reference 2 sibling folders on the disc this project
+hadn't opened directly: `CHARTS/ChannelArtsCache/71x50/` and
+`CHARTS/ChannelArtsCache/89x62/`, alongside `128x88/`. `CH_ARTS.WSH`
+is the real runtime install step — it `mkdir`s a matching folder tree
+on the unit's own hard disk, then `xcopy`s each resolution folder
+straight off the mounted disc (`/cddos/CHARTS/ChannelArtsCache/<res>`)
+onto `/hdb3/data/ChannelArtsCache/<res>`; `DEL_CA.WSH`/`DEL_CHAR.WSH`
+are its real uninstall/cleanup counterparts. A genuine, dated
+engineering-history detail survives in `DEL_CHAR.WSH`'s own real
+vendor comments: this live cache originally lived at
+`/tffs0/data/ChannelArtsCache` (the unit's internal flash) and was
+moved to `/hdb3/data/...` (the hard disk) on 2011-10-18, tracked under
+a real change request (`CR 70793`) — the 3 resolutions are plausibly
+for 3 different real on-screen tile sizes (channel list row icon /
+now-playing icon / a larger detail view), not independently confirmed
+further.
+
 This is exactly the decoder the map viewer tool's own Sirius POI
 layer/channel icons use — see [Map Viewer Tool](Map-Viewer-Tool).
 

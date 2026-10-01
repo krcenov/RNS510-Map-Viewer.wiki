@@ -188,8 +188,10 @@ for the full evidence and every real example line found):
 | `SetCoding(0x400, value, 6, 1)` | DAB active | 0/1 |
 | `SetCoding(0x400, value, 7, 1)` | SDARS (Sirius) active | `0`=not active (EU), `1`=plain active, `2`=real enum value seen on NAR discs (plausibly `XM=1`/`Sirius=2`) |
 | `SetCoding(0x400, value, 8, 1)` | MPEG active | 0/1 |
+| `SetCoding(0x400, 0, 9-15, 1)` | Reserved/unused option bits | every real factory script found sets all 7 of these to `0` — real, confirmed-present coding bits with no observed real use yet |
 | `SetRegData(0xa91, 0, 0, 2, 0x8a)` | "Delete Presets" | — |
 | `SetRegDataHex(0x21, "01"/"00", 0x0, 0x1, 0x1)` | Testmode active/inactive | real toggle — see the "unlock pattern" section below |
+| `SetRegDataHex(0x60, "01"/"00", 0x0, 0x1, 0x1)` | "NoSpeech" (voice recognition disabled) | `01`=disabled, `00`=enabled — the real toggle behind the `RECOG_OF`/`RECOG_ON` factory scripts |
 | `SetRegDataHex(0x0B3A, "012C", 0x0, 0x2, 0x89)` | Speed limit DVD/TV override | `0x012C` = 300 km/h, overrides the real factory "no video while driving" lockout |
 | `SetRegDataHex(0x0a0a, "01", 0x0, 0x1, 0x1)` | "Big VW Splashscreen in NAND: Not Active" | Skoda-specific real per-brand splash-screen selector |
 
@@ -287,13 +289,32 @@ Spawn a task"`), see
 | `copy` | `copy("/sda/maps/hddfiles.log", "/hdb2/hddfiles.log")` | Copy a file |
 | `IL_Flush` | `IL_Flush` | Flush the InfoLog (ties to the BSP's own real `InfoLog 1/2` flash regions) |
 | `dlpSetCyclicFlag` | `dlpSetCyclicFlag 1` / `dlpSetCyclicFlag 0` | Set/clear a real dirty-flash/power-loss-recovery flag, bracketing a risky flash step (`CYCFLAG1.TXT`/`CYCFLAG0.TXT`) |
+| `xcopy` | `xcopy "/cddos/CHARTS/ChannelArtsCache/128x88", "/hdb3/data/ChannelArtsCache/128x88"` | Recursive directory copy — real source mount `/cddos/` confirmed here for the first time (the SWL disc itself, mounted as a DOS filesystem during flashing) |
+| `xdelete` | `sp xdelete, "/hdb3/edb/sirius/NA_SIRIUS.DB3"` | Delete a file or directory tree (used both bare and via `sp`) |
+| `hdTermFormat` | `hdTermFormat("/hdb1", 3)` / `hdTermFormat("/hdb2", 2)` | Formats a real hard-disk partition with a given real filesystem-type number (`2`/`3` seen; not independently decoded) |
+| `hdTermConfigurePartition` | `hdTermConfigurePartition(2, 2, 67, 33, 0, 0)` | Real HDD partition-table configuration — confirmed present (commented out in every script seen; a genuinely risky, rarely-exercised real command) |
+| `API_DeleteSector` | `API_DeleteSector(0x0C)` | Deletes a real low-level flash/NAND sector by ID — register `0x0C` seen |
+| `INFOAPI_DeleteId` | `INFOAPI_DeleteId(0x60)` | Deletes one real InfoLog record by ID. Real IDs confirmed via genuine vendor script comments: `0x60`=HDD-coding info, `0x61`=ECU `0xA0` data ("exists only virtually"), `0x62`=errorlog, `0x65`=BMW-only data |
+| `INFOAPI_DeleteWTILObjectsCurrentInfo` | `INFOAPI_DeleteWTILObjectsCurrentInfo()` | Clears the current-info record for the real "WTIL" subsystem (see `/hdb1/goldwtil.ssw`/`lastwtil.ssw` below) |
+| `logStoreContext` / `logOutContext` | `logStoreContext(1)` / `logOutContext(1, 0)` | Real logging-context save/output pair, run at the end of every real factory coding script seen, just before `IL_Flush` |
+| `SysCfgMainWriteRecoveryFlag` | `SysCfgMainWriteRecoveryFlag(0)` | Writes a real system-config recovery flag — seen clearing it (`0`) as the first step of a real WTIL recovery procedure |
 
 **Real, confirmed VxWorks mount points**, used as arguments to the
 above: `/tffs0/` (the unit's own local flash filesystem — True FFS,
-`sysTffs.c`), `/hdb2/` (the internal hard disk, root of the whole
-on-unit map-data tree, not just `speech/`), `/sda/` (the SD card, when
-one is inserted — confirmed via the `maps-tool` SD-card install
-script, [SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System)).
+`sysTffs.c`), `/hdb1/`, `/hdb2/`, `/hdb3/` (3 real, separate partitions
+on the internal hard disk — `/hdb2/` is the root of the whole on-unit
+map-data tree, not just `speech/`; `/hdb1/` holds real WTIL state
+files (`goldwtil.ssw`/`lastwtil.ssw`); `/hdb3/` holds real Sirius
+TravelLink data, `/hdb3/edb/sirius/NA_SIRIUS.DB3`, and a real
+"ChannelArtsCache" image cache at 3 real fixed resolutions —
+`128x88`, `71x50`, `89x62` — see
+[Sirius TravelLink and North America Discs](Sirius-TravelLink-and-North-America-Discs)),
+`/sda/` (the SD card, when one is inserted — confirmed via the
+`maps-tool` SD-card install script,
+[SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System)),
+`/cddos/` (the SWL disc itself, mounted read-only as a DOS filesystem
+during flashing — confirmed by `xcopy` pulling `ChannelArtsCache`
+images directly off it).
 
 ## Meta / diagnostic commands
 
