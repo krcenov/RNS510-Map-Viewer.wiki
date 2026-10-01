@@ -167,6 +167,16 @@ real symbol-table entries, not individually catalogued here):
   `IsValidHourAndMinute`/`IsValidExactWeekAndWeekDay`) — consistent
   with real variable/time-restricted speed-limit signage (school
   zones, time-of-day limits), not just static posted limits.
+- **`ElectronicHorizon`** — a real, previously-uncatalogued class found
+  via [`registerBlocking`](Firmware-Fn-registerBlocking)
+  (`CArr_DYNA_Main::registerBlocking`, confirmed calling
+  `ElectronicHorizon::Draw(const MapPoint&)`). "Electronic Horizon" is
+  a genuine, well-known real-world ADAS term — predictive road-ahead
+  data (curvature, speed limits, intersections some distance ahead)
+  feeding things like adaptive cruise control and predictive gear
+  shifting on real vehicles. Only this one method found under 9MB; a
+  real, concrete, named lead for a future session, not yet followed
+  further.
 
 **Net read**: the RNS510 firmware has a real, substantial, previously
 undocumented integration with an external ADAS module (plausibly a
@@ -176,9 +186,11 @@ through its own dedicated FBlock dispatcher, feeding detected speed
 limits and navigation-graph data into the existing navigation/TMC
 pipeline (`TIMEx_FlowExplorer`, `CArr_NavigationMain`) confirmed by
 [`DumpNavGraph`](Firmware-Fn-DumpNavGraph) and
-[`0x78834c`](Firmware-Fn-0x78834c). Worth a dedicated future session —
-only 2 of the many real functions in this family have been traced so
-far.
+[`0x78834c`](Firmware-Fn-0x78834c), with real dynamic road-blocking
+registration (`registerBlocking`) tying in genuine floating-point
+distance math, actual SQLite, and a named `ElectronicHorizon` concept.
+Worth a dedicated future session — only 3 of the many real functions
+in this family have been traced so far.
 
 ## Function list
 
@@ -217,6 +229,7 @@ about, one page each. **Status legend**:
 | (unnamed) | — | 🟢 | [Firmware-Fn-0x5ba570](Firmware-Fn-0x5ba570) |
 | (unnamed) | — | 🟡* | [Firmware-Fn-0x5ba5d0](Firmware-Fn-0x5ba5d0) |
 | `getCurrentCarPosition` | (global) | 🟢 | [Firmware-Fn-getCurrentCarPosition](Firmware-Fn-getCurrentCarPosition) |
+| `registerBlocking` | `CArr_DYNA_Main::registerBlocking` | 🟡* | [Firmware-Fn-registerBlocking](Firmware-Fn-registerBlocking) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
