@@ -211,6 +211,9 @@ about, one page each. **Status legend**:
 | `mv_convert_slot_nr` | (global) `mv_convert_slot_nr` | 🟡* | [Firmware-Fn-mv-convert-slot-nr](Firmware-Fn-mv-convert-slot-nr) |
 | `DumpNavGraph` | `AdasTools::DumpNavGraph` | 🟡* | [Firmware-Fn-DumpNavGraph](Firmware-Fn-DumpNavGraph) |
 | (unnamed) | — | 🟡* | [Firmware-Fn-0x78834c](Firmware-Fn-0x78834c) |
+| `TransformHeadingAngleRelative` | `AdasTools::TransformHeadingAngleRelative` | 🟡* | [Firmware-Fn-TransformHeadingAngleRelative](Firmware-Fn-TransformHeadingAngleRelative) |
+| `UpdateSettingsDueToDVDChange` | `CArr_AdasMain::UpdateSettingsDueToDVDChange` | 🟡* | [Firmware-Fn-UpdateSettingsDueToDVDChange](Firmware-Fn-UpdateSettingsDueToDVDChange) |
+| `SetRouteObject` | `AdasRouteObject::SetRouteObject` | 🟡* | [Firmware-Fn-SetRouteObject](Firmware-Fn-SetRouteObject) |
 | `readNodeMP0` | `RoutePath::readNodeMP0` | 🔴 | [Firmware-Fn-readNodeMP0](Firmware-Fn-readNodeMP0) |
 | `RoutePath_readNodeMP0` | `RoutePath::readNodeMP0` (2nd overload) | 🔴 | [Firmware-Fn-RoutePath-readNodeMP0](Firmware-Fn-RoutePath-readNodeMP0) |
 | `RoutePath_readNodeArmMP0` | `RoutePath::readNodeArmMP0` | 🔴 | [Firmware-Fn-RoutePath-readNodeArmMP0](Firmware-Fn-RoutePath-readNodeArmMP0) |
@@ -282,26 +285,29 @@ frame-setup shape.
 
 ## A recurring, unresolved pattern: no locally-visible `blr`
 
-Confirmed on 4 separate functions now ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
+Confirmed on **7 separate functions now** ([`getNodeVidArmMP0`](Firmware-Fn-getNodeVidArmMP0),
 [`getIndexOfVid`](Firmware-Fn-getIndexOfVid),
 [`filterToggleSeg`](Firmware-Fn-filterToggleSeg),
-[`addSegmentData`](Firmware-Fn-addSegmentData)) — this is a real,
-repeating architectural pattern in this codebase, not per-function
-noise. In each case, the function pops its own stack frame
-(`addi r1,r1,N`) but the word immediately after does NOT decode as
-`blr` or any other valid PowerPC instruction; instead, non-code data
-(most likely EH-descriptor table entries, the same kind seen between
-every function on this wiki) sits there. For `getNodeVidArmMP0`
+[`addSegmentData`](Firmware-Fn-addSegmentData),
+[`TransformHeadingAngleRelative`](Firmware-Fn-TransformHeadingAngleRelative),
+[`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange),
+[`SetRouteObject`](Firmware-Fn-SetRouteObject)) — this is a real,
+pervasive architectural pattern across this codebase, not per-function
+noise or specific to one subsystem (it shows up in both the original
+route-path functions and the newly-found ADAS family equally). In each
+case, the function pops its own stack frame (`addi r1,r1,N`) but the
+word(s) immediately after do NOT decode as `blr` or any other valid
+PowerPC instruction (most likely EH-descriptor table entries, the same
+kind seen between every function on this wiki — the exact word count
+varies per instance, 2 or 3 words seen so far). For `getNodeVidArmMP0`
 specifically a real backward loop branch explained one occurrence of
-this shape; for the others, no such explanation has been found. On 3
-of the 4 (not `addSegmentData`), a genuinely different function's own
-clean prologue starts shortly after the data; on `addSegmentData`
-specifically, code resumes immediately with NO new `stwu`/`mflr`
-prologue at all, referencing a register (`r31`) in a way inconsistent
-with straight-line fallthrough from an already-exited frame — a real,
-distinct variant of this same anomaly, not previously seen. **Not
-resolved** — recorded here once, centrally, instead of re-deriving it
-on every affected function's own page.
+this shape; for the others, no such explanation has been found, and on
+`addSegmentData`/`UpdateSettingsDueToDVDChange` specifically, the code
+that resumes afterward shows no fresh `stwu`/`mflr` prologue either —
+a real, distinct variant, not previously seen on the first few
+instances. **Not resolved** — recorded here once, centrally, instead
+of re-deriving it on every affected function's own page. Given how
+common this now is, assume any newly-traced function may show it too.
 
 ## A second methodological gap: "nearest preceding prologue" can undershoot
 
