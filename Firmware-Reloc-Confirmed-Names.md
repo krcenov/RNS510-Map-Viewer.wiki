@@ -142,6 +142,65 @@ overlay is SDARS/Sirius-delivered, not a separate system. Also:
   `MapFlyRouteAccess::rematch_newRoutePath` (a real "fly-to route"
   rematch feature).
 
+## Further mining: clustering all 1,573 names by class/namespace
+
+The 3 subsystems above were found by keyword-searching a sample of the
+highest-reference-count hits. A systematic follow-up — grouping ALL
+1,573 names by their most prominent length-prefixed class/namespace
+token — found **766 distinct classes/namespaces**, many independently
+confirmed by several different method names, not just the 3 big
+subsystems above. Top 80 archived at
+[`references/class_cluster_summary_top80.txt`](references/class_cluster_summary_top80.txt).
+Highlights:
+
+- **`EHTreeNode`** (6 refs) — independently confirms the real class name
+  this wiki had only inferred from context on
+  [the struct-layout page](Firmware-Fn-EHTreeNode-struct-layout) (a
+  real constructor, `EHTreeNode::EHTreeNode(unsigned long, unsigned
+  long, vseg*, long)`, and `GetFirstSegment()`). Seeing the sibling
+  class `EHDatagramGraph` (`SetSlope`, `IsLeftHand`) right next to it
+  clarifies that "EH" here means **Electronic Horizon**, not exception
+  handling — an unfortunate naming coincidence with this wiki's own
+  unrelated `.frame_info`/EH discussion elsewhere; don't conflate them.
+- **`Adas_Most_Dispatcher`** (`Send`, `SetFBlockAvailable`,
+  `DispMqStruct`) — confirms the ADAS subsystem communicates over a
+  genuine **MOST bus** (Media Oriented Systems Transport), upgrading
+  the already-existing speculation on
+  [`0x78834c`](Firmware-Fn-0x78834c) from a guess to a reloc-confirmed
+  fact.
+- **`CfcXmlExpatParser`** (`ProcessingInstructionHandler`,
+  `StartElementHandler`) — these are the real, standard callback names
+  from the open-source **Expat** XML parser library, confirming this
+  firmware embeds it.
+- **`edal18PredStDebuggerImpl`** (`variableToString`,
+  `CVariableStorage`, `scriptlet_type`) — reveals the `edal` ("embedded
+  data access layer") namespace, already suspected from SQL-adjacent
+  call sites elsewhere on this wiki, is a real embedded
+  **scripting/predefined-statement engine with its own debugger**, not
+  just a thin SQL wrapper.
+- **`LanguageTable`** (`AddInstruction`, `NodeVoiceToken`,
+  `AddRangesSFeet`) and **`CfcPhonemeDataRetrieverProxy`**
+  (`getIntersectionRecords`, phoneme data) — real voice-guidance/TTS
+  subsystem internals.
+- **`PSD_Database`** (`PSD_Ges_Geschwindigkeit_Gespann`,
+  `PSD_wahrscheinlichster_Pfad` — German for "most probable path") —
+  ties the already-documented PSD (Posted Speed Display) subsystem to
+  real path-prediction logic, and is another human German-language
+  confirmation of this codebase's VW origin.
+- **`MapAPI`** (`TestVehicleMove`, `NextMapPosition`) — a real, directly
+  named test/simulation API for moving the simulated vehicle position
+  on the map, plausibly used for QA/demo modes.
+- **`DestinationInputSession`** (`getPossibleCharacters`,
+  `getListOfPossibilities`) — real destination-entry (address search)
+  UI session backend.
+- **`MapGraphicsUGL`** — ties to UGL (Universal Graphics Library), a
+  real embedded graphics library.
+- **`StubSegs`** (`filter_stubs`, taking a `vehicle_location`) —
+  plausibly directly related to
+  [`filterToggleSeg`](Firmware-Fn-filterToggleSeg), already traced
+  elsewhere on this wiki as a real record-copy/filter operation —
+  worth checking for a direct connection in a future session.
+
 ## Net read
 
 A single systematic pass — exhaustively applying this wiki's own

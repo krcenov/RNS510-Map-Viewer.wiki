@@ -27,6 +27,23 @@ Part of [Firmware Reversing](Firmware-Reversing).
   close relative (the call site's own context, inside `mv_convert_slot_nr`,
   was already dealing with `EHTreeNode` objects) — a reasonable
   inference, not an independent confirmation.
+- **UPDATE: `EHTreeNode` is now independently confirmed to be a real
+  class name** — found via the whole-file `lis`/`addi` reloc-confirmed
+  name catalog (see [Firmware Reloc-Confirmed Names](Firmware-Reloc-Confirmed-Names)):
+  a real constructor, `__10EHTreeNodeUlUlP4vsegL`
+  (`EHTreeNode::EHTreeNode(unsigned long, unsigned long, vseg*, long)`),
+  and a real method, `GetFirstSegment__10EHTreeNode`
+  (`EHTreeNode::GetFirstSegment()`). This doesn't yet prove THIS
+  specific accessor cluster/constructor pair is that exact class rather
+  than a close relative, but it does confirm the class genuinely exists
+  with this exact name — no longer just a contextual inference. **Also
+  worth clarifying**: seeing a real sibling class `EHDatagramGraph`
+  (`SetSlope`, `IsLeftHand` — real road-geometry/terrain methods) in
+  the same catalog makes it clear this "EH" prefix means **Electronic
+  Horizon** (the ADAS road-ahead-prediction subsystem), not "exception
+  handling" — an unrelated, unfortunate naming coincidence with this
+  wiki's own extensive "EH"/exception-handling (`.frame_info`)
+  discussion elsewhere. Don't conflate the two.
 
 ## The real, confirmed field layout
 
