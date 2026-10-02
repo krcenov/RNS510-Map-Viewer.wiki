@@ -48,3 +48,37 @@ anomaly — this function has no ambiguity in its own boundary (unlike
 most other examples on this wiki) and still shows it, reinforcing that
 this is a genuine, systemic property of the compiled output itself,
 not an artifact of uncertain function boundaries.
+
+## UPDATE: real Hex-Rays decompilation reveals the actual algorithm —
+## bounding-box/polygon interpolation geometry, not a simple table lookup
+
+With whole-file function recovery in place (see
+[Firmware Reversing](Firmware-Reversing), ".frame_info"-aware recovery
+section), this function now decompiles, and the real logic is much
+more specific than "bounds-check then look up a table." After the
+already-documented range checks (comparing a count parameter against
+`3` and `10`), it:
+
+- Computes a small bounding box from 4 input fields (each padded by
+  `±3`, suggesting a tolerance/margin in the same fixed-point coordinate
+  units used elsewhere in this codebase).
+- Loops over a small set (bounded by the `3`-`10` range check) of input
+  coordinate pairs, converting each raw fixed-point value to a real
+  `float`/`double` using the same **int-to-double bit-trick idiom**
+  documented on [`registerBlocking`](Firmware-Fn-registerBlocking) (XOR
+  with `0x80000000`, combine with the `0x43300000...` magic double
+  constant).
+- For each point, computes a ratio against the bounding-box span and
+  derives both an interpolated float value and a **sign flag (`-1`/`0`/
+  `1`)** stored per-point into a small output array.
+
+This is the real shape of a **point-against-boundary / polygon-edge
+interpolation routine** — consistent with determining which side of a
+country/region boundary a given coordinate falls on (directly matching
+the class name, `CfcAspectISO2CountryCodeChangedEvent`), not a generic
+sorted-table binary search as the `compare__C32...` callee name alone
+suggested. The `compare` callee itself still wasn't reached in this
+pass (real control flow escapes via `JUMPOUT` before getting there),
+so it may still be a real part of the picture — but the bulk of this
+function's own logic is geometric, not a simple comparison-driven
+lookup.

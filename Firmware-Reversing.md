@@ -786,6 +786,84 @@ necessarily "this value never changes" — relevant context for any
 future reading of Hex-Rays output from this database, not a defect to
 fix.
 
+## Hex-Rays at scale: 20 more functions decompiled — the JUMPOUT pattern is universal, plus 3 real new findings
+
+Extended the single-function pilot above to 20 more already-documented
+addresses in one pass. Results:
+
+**The `JUMPOUT` pattern is not occasional — it is universal.** All 19
+addresses that successfully decompiled (one, `mv_check_turn`, still
+isn't bound to any function at all — a follow-up item) show at least
+one `JUMPOUT` marker. Several (`CfcGuidanceSpeedTableFuture`'s
+constructor-or-`operator new`, [`Draw`](Firmware-Fn-Draw-ElectronicHorizon),
+`mv_lefthand_traffic`, `setRouteSectionDetourId`) decompile to almost
+nothing BUT an immediate `JUMPOUT` — meaning the forced
+`next-known-prologue` boundary cut off nearly the entire real function
+body, not just a trailing portion. This is now the clearest evidence
+yet that the "shared trampoline"/frame-reuse phenomenon first
+documented on
+[`UpdateSettingsDueToDVDChange`](Firmware-Fn-UpdateSettingsDueToDVDChange)
+is pervasive across this codebase, not an isolated case.
+
+**Two more boundary corrections** (same pattern as `EHTreeNode`, now
+applied to their own pages):
+[`Draw`/`ElectronicHorizon::Draw`](Firmware-Fn-Draw-ElectronicHorizon)
+and [`getCurrentCarPosition`](Firmware-Fn-getCurrentCarPosition) are
+both real, reachable code, but NOT independent function entries — their
+real containing functions start earlier (`0xf70abaf4` and `0xf702468c`
+respectively). (One extraction false-positive avoided:
+`mv_generate_mnvr_name` already correctly documented its own true start
+— no correction needed there.)
+
+**A real, recurring diagnostic/logging call pattern.** The same call
+shape, `unk_F6F24CE8(id, &unk_F7886E04, line_number, ...)`, appears in
+both [`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr) and
+[`SetRouteObject`](Firmware-Fn-SetRouteObject) — and critically, **the
+second argument pointer is the exact same address in both**
+(`&unk_F7886E04`), despite the two call sites otherwise using different
+numeric IDs (`34`/`118`) and different line numbers (`1109`/`1194`/
+`1200`). A shared constant pointer across independent functions,
+combined with a varying small integer that behaves like a source line
+number, is a strong, specific signature for a `__FILE__`-style
+diagnostic/assert macro — `unk_F6F24CE8` is very likely a real
+diagnostic/trace/assert entry point taking (severity-or-module-id,
+filename-string-pointer, line-number, ...), and `unk_F7886E04` is very
+likely a shared per-source-file filename string constant. Not yet
+independently confirmed (the string itself wasn't read in this pass),
+but a concrete, testable hypothesis for a future session.
+
+**A real, recurring vtable-dispatch idiom.** The exact same compiled
+shape — `(*(vtable + N))(this + *(int16*)(vtable + N-4))` — appears in
+both [`filterToggleSeg`](Firmware-Fn-filterToggleSeg) (`N=28`) and
+[`SetRouteObject`](Firmware-Fn-SetRouteObject) (`N=76`). Seeing the
+identical pattern at two different vtable offsets, in two independently
+-traced functions, confirms this is a real, repeated compiler idiom for
+a specific kind of virtual call — plausibly a virtual accessor that
+returns a `this`-relative sub-object pointer — not a one-off
+coincidence in either page's original trace.
+
+**A new, independently-reliable way to find real class names: RTTI
+type-info strings.** `getIndexOfVid`'s decompilation surfaces a literal
+string reference, `"15CfcMapViewProxy"` — a classic length-prefixed C++
+RTTI type-info name (`15` = character count, `CfcMapViewProxy` = the
+real class name). This confirms a real, previously-uncatalogued class,
+**`CfcMapViewProxy`**, and more importantly points to a reliable new
+research method: this firmware was compiled with RTTI enabled (per the
+VxWorks Kernel Programmer's Guide, section 11.5.3, and confirmed
+locally since IDA's "Enable RTTI analysis" option is on by default) —
+scanning `.rodata`-like regions for this exact
+`<decimal-length><name>` byte pattern could surface many more real
+class names directly from the binary, independent of (and more
+reliable than) the already-documented-unreliable broader symbol-table
+catalog. A concrete, scoped idea for a future session, not yet
+attempted at scale.
+
+**`getIso2CountryCode`'s real algorithm is now characterized** — see
+the update on [that page](Firmware-Fn-getIso2CountryCode): real
+bounding-box/point-interpolation geometry (point-against-boundary
+classification), not a generic sorted-table lookup as the callee name
+alone had suggested.
+
 ## A third methodological gap: a long scan can OVERSHOOT into a neighboring function
 
 The mirror-image mistake to the undershoot above, confirmed twice while

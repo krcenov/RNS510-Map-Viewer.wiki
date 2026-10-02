@@ -16,6 +16,16 @@ Part of [Firmware Reversing](Firmware-Reversing).
   `Draw` jumps into, not code written exclusively for `Draw` itself.
   See the caveat section at the bottom before trusting the "Net read"
   below too literally.
+- **UPDATE, confirmed via real Hex-Rays decompilation**: `0xf70abd64`
+  is reachable, real code, but is **not itself a function entry point**
+  — IDA/Hex-Rays reports the real containing function actually starts
+  at `0xf70abaf4` (file offset `0x81de00`), a different and slightly
+  earlier address than the previously-documented "fallthrough source"
+  (`0x81dfcc`). Decompiling from `0xf70abaf4` immediately hits a
+  `JUMPOUT` to `0xf70abafc` — i.e. real control flow escapes almost
+  immediately, consistent with this whole region being one larger,
+  still only partially mapped function rather than two small
+  cooperating ones as previously framed.
 - **Full mangled name**: `Draw__17ElectronicHorizonRC8MapPoint`
 
 ## Real, confirmed behavior

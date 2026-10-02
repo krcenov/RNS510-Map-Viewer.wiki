@@ -9,6 +9,15 @@ Part of [Firmware Reversing](Firmware-Reversing).
   `stwu r1,-0x80(r1)` prologue starts immediately after, no gap.)
 - **Full mangled name**: `getCurrentCarPosition__FR11DyCoCCPDataR16vehicle_location`
   (global function, 2 reference arguments)
+- **UPDATE, confirmed via real Hex-Rays decompilation**: `0xf7024cb0`
+  is real, reachable code, but is **not itself an independent function
+  entry** — IDA/Hex-Rays reports the real containing function starts
+  1,572 bytes earlier, at `0xf702468c` (file offset `0x796998`). The
+  "genuine leaf, no stack frame at all" description above describes
+  this address's own local behavior accurately, but the boundary
+  framing needs correction: this is a call-reachable point inside a
+  larger compiled function, the same pattern already documented on the
+  [`EHTreeNode` struct-layout page](Firmware-Fn-EHTreeNode-struct-layout).
 - Found via a real, confirmed call site on
   [`SetRouteObject`](Firmware-Fn-SetRouteObject) (`AdasRouteObject::SetRouteObject`)
   — a reliable source, unlike the raw symbol-table address search
