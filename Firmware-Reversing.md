@@ -178,19 +178,54 @@ real symbol-table entries, not individually catalogued here):
   real, concrete, named lead for a future session, not yet followed
   further.
 
-**Net read**: the RNS510 firmware has a real, substantial, previously
-undocumented integration with an external ADAS module (plausibly a
-forward-facing camera unit doing traffic-sign recognition, given the
-speed-limit/time-window vocabulary) communicating over the MOST bus
-through its own dedicated FBlock dispatcher, feeding detected speed
-limits and navigation-graph data into the existing navigation/TMC
-pipeline (`TIMEx_FlowExplorer`, `CArr_NavigationMain`) confirmed by
+**Net read, revised**: the RNS510 firmware has a real, substantial,
+previously undocumented integration with an external ADAS-related
+module communicating over the MOST bus through its own dedicated
+FBlock dispatcher, feeding speed-limit and navigation-graph data into
+the existing navigation/TMC pipeline (`TIMEx_FlowExplorer`,
+`CArr_NavigationMain`) confirmed by
 [`DumpNavGraph`](Firmware-Fn-DumpNavGraph) and
 [`0x78834c`](Firmware-Fn-0x78834c), with real dynamic road-blocking
 registration (`registerBlocking`) tying in genuine floating-point
 distance math, actual SQLite, and a named `ElectronicHorizon` concept.
-Worth a dedicated future session — only 3 of the many real functions
-in this family have been traced so far.
+
+**The earlier "plausibly a forward-facing camera unit doing
+traffic-sign recognition" guess is retracted** — it went beyond what
+the evidence supports, and sits poorly against this head unit
+generation's known real capabilities: the RNS-510 is a ~2007-2008,
+pre-MQB-era VW "Silver" platform unit, well-documented as using static
+NAVTEQ-era map data with no onboard camera/radar sensor fusion and no
+path to display camera/radar-derived driver-assist data. Two things
+point away from live camera input specifically: `PSD_getAdasSpeedLimit`
+takes a `direction` parameter (the shape of a direction-dependent
+map-attribute lookup, not a live sign-detection report), and the
+complete 1,573-name whole-file
+[reloc-confirmed catalog](Firmware-Reloc-Confirmed-Names) contains no
+camera/video-decoder class whatsoever. "Electronic Horizon," as the
+term was actually used by this era's real automotive suppliers
+(Continental/Siemens VDO — RNS-510's real navigation supplier), was
+itself a **map-attribute-driven** concept (predictive curve/speed data
+computed from digital map data, not sensor fusion), so finding this
+code here isn't anachronistic at all, as long as it's read as
+map-sourced rather than camera-sourced.
+
+**Best-supported current model**: this is real, genuinely-compiled
+supplier platform code (shared across a family of related head
+units/trim levels/model years from the same navigation-software
+supplier) implementing map-attribute-driven electronic-horizon-style
+data distribution — most likely the head unit *sending* its own
+map-derived predictive data out over MOST to some other vehicle system
+(e.g. adaptive transmission/headlight controllers on higher-trim
+platform siblings), with `NAV_GRAPH_RESYNC`/`NAV_GRAPH_MATCH`
+datagrams plausibly being synchronization/acknowledgment traffic in
+that exchange rather than incoming sensor detections. That the code
+exists in this binary does not mean this specific RNS-510 build
+exercises it against real hardware — which, per the above, it most
+likely doesn't. Still worth a dedicated future session to trace the
+actual direction of data flow (who initiates `UnPackNavGraphDatagram`,
+and what triggers it) — only 3 of the many real functions in this
+family have been traced so far, and that would settle the
+sender-vs-receiver question directly rather than by inference.
 
 ## Function list
 

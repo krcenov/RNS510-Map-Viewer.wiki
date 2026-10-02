@@ -18,7 +18,7 @@ Part of [Firmware Reversing](Firmware-Reversing).
 
 | Target | What it suggests |
 |---|---|
-| `PSD_getAdasSpeedLimit__FUl20ADAS_SPEED_DIRECTION` | A real, global "PSD" function — plausibly Posted-Speed-Display — reading an ADAS speed limit for a given direction. Ties this function directly to speed-limit-sign data, presumably from a camera-based ADAS module talking to the head unit over MOST |
+| `PSD_getAdasSpeedLimit__FUl20ADAS_SPEED_DIRECTION` | A real, global "PSD" function — plausibly Posted-Speed-Display — reading an ADAS speed limit for a given direction. **UPDATE, walked back**: originally described as "presumably from a camera-based ADAS module" — that specific claim wasn't well-supported and is retracted. The `direction` parameter is a strong signal for a **map-attribute lookup** instead (direction-dependent posted limits are a real, period-correct digital-map attribute; a camera reporting a detected sign wouldn't need "which direction" as an input the way a map-segment query would). No camera/video-decoder class appears anywhere in the whole-file [reloc-confirmed name catalog](Firmware-Reloc-Confirmed-Names) (1,573 names), which is more consistent with map-sourced than camera-sourced data |
 | `__vd__18TIMEx_FlowExplorerPvUi` (called twice) | Same real `TIMEx_FlowExplorer` destructor seen on [`DumpNavGraph`](Firmware-Fn-DumpNavGraph) — another confirmed real link to the TMC pipeline |
 | `handlePosCoord__19CArr_NavigationMainPcRlT2Ri` | Same real position-coordinate handler seen on `DumpNavGraph` |
 | `readDouble__20CfcIoBinaryUcs2CodecR13CfcUtilBuffer` | Same real double-decoder seen on `DumpNavGraph` |
@@ -28,22 +28,43 @@ Part of [Firmware Reversing](Firmware-Reversing).
 
 ## Net read
 
-A real function handling ADAS speed-limit-sign data, rate-limited the
+**UPDATE: revised, after re-examining the evidence against what's
+actually known about this specific head unit generation.** A real
+function handling ADAS/map-attribute speed-limit data, rate-limited the
 same way as `DumpNavGraph` (same `+0x4c54` global counter family, same
 `0xa`-ish small-threshold shape), that reads a posted speed limit and
 touches the TMC (`TIMEx_FlowExplorer`) and navigation-position
-(`CArr_NavigationMain`) pipelines — consistent with this being the
-real handler that receives a detected speed-limit sign from an
-external ADAS camera module and folds it into the head unit's own
-navigation/TMC state. **The "communicates over a server-side memory
-channel" claim is retracted** — it rested on a `CfcNetMemoryChannel`
-reference no longer trusted (see the Callees table above). **UPDATE:
-the "over MOST" part of that same original claim is now independently
-confirmed** — the whole-file reloc-confirmed name catalog (see
+(`CArr_NavigationMain`) pipelines. **The earlier "receives a detected
+speed-limit sign from an external ADAS camera module" framing is
+retracted** — it was speculation that went beyond what the evidence
+supports (see the retraction on the `PSD_getAdasSpeedLimit` row
+above), and it doesn't sit well against this hardware generation's
+known real capabilities: the RNS-510 (circa 2007-2008, VW's "Silver"
+navigation platform generation, pre-dating MQB-era eHorizon/ADAS
+sensor integration) is well-documented as using static NAVTEQ-era map
+data with no onboard camera/radar sensor fusion, and no path to display
+camera/radar-derived driver-assist data. The "communicates over a
+server-side memory channel" claim is also retracted — it rested on a
+`CfcNetMemoryChannel` reference no longer trusted (see the Callees
+table above).
+
+**What IS solidly confirmed**: this firmware's ADAS-adjacent code
+really does use a genuine **MOST bus** (Media Oriented Systems
+Transport) for communication — the whole-file reloc-confirmed name
+catalog (see
 [Firmware Reloc-Confirmed Names](Firmware-Reloc-Confirmed-Names)) found
 a real class, `Adas_Most_Dispatcher` (`Send`, `SetFBlockAvailable`,
-`DispMqStruct`), directly confirming this firmware's ADAS subsystem
-really does communicate over a genuine **MOST bus** (Media Oriented
-Systems Transport, the real automotive multimedia bus standard) — the
-network-memory-channel mechanism was wrong, but the MOST-bus transport
-guess underneath it was right.
+`DispMqStruct`). But MOST was a general-purpose automotive multimedia
+bus, not something exclusive to camera/radar ADAS — it's equally
+consistent with this code *sending* map-derived speed-limit/horizon
+data to OTHER systems (e.g. instrument-cluster display, adaptive
+transmission/headlight controllers on higher-trim platform variants
+sharing this same supplier codebase) rather than *receiving* camera
+input. **Likely best explanation overall**: this compiled binary is
+shared navigation-platform code (from the same supplier, Siemens
+VDO/Continental, across a family of related head units and trim
+levels/model years) that includes real, genuinely-compiled
+map-attribute-driven "electronic horizon"-style data distribution —
+the existence of this code does not by itself mean this specific
+RNS-510 configuration exercises it with real camera/radar hardware,
+which it most likely doesn't have.

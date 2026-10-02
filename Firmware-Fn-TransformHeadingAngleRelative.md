@@ -29,5 +29,9 @@ here), then returns `0`.
 Together with `ReverseTransformAngle` (same class, same 1-int
 signature), this is a real, confirmed heading-angle coordinate
 transform pair — plausibly converting between the external ADAS
-camera module's own heading reference frame and the head unit's
-internal one.
+module's own heading reference frame and the head unit's internal one
+(see the retracted "camera module" framing on
+[Firmware Reversing](Firmware-Reversing)'s ADAS section — this page
+never claimed camera specifically, but the same caution applies: the
+external module is real and confirmed, what kind of module it is
+isn't).
