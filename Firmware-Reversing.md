@@ -1337,6 +1337,33 @@ map, hardware access) or a substantially larger tooling investment
 recorded here so a future session doesn't re-attempt the same
 already-tried ideas expecting a different result.
 
+**UPDATE, a later session: that "substantially larger tooling
+investment" now exists (the whole-file 98.9% function recovery above),
+and was used to re-test this at full scale with real ground truth
+instead of heuristics.** Attempted to apply the full 8,041-entry broad
+(non-gold) catalog directly to IDA as function renames — for each
+entry, checked whether its field-4 code address falls **inside any
+now-recovered real function at all** (not just an exact prologue
+match). Result: only **39 of 8,041** (the pre-existing 35 "gold"
+prologue-matches, roughly) land inside a real function; **8,002 fall
+inside no recognized function whatsoever**, even now that 98.9% of the
+file's real functions are known. This is a cleaner, stronger version of
+the already-documented conclusion: the broad catalog's field-4
+addresses aren't merely imprecise (landing a little inside the right
+function) — for the overwhelming majority, there is no real function
+there at all, now confirmed against actual recovered function
+boundaries rather than prologue-pattern heuristics. **Practical result**: applied real names to IDA for the 17
+wiki-hand-verified + 28 gold-standard functions (45 total, now visible
+in the live IDA database instead of `sub_XXXXXXXX`). Only 3 of the
+remaining ~8,000 broad-catalog entries landed inside any real function
+at all (applied there with an `unverified_` prefix, since even a
+containment hit isn't the same as content-verified); the other ~8,000
+simply had nowhere valid to attach a name to — directly confirming, at
+full scale and against real recovered ground truth, that this part of
+the catalog isn't usable without the same individual content-
+verification discipline every other name on this wiki has gone
+through.
+
 ## A "second load base" investigation: 3 more code regions found, 2 resolved to a different, real subsystem
 
 A full `find_prologues()` sweep across the ENTIRE 85.7MB file (not just
