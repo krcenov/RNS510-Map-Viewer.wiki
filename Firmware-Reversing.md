@@ -927,11 +927,50 @@ previously-uncatalogued real names:
 This directly confirms the cross-reference mechanism works (argument 2
 really does resolve to real table entries when checked against actual
 file bytes, not just Hex-Rays' guesses) and yields 3 solid new real
-names in the first, small, incomplete sample. **Concrete next step for
-a future session**: re-run the classification pass keeping EVERY
-call-site address (not just 3 examples per ID bucket) and check all
-~486 against the table the same way — likely to yield many more real
-names given this sample's hit quality.
+names in the first, small, incomplete sample.
+
+**Done immediately, same session: re-ran keeping every call-site
+address (508 raw rows, 487 resolvable) instead of 3 examples per ID
+bucket.** Yield: **12 hits, 8 distinct real names** — a ~2.5% hit rate
+against the full table, but every hit is solid and several reveal
+entirely new real subsystems:
+
+- **`sqlite3_update_hook`** — a real SQLite C API function (update-
+  notification callback registration), independently confirming real
+  SQLite usage in this firmware (already suspected from
+  `sqlite3_version` on [`registerBlocking`](Firmware-Fn-registerBlocking)).
+- **`createStatement__Q213SDARSVWDATASV26PredefinedStatementFactoryP22CfcConnectionInterfaceRC9CfcString`**
+  — reveals a brand-new real subsystem, **`SDARSVWDATASV::
+  PredefinedStatementFactory`**. SDARS is the real automotive industry
+  term for satellite digital audio radio (XM/Sirius) — this is VW's
+  satellite-radio data service, previously entirely undocumented on
+  this wiki.
+- **`_$_30CfcTypeRoadClassStatisticEntry`** — a destructor for a new
+  class, sibling to the already-known `CfcTypeRoadClassStatistic`
+  family (seen via `getOffroadDistanceFromRouteToDestination` on
+  several pages).
+- **`getPosition_accuracy__36CfcTypeDeadReckoningDetailed...`** — a new
+  class tied to dead-reckoning navigation (the real automotive term for
+  GPS-loss position estimation via wheel-speed/heading sensors);
+  trailing byte garbled by a parser edge case, real name is plausibly
+  `CfcTypeDeadReckoningDetailed`.
+- **`AU_Preprocessing_StringCompare__FPCvT0`** — a new real global
+  function.
+- Plus 3 already-documented above, now further corroborated from
+  additional independent call sites: `MDCacheWeatherShapes::
+  ProductInfoReceiver`, `MapRendererProxy::getMapRenderer2D`, and
+  `CfcLocationManagerProxy`.
+
+**Net assessment**: the cross-reference method is real and works, but
+at this hit rate (~2.5%) it's a low-density prospecting tool, not a
+bulk solution — most argument-2 addresses point to byte ranges this
+particular marker-scan doesn't recognize as a clean record (plausibly
+`.frame_info`-shaped sub-records, or table regions this parser's
+`span < 20 or span > 4000` heuristic rejects). Still clearly worth
+running against the FULL set of throw-site references project-wide
+(not just these 508 from one function's callers) as a future session's
+project — likely still has many more genuine finds at this same
+quality level, just sparse.
 
 **A real, recurring vtable-dispatch idiom.** The exact same compiled
 shape — `(*(vtable + N))(this + *(int16*)(vtable + N-4))` — appears in
