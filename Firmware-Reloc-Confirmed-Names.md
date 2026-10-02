@@ -1,0 +1,156 @@
+# A whole-file, reloc-confirmed name catalog — 1,573 distinct real names, 3 major new subsystems
+
+Part of [Firmware Reversing](Firmware-Reversing).
+
+## The method
+
+Different from (and more direct than) the "field-4 code address"
+resolution this project has relied on elsewhere, which resolves a
+[symbol/EH-descriptor table](Firmware-Reversing#the-symboleh-descriptor-table)
+record's own described code address (limited to the verified <9MB
+range, and independently shown to need content verification before
+trusting). This method instead asks: **what real, compiled code
+directly references each table record's address?** — i.e. who actually
+*uses* each piece of type/EH metadata, regardless of where that
+metadata's own "owner" function lives.
+
+Concretely, scanned the entire 24,000,000-byte native code region of
+`FHDD6.FLI` for the standard PowerPC absolute-address-formation idiom:
+`lis rX, HI16` (opcode 15, no base register) immediately followed
+(within 10 instructions) by `addi rX, rX, LO16` targeting the *same*
+register — reconstructing the real absolute VA the compiler embedded,
+exactly the same `lis`/`addi` technique already used (one call site at
+a time) throughout this wiki, just applied exhaustively.
+
+- **121,056** real `lis rX,HI16` instructions found
+- **34,736** of them paired with a matching `addi` within 10 instructions
+- Built the full **26,320**-record descriptor table directly from
+  `FHDD6.FLI`'s own bytes (using this project's own
+  `research/swl_5238_reader.py` marker-scan logic: `\x00\x10\x05`
+  marker + NUL-terminated name), independent of the 9MB code-address
+  limit — this check only needs a record's own *byte range*, not its
+  resolved code address
+- Checked whether each reconstructed VA falls inside any record's byte
+  range: **1,573 distinct record names hit**, several independently
+  referenced from many different call sites (one name has 25 separate
+  referencing addresses)
+
+This is a **floor, not a ceiling** — the scan only catches the
+same-register `lis`/`addi` idiom; PowerPC EABI code can also reference
+globals via r2/r13-relative (TOC/SDA) addressing, which this pass
+doesn't attempt. The real reference count is certainly higher. The
+full 1,573-entry hit list (name, reference count, example caller
+addresses) is archived at
+[`references/reloc_confirmed_names_1573.txt`](references/reloc_confirmed_names_1573.txt)
+in this wiki's own repo for future mining.
+
+**Known caveat**: a handful of names have a stray trailing non-ASCII
+byte (a parser edge case in how `swl_5238_reader.py`'s simple
+NUL-terminator scan occasionally over-reads by one byte at a record
+boundary) — e.g. `__37ê`, `vp_dump_poss__FP10VpDumpSink¸`. The bulk of
+each name is still real and legible; just don't trust the very last
+character of names that look truncated/odd.
+
+## Three major, previously entirely undocumented real subsystems
+
+### 1. SDARS satellite radio data services (`SDARSVWDATASV` namespace)
+
+Confirms and massively expands on the single
+`createStatement__Q213SDARSVWDATASV26PredefinedStatementFactory...`
+hit found earlier this session. SDARS is the real automotive-industry
+term for satellite digital audio radio (XM/Sirius). Real, confirmed
+sub-features:
+
+- **Sports scores**: `SportsScoresPersistData`,
+  `create_SportsScoresPresentH2HEntity` / `create_SportsScoresPastH2HEntity`
+  (H2H = head-to-head game data), `UpdateTeamGrouping`, `storeHeadlines`
+  — real-time sports score delivery over satellite radio's data
+  channel, a genuine period-correct XM/Sirius premium feature.
+- **Song tagging**: `Sdars_DataServices_StorePSIs`,
+  `Sdars_GetSongTaggingProduct`, `CfcEdbSongTaggingServiceInterfaceFuture`
+  — the real XM/Sirius "tag a song" (for later iTunes purchase)
+  feature.
+- **Fuel prices**: `FuelPricesPersistData` — real-time fuel-price data
+  delivered via satellite, another genuine period SDARS data service.
+- **Channel art**: `ChannelArtPersistData`, `deleteImages`.
+- **`AUDecoder`** (Audio Unit Decoder) and `AbstractPersistData` as a
+  shared base class across the above.
+
+### 2. Real-time TMC traffic processing (`MDCacheTI*` family)
+
+An entire, previously undocumented traffic-information pipeline:
+spatial R-tree caching (`MDCacheTIRTree`/`MDCacheTIRTreeNode`,
+`MDCacheTIIconRTree`), simplification ("thinout") machines
+(`MDCacheTIThinoutMachine`, `MDCacheTIThinoutMachineJamNative`,
+`thinoutRecursive`), jam detection (`MDCacheTIJam`,
+`createNodeRecursive`), a message/worker pipeline (`MDCacheTIMessage`,
+`MDCacheFlowMultiUpdateMessage`, `CFlowTmcWorker`,
+`ExecuteTmcWithNLocations`), and real **genuine RDS-TMC (Traffic
+Message Channel) data structures** — `tmcExpandExtentIn_t`,
+`tmcMsgData_t`, `tmcExpandExtentOut_t` — confirming this firmware
+implements the real, industry-standard RDS-TMC traffic protocol, not
+just a proprietary equivalent. Also: a full traffic-assessment/
+rendering layer (`TrafficAssessmentManagerImpl`,
+`CfcTrafficassessmentTrafficAssessmentResultFuture`,
+`MapLoaderJobTrafficView`, `MDRenderCacheTrafficView`,
+`CfcAspectTrafficSituationChangedEvent`,
+`CfcTypeMapTrafficInformation`).
+
+### 3. Satellite weather radar overlay (`MDCacheWeatherShapes`, `MDSiriusDatabase`)
+
+Storm tracking and rendering: `RetrieveStormPositionFeatures`,
+`StormFeatureVector`/`StormFeatureDescriptor`, `drawStorms`,
+`CloneStormTrackLineData`, `MDFeatureWeatherSurfaceStormTrack`,
+`ParcelReplicator`, `WeatherShapesParcelMatrix`,
+`StormPositionDetailsReceiver`. Explicitly backed by a class literally
+named **`MDSiriusDatabase`** (`addWeatherPartition`,
+`setupWeatherPartitionVisibility`) — directly confirming this weather
+overlay is SDARS/Sirius-delivered, not a separate system. Also:
+`getWeatherIssueDateTime`, `MapLoaderJobWeatherPOI`, `BuildWeatherAU`,
+`WeatherSkiUpdateProcessedBuffer`.
+
+## Other confirmed real findings
+
+- **Extensive, definitive SQLite confirmation**: `sqlite3_open`,
+  `sqlite3_exec`, `sqlite3_overload_function`, `sqlite3_stmt_status`,
+  `sqlite3_value_bytes16`, `CSqliteStatementWrapper`,
+  `create_sqlite_statement` — this firmware embeds and extensively uses
+  a real SQLite engine (first suspected from a single
+  `sqlite3_version` hit on [`registerBlocking`](Firmware-Fn-registerBlocking),
+  now confirmed at scale).
+- **Real zlib usage**: `inflateBackEnd` — ties directly to the
+  "MAP_COMPRESSED segment" already noted in
+  `research/swl_5238_reader.py`'s own docstring.
+- **Satellite/aerial imagery caching**: `CfcTypeMapSatelliteImagesCacheUsage`,
+  `CfcMapMapSatelliteImagesCacheUsageFuture`,
+  `getSatelliteImagesServerAddressF`,
+  `isSatelliteImagesShown__15CfcMapViewProxy` — confirms a real
+  satellite-photo map-view feature (ties to `CfcMapViewProxy`, already
+  found this session via its RTTI name string).
+- **A real German-language internal identifier**:
+  `PSD_Ges_Geschwindigkeit_Gespann__C12PSD_Database` ("total speed,
+  trailer/combination" in German) — ties to the already-documented PSD
+  (Posted Speed Display) ADAS subsystem, and is a nice, human
+  confirmation of this codebase's real Volkswagen/German origin.
+- **The `Vp` class family grows again**: `vp_dump_poss__FP10VpDumpSink`
+  joins `VpTurtle` and `VpSimEventSetPosition` as a third confirmed
+  `Vp`-prefixed class/function.
+- **Map rendering/customization**: `MapRectangleZoom`/
+  `MapRectangleZoomProperties`, `MapRenderCustSymbol`,
+  `setupAlphaTable__C11MapRenderer`.
+- **Guidance/maneuver ties**: `GuidanceManagerImpl::sendSoftWaypointManeuver`,
+  `MapFlyRouteAccess::rematch_newRoutePath` (a real "fly-to route"
+  rematch feature).
+
+## Net read
+
+A single systematic pass — exhaustively applying this wiki's own
+already-validated `lis`/`addi` reloc-confirmation technique across the
+whole file instead of one call site at a time — surfaced three entire
+previously-undocumented real subsystems (satellite radio data
+services, RDS-TMC traffic processing, satellite weather radar) in one
+session, plus extensive corroboration of already-suspected facts
+(SQLite, zlib). The underlying 1,573-name catalog is archived in this
+wiki's repo for future sessions to keep mining, since the scan is
+known to be a floor (same-register `lis`/`addi` only) rather than a
+complete accounting.

@@ -1,0 +1,3152 @@
+total lis instructions: 121056
+total lis/addi pairs: 34736
+distinct record names hit: 1573
+
+[25 refs] __37ê
+    e.g. caller VA 0xf6af25b0, 0xf6af2b68, 0xf6af2b6c, 0xf6af2b70, 0xf6af32c4
+[18 refs] getCertainty_speed_weight__23CfcTypePossibleLocation
+    e.g. caller VA 0xf6af355c, 0xf6af37ac, 0xf6af3980, 0xf6af3c1c, 0xf6afe648
+[14 refs] createEventMessage__C31CfcISO2CountryCodeListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecInterface
+    e.g. caller VA 0xf6b222ec, 0xf6b24028, 0xf6b24070, 0xf6b2f1f8, 0xf6b386d8
+[14 refs] Reset__14CompressedFile
+    e.g. caller VA 0xf6c57438, 0xf6c57484, 0xf6c57494, 0xf6c574b4, 0xf6c574d8
+[13 refs] __nw__33CfcTypeManeuverDescriptionComplexUi
+    e.g. caller VA 0xf6c58c98, 0xf6c58d40, 0xf6c58f84, 0xf6c595dc, 0xf6c59988
+[13 refs] __12CfcUtilMutexb
+    e.g. caller VA 0xf70f3758, 0xf70f6444, 0xf70f6d88, 0xf70fecfc, 0xf70ff620
+[12 refs] _vt$22CfcJourneyManagerProxy
+    e.g. caller VA 0xf6c478ac, 0xf6c478b4, 0xf6c47a04, 0xf6c47a70, 0xf6c47ad0
+[10 refs] PSD_Ges_Geschwindigkeit_Gespann__C12PSD_Database
+    e.g. caller VA 0xf6afc5d8, 0xf6afcae4, 0xf6afd5ac, 0xf6afdb44, 0xf6afdd78
+[10 refs] setTiTimeDescription__16CfcTypeTiMessageP24CfcTypeTiTimeDescription
+    e.g. caller VA 0xf6c35040, 0xf6c3504c, 0xf6c35058, 0xf6c35064, 0xf6c35070
+[10 refs] _$_49CfcGuidanceGuidanceSentenceDescriptionArray
+    e.g. caller VA 0xf6c350b8, 0xf6c350c4, 0xf6c350d0, 0xf6c350dc, 0xf6c350e8
+[10 refs] update3D__16MapRectangleZoomP26MapRectangleZoomProperties
+    e.g. caller VA 0xf6c410b8, 0xf6c41110, 0xf6c41e84, 0xf6c41f9c, 0xf6c420d0
+[10 refs] sendSoftWaypointManeuver__C19GuidanceManagerImpliP14Mv_Info_Struct
+    e.g. caller VA 0xf6c79eb0, 0xf6c7ba34, 0xf6c7ba90, 0xf6c7badc, 0xf6c7baf4
+[10 refs] setNavMediaVersionDVD__34CfcTypeNavMediaRequestCopyDatabaseP24CfcTypeNavMediaDBVersion
+    e.g. caller VA 0xf6c7a3cc, 0xf6c7a528, 0xf6c7a974, 0xf6c7a990, 0xf6c7a9b0
+[9 refs] sqlite3_update_hook
+    e.g. caller VA 0xf6c3c34c, 0xf6c3c590, 0xf6c3c710, 0xf6c3ca2c, 0xf6c3d978
+[9 refs] getSpeedUnit__25CfcTypeMapMatchingSegment
+    e.g. caller VA 0xf6c562ac, 0xf6c562f4, 0xf6c56354, 0xf6c57540, 0xf6c576d8
+[9 refs] rematch_newRoutePath__C17MapFlyRouteAccessPQ217MapFlyRouteAccess11RematchInfo
+    e.g. caller VA 0xf6c59638, 0xf6c59940, 0xf6c5a154, 0xf6c5a16c, 0xf6c5a1d0
+[9 refs] _$_30CfcLocationLocationStateFuture
+    e.g. caller VA 0xf70e4bd0, 0xf70e6980, 0xf70eccd8, 0xf70edc9c, 0xf70f3754
+[8 refs] __nw__39CfcEdbSongTaggingServiceInterfaceFutureUi
+    e.g. caller VA 0xf6af9658, 0xf6af967c, 0xf6af9e8c, 0xf6af9e98, 0xf6afb548
+[8 refs] __dl__34CfcTypeRouteSectionDetourStatusSetPvUi
+    e.g. caller VA 0xf6b00ed4, 0xf6b00f00, 0xf6b00f48, 0xf6b00f7c, 0xf6b00fb4
+[8 refs] create_SportsScoresPresentH2HEntity__Q213SDARSVWDATASV9AUDecoderP15CfcEntityWriterPv
+    e.g. caller VA 0xf6b3c124, 0xf6b41074, 0xf6b43d84, 0xf6b70250, 0xf6b7365c
+[8 refs] getBufferLength__18CfcMsgMessageQueue
+    e.g. caller VA 0xf6c3529c, 0xf6c352bc, 0xf6c35320, 0xf6c35340, 0xf6c35390
+[8 refs] getSegmentCostInformationByPosition__15CArr_FLOW_costsG8positionT1RUcT3
+    e.g. caller VA 0xf6c35744, 0xf6c35794, 0xf6c357f0, 0xf6c35898, 0xf6c358d8
+[8 refs] isSatelliteImagesShown__15CfcMapViewProxy
+    e.g. caller VA 0xf6c51bc4, 0xf6c575e4, 0xf6c575f4, 0xf6c57838, 0xf6c57870
+[8 refs] gu_puthyper__FPvT0
+    e.g. caller VA 0xf6c56814, 0xf6c56818, 0xf6c56898, 0xf6c5689c, 0xf6c568b4
+[8 refs] _vt$22CfcTypeStreetListEntry
+    e.g. caller VA 0xf6c62b28, 0xf6c62c6c, 0xf6c62c7c, 0xf6c637b0, 0xf6c65520
+[8 refs] processRemoveMapTrafficInformationBulkReq__C23CfcMapConfiguratio
+    e.g. caller VA 0xf6c84ee0, 0xf70b7b88, 0xf70bc22c, 0xf70c7620, 0xf70d4d40
+[8 refs] _11CfcTypeSlot$OBJECT_IDÎ
+    e.g. caller VA 0xf6c87660, 0xf6c8766c, 0xf6c8c434, 0xf6c8c4c8, 0xf6c8c660
+[8 refs] __dl__12CfcUtilMutexPvUi
+    e.g. caller VA 0xf6da7390, 0xf6da7bb4, 0xf6daa52c, 0xf6dab970, 0xf6dad1e0
+[8 refs] getDeleteDetails__37CfcAspectBlockingSentenceChangedEvent
+    e.g. caller VA 0xf6ef0f58, 0xf6f7c124, 0xf6f7c2e4, 0xf6f856bc, 0xf6fc4748
+[8 refs] setupAlphaTable__C11MapRenderer
+    e.g. caller VA 0xf705df40, 0xf705e4e4, 0xf705ede8, 0xf705ff24, 0xf707e1e4
+[8 refs] add__16MDCacheTIStoragel29_tagMDCACHETIINTERFACEOBJECTSP23MDCacheTIThinoutMachinefP24MDCacheTISegmentPropertyi
+    e.g. caller VA 0xf705ed5c, 0xf7070db4, 0xf7075a3c, 0xf707688c, 0xf7078764
+[7 refs] __nw__25CfcSvcModelEndPointMapperUi
+    e.g. caller VA 0xf6af9600, 0xf6afc478, 0xf6afc4a0, 0xf6b26fac, 0xf6b33670
+[7 refs] vp_dump_poss__FP10VpDumpSink¸
+    e.g. caller VA 0xf6c34fec, 0xf6c34ff8, 0xf6c35004, 0xf6c35010, 0xf6c3501c
+[7 refs] Update__19MapRenderCustSymbolQ227CfcTypeMapCustomizedSymbols21MapCustomizedSymbols_Pt17CfcUtilFixedArray1ZP17CfcTypeCoordinate
+    e.g. caller VA 0xf6c36a10, 0xf6c36a88, 0xf6c36ff8, 0xf6c37428, 0xf6c3752c
+[7 refs] __vn__29CfcJourneyRoutesChangedAspectUi
+    e.g. caller VA 0xf6c4cd58, 0xf6c4cdb4, 0xf6c4cdf8, 0xf6c4ce28, 0xf6c4ce34
+[7 refs] _vt$20ModNavEndPointMapper$40CfcSvcTaskChooserMessageHandlerInterface
+    e.g. caller VA 0xf6c61268, 0xf6c61f54, 0xf6c661f0, 0xf6c66c8c, 0xf6c69a14
+[7 refs] inflateBackEnd
+    e.g. caller VA 0xf6c630d0, 0xf6c64c8c, 0xf6c65130, 0xf6c676d8, 0xf6c67a38
+[7 refs] read__10CfcGVectorR13CfcDataStream
+    e.g. caller VA 0xf6c760ac, 0xf6c760d4, 0xf6c76170, 0xf6c7618c, 0xf6c761e0
+[7 refs] __nw__Q24edal11CConnectionUi
+    e.g. caller VA 0xf6ddc90c, 0xf6e043c0, 0xf6e95b64, 0xf6ef0de4, 0xf6ef8d80
+[7 refs] _$_29CfcEdbListDatabaseNamesFuture
+    e.g. caller VA 0xf706f878, 0xf706fbc0, 0xf707c8d0, 0xf707cb40, 0xf707df9c
+[6 refs] _vt$29WaypointGeneratorStateMachine
+    e.g. caller VA 0xf6af4820, 0xf6af51ec, 0xf6afb790, 0xf6afb870, 0xf6afb8ac
+[6 refs] setGuidanceStatusChanged__24CfcTypeG
+    e.g. caller VA 0xf6af527c, 0xf6af52a0, 0xf6af5aac, 0xf6af5ab8, 0xf6af5ac4
+[6 refs] getDistanceFromNode__22CfcTypePositionOnRoute
+    e.g. caller VA 0xf6af81e8, 0xf6af8580, 0xf6af8660, 0xf6af8684, 0xf6af86d8
+[6 refs] PSD_wahrscheinlichster_Pfad__C12PSD_Database
+    e.g. caller VA 0xf6b21be8, 0xf6b21d94, 0xf6b21f10, 0xf6b21f7c, 0xf6b220cc
+[6 refs] calcGuidanceVehicleStatusFromVehLoc__19GuidanceManagerImpl
+    e.g. caller VA 0xf6c34fa4, 0xf6c34fb0, 0xf6c34fbc, 0xf6c34fc8, 0xf6c34fd4
+[6 refs] _16CfcTypeRectangle$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf6c3785c, 0xf6c37874, 0xf6c37898, 0xf6c378f4, 0xf6c397c8
+[6 refs] __vd__32CfcAspectCorrStorageChangedEventPv
+    e.g. caller VA 0xf6c399c8, 0xf6c39ba0, 0xf6c39ba4, 0xf6c39bf4, 0xf6c39bfc
+[6 refs] __vn__31StreetListGeneratorManagerProxyUi
+    e.g. caller VA 0xf6c48e9c, 0xf6c4900c, 0xf6c49940, 0xf6c499f8, 0xf6c4b1a0
+[6 refs] createMessage__C18CfcMsgBaseEndPointi
+    e.g. caller VA 0xf6c517dc, 0xf6c51a4c, 0xf6c51b04, 0xf6c51c0c, 0xf6c54670
+[6 refs] getNextOffRoadPosition__16VpSimRouteSector
+    e.g. caller VA 0xf6c5477c, 0xf6c55488, 0xf6c56270, 0xf6c56604, 0xf6c567f0
+[6 refs] __dl__27CfcPositioningDiagnosisStubPv
+    e.g. caller VA 0xf6c6dc70, 0xf6c6dcd4, 0xf6c6de80, 0xf6c6df84, 0xf6c6e170
+[6 refs] getCityName__10StreetListUlR9CfcString
+    e.g. caller VA 0xf6c703f8, 0xf6c705d0, 0xf6c7060c, 0xf6c71158, 0xf6c71184
+[6 refs] setIconID__22CfcTypeMapVIPIconImageQ218CfcTypeMapVIPIcons12MapVIPIcons_
+    e.g. caller VA 0xf6c81e10, 0xf6c81e20, 0xf6c827e8, 0xf6c82868, 0xf6c828a4
+[6 refs] __dl__25CfcTypeOnRouteInformationPvUi
+    e.g. caller VA 0xf6ff97d0, 0xf706cee4, 0xf706cef4, 0xf7076b38, 0xf70836d8
+[6 refs] mapEndPointToTask__25CfcSvcModelEndPointMapperR23CfcMsgEndPointInterfaceR22CfcSvcServiceInterface
+    e.g. caller VA 0xf7040d90, 0xf7040da0, 0xf7040db4, 0xf7040dc0, 0xf7040dd4
+[5 refs] getGpsTimeF__19CfcPositioningProxy
+    e.g. caller VA 0xf6af328c, 0xf6af32ec, 0xf6af33ec, 0xf6af3694, 0xf6afea30
+[5 refs] insert_as_next_command__Q24edal13CScriptRunnerRC9CfcEntityl
+    e.g. caller VA 0xf6af4a10, 0xf6af4b08, 0xf6af4c5c, 0xf6af4c84, 0xf6af4de4
+[5 refs] encode__26CfcMsgSystemMessageFactoryR19CfcIoCodecInterfaceR17CfcMsgBaseMessageR13CfcUtilBuffer
+    e.g. caller VA 0xf6af9a04, 0xf6afa4ec, 0xf6afa4f0, 0xf6afa588, 0xf6afae7c
+[5 refs] __dl__26CfcMediaNavMediaInfoFuturePvUi
+    e.g. caller VA 0xf6b20694, 0xf6b20760, 0xf6b20790, 0xf6b20abc, 0xf6b20ca8
+[5 refs] getType__Q213SDARSVWDATASV19AbstractPersistData
+    e.g. caller VA 0xf6c34f80, 0xf6c34f90, 0xf6c351c0, 0xf6c351cc, 0xf6c351d8
+[5 refs] setSeverity__28CfcTypeMapTrafficInformationi
+    e.g. caller VA 0xf6c35130, 0xf6c3513c, 0xf6c35148, 0xf6c35154, 0xf6c35160
+[5 refs] InternalFSeek__C10FileSystemUl17OSLIB_SEEK_OPTION
+    e.g. caller VA 0xf6c366b0, 0xf6c3674c, 0xf6c38f74, 0xf6c39468, 0xf6c39824
+[5 refs] _vt$37CfcTypePoiAlongRouteSearchDescription
+    e.g. caller VA 0xf6c4421c, 0xf6c442e8, 0xf6c44390, 0xf6c45164, 0xf6c451b4
+[5 refs] getOverlapIndex__16RoutePathOverlapiRi
+    e.g. caller VA 0xf6c4b938, 0xf6c4dbd0, 0xf6c5014c, 0xf6c58b44, 0xf6c58b64
+[5 refs] setCountry__25CfcTypeRoadClassStatisticG9CfcString
+    e.g. caller VA 0xf6c5117c, 0xf6c51200, 0xf6c5128c, 0xf6c51464, 0xf6c514ac
+[5 refs] mv_check_no_misleading_mainstreet__FP12Mv_Obar_DataiP8Mv_Vnode
+    e.g. caller VA 0xf6c5911c, 0xf6c591a4, 0xf6c5ef00, 0xf6c5f574, 0xf6c5fc34
+[5 refs] __nw__30CfcRouteJourneyStatusSetFutureUiÂ
+    e.g. caller VA 0xf6c5a988, 0xf6c5bc04, 0xf6c5bc24, 0xf6c5c504, 0xf6c5c51c
+[5 refs] __33CfcAspectRouteSectionChangedEvent
+    e.g. caller VA 0xf6c612e4, 0xf6c637e4, 0xf6c67398, 0xf6c68c60, 0xf6c69954
+[5 refs] unsetDevice__13CfcDataStream
+    e.g. caller VA 0xf6c73e8c, 0xf6c73ed0, 0xf6c73f10, 0xf6c73f14, 0xf6c73fd0
+[5 refs] setErrorCode__34CfcTypeRequestFinishedNotificationQ231CfcTypeDownloadManagerErrorCode25DownloadManagerErrorCode_
+    e.g. caller VA 0xf6c7db14, 0xf6c7dd94, 0xf6c7dd98, 0xf6c7ddf4, 0xf6c7ddf8
+[5 refs] startFeaParcel__27MapLoaderJobFeatureFlotPlotRC10FeaRequesti
+    e.g. caller VA 0xf6c857f0, 0xf6c85844, 0xf6c85888, 0xf6c85a00, 0xf6c85b0c
+[5 refs] _vt$45CfcGpsTrackingStatusNSatsChangedListenerProxy
+    e.g. caller VA 0xf6c86c40, 0xf6c86d20, 0xf6c86d28, 0xf6c89310, 0xf6c89328
+[5 refs] __vn__30CfcRouteJourneyInterfaceFutureUiô
+    e.g. caller VA 0xf6c87b64, 0xf6c87c1c, 0xf6c87d60, 0xf6c87e0c, 0xf6c897b8
+[5 refs] VehiclePositionUpdate__13MapController
+    e.g. caller VA 0xf6ffaed8, 0xf6ffb298, 0xf707e140, 0xf707e7e0, 0xf7089408
+[5 refs] __nw__29 
+    e.g. caller VA 0xf70080b4, 0xf7008584, 0xf700a950, 0xf700ad6c, 0xf700af88
+[5 refs] __vd__26CfcMsgConnectionAckMessagePvUi
+    e.g. caller VA 0xf70152d8, 0xf7017014, 0xf7017120, 0xf70171cc, 0xf7017ab0
+[5 refs] processAddMapWaypointTourBulkReq__C23CfcMapConfigurationStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf703ff28, 0xf703ff38, 0xf703ff48, 0xf703ff5c, 0xf703ff78
+[5 refs] setAllParameters__Q24edal24CBaseþ
+    e.g. caller VA 0xf706e0d8, 0xf706f4a0, 0xf7070d6c, 0xf70759e8, 0xf70763d4
+[5 refs] processGetDefaultPoiDatabaseListReq__C32CfcExtensionsDatabaseManagerStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf70cdf58, 0xf70d2a38, 0xf70f33ac, 0xf70fd554, 0xf7109c74
+[5 refs] checkinIndexBuffer__24MDRenderCacheTrafficViewPUsUl
+    e.g. caller VA 0xf70f2d50, 0xf70f53e0, 0xf70f6cd0, 0xf7105f38, 0xf7107f1c
+[4 refs] sendReport__18TRASCReportBuilderR8position
+    e.g. caller VA 0xf6af5114, 0xf6b2c5e8, 0xf6b36460, 0xf6b7f2d0
+[4 refs] Send__20Adas_Most_DispatcherP12DispMqStruct
+    e.g. caller VA 0xf6af5224, 0xf6afd730, 0xf6affa9c, 0xf6b2cb8c
+[4 refs] getMediaModel__19NavMediaManagerImpl
+    e.g. caller VA 0xf6af6110, 0xf6af6118, 0xf6af7b24, 0xf6af7c78
+[4 refs] getPossiblePlaceTypesF__15CfcSpellerProxy
+    e.g. caller VA 0xf6af7bf0, 0xf6af7c74, 0xf6af7d58, 0xf6af7e64
+[4 refs] getLengthSumAndDelaySum__C19DYNA_segmentMatcherRlT1
+    e.g. caller VA 0xf6afa5d4, 0xf6afa728, 0xf6afa800, 0xf6afa924
+[4 refs] RetrieveStormPositionFeatures__Q220MDCacheWeatherShapes16ParcelReplicatorPC21MDParcelWeatherShapes
+    e.g. caller VA 0xf6b1f740, 0xf6b1f838, 0xf6b1f8cc, 0xf6b3d12c
+[4 refs] __30CfcISO2CountryCodeListenerStubP30CfcUtilAspectListenerInterfaceP16CfcMdlModelProxy
+    e.g. caller VA 0xf6b20810, 0xf6b20958, 0xf6b20ab4, 0xf6b20e84
+[4 refs] _28CfcTypeTiLocationDescription$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf6b22348, 0xf6b22354, 0xf6b22654, 0xf6b2265c
+[4 refs] __46CfcPositioningDiagnosisDataUpdat
+    e.g. caller VA 0xf6b256ec, 0xf6b25704, 0xf6b25920, 0xf6b2592c
+[4 refs] _$_16RouteCalculation
+    e.g. caller VA 0xf6b27004, 0xf6b27030, 0xf6b27800, 0xf6b2780c
+[4 refs] floatVertexArrayToTree__15MDCacheTIMelterPCQ215MDCacheTIMelter11FloatVertexUiUi
+    e.g. caller VA 0xf6b27f1c, 0xf6b28118, 0xf6b281c0, 0xf6b28444
+[4 refs] unmark__6RCPath
+    e.g. caller VA 0xf6bc28e8, 0xf6bc4968, 0xf6bdbd0c, 0xf6bdc228
+[4 refs] newData__9CfcGArray
+    e.g. caller VA 0xf6c35190, 0xf6c3519c, 0xf6c351a8, 0xf6c351b4
+[4 refs] IntersectionZoomActivate__19MapIntersectionZoomP29MapIntersectionZoomProperties
+    e.g. caller VA 0xf6c377a8, 0xf6c377e8, 0xf6c37838, 0xf6c3867c
+[4 refs] getPosition_accuracy__36CfcTypeDeadReckoningDetailedí
+    e.g. caller VA 0xf6c3a2dc, 0xf6c3a67c, 0xf6c3b094, 0xf6c3b828
+[4 refs] setSeverityAndSeqPart__20MapRenderBlockedRoadcUi
+    e.g. caller VA 0xf6c3a388, 0xf6c3a38c, 0xf6c3a390, 0xf6c3a3dc
+[4 refs] PrintEndpointMatrix__13CArr_TaskBaseR16OslibHttpWrite_c
+    e.g. caller VA 0xf6c3f960, 0xf6c3fc8c, 0xf6c3fc94, 0xf6c402b0
+[4 refs] __dl__Q220MDCacheWeatherShapes19ProductInfoReceiverPv
+    e.g. caller VA 0xf6c478ec, 0xf6c47908, 0xf6c47e44, 0xf6c4852c
+[4 refs] __vd__20CfcJourneyModelProxyPv
+    e.g. caller VA 0xf6c4a378, 0xf6c4a3bc, 0xf6c4a3d0, 0xf6c4a4d4
+[4 refs] __nw__44CfcAspectRoadwayBlockingCalculationDoneEventUi
+    e.g. caller VA 0xf6c4cd10, 0xf6c4cf1c, 0xf6c4cf3c, 0xf6c4cf60
+[4 refs] setType__11CfcIODevicei
+    e.g. caller VA 0xf6c4da60, 0xf6c4daa4, 0xf6c4db24, 0xf6c4f710
+[4 refs] __tf16CfcUtilAutoMutex
+    e.g. caller VA 0xf6c4ff14, 0xf6c4ff40, 0xf6c50010, 0xf6c50138
+[4 refs] getParentF__16CfcMdlModelProxyi
+    e.g. caller VA 0xf6c51c14, 0xf6c51c18, 0xf6c54e0c, 0xf6c57680
+[4 refs] insert_all_hash__FP10all_tracksPP10all_tracks
+    e.g. caller VA 0xf6c52d88, 0xf6c535c0, 0xf6c546b4, 0xf6c546f4
+[4 refs] __vd__29CfcTypePoiAlongRouteListEntryPv
+    e.g. caller VA 0xf6c563e0, 0xf6c576f0, 0xf6c57714, 0xf6c57778
+[4 refs] __tf24CfcTypeTiTimeDescription
+    e.g. caller VA 0xf6c59520, 0xf6c5da10, 0xf6c60770, 0xf6c607f0
+[4 refs] __vn__9MapLoaderUi
+    e.g. caller VA 0xf6c59580, 0xf6c5da70, 0xf6c602e8, 0xf6c606d0
+[4 refs] __35CfcEdbDatabaseListReadyStatusFutureP20CfcMdlModelInterface
+    e.g. caller VA 0xf6c5a208, 0xf6c5a240, 0xf6c5a298, 0xf6c5a2c0
+[4 refs] __nw__20CfcTypeLocationStateUi
+    e.g. caller VA 0xf6c5a2dc, 0xf6c5a378, 0xf6c5a408, 0xf6c5a484
+[4 refs] __dl__Q213SDARSVWDATASV27GraphicalWeatherPersistDataPv
+    e.g. caller VA 0xf6c5d944, 0xf6c5d954, 0xf6c5f2fc, 0xf6c602e4
+[4 refs] proceed__15VpSimTrackRoute
+    e.g. caller VA 0xf6c5e3f4, 0xf6c5f7a8, 0xf6c5f954, 0xf6c602ec
+[4 refs] __Q223MapLoaderJobFeatureFile13FeatureSorter
+    e.g. caller VA 0xf6c6a360, 0xf6c6a750, 0xf6c6b0ac, 0xf6c6b278
+[4 refs] shortenViaRoute__22RouteCalculatorManagerP8RCResulti
+    e.g. caller VA 0xf6c6be94, 0xf6c6bea4, 0xf6c6c1ec, 0xf6c6c2d8
+[4 refs] setIconDescriptors__29CfcTypePOICategoryDescriptionPt17CfcUtilFixedArray1ZP24CfcTypePOII
+    e.g. caller VA 0xf6c7591c, 0xf6c75948, 0xf6c759ec, 0xf6c75b88
+[4 refs] __vdø
+    e.g. caller VA 0xf6c76490, 0xf6c764bc, 0xf6c765d4, 0xf6c76654
+[4 refs] __10EHTreeNodeUlUlP4vsegL
+    e.g. caller VA 0xf6c77fdc, 0xf6c78e04, 0xf6c78e30, 0xf6c78e90
+[4 refs] vp_calc_dist_err_park_garage__FP10master_rec
+    e.g. caller VA 0xf6c79aac, 0xf6c79b04, 0xf6c79b38, 0xf6c79b3c
+[4 refs] __dl__22ú
+    e.g. caller VA 0xf6c7b2d0, 0xf6c7b3b0, 0xf6c7b41c, 0xf6c7ba00
+[4 refs] _$_12EHDeletePool
+    e.g. caller VA 0xf6c7c4d8, 0xf6c7c58c, 0xf6c7d44c, 0xf6c7d7d4
+[4 refs] isDrivable__11CfcTypeSlot
+    e.g. caller VA 0xf6c7dab8, 0xf6c7dbe8, 0xf6c7e0b8, 0xf6c7e0e4
+[4 refs] ConvertSubTypeForTrafficView__10MapFeatureUs
+    e.g. caller VA 0xf6c7f204, 0xf6c7fccc, 0xf6c7fcf8, 0xf6c7fd48
+[4 refs] __vd__42CfcAnnouncementCommandChangedListenerProxyPvUi
+    e.g. caller VA 0xf6c8191c, 0xf6c81970, 0xf6c81b54, 0xf6c83564
+[4 refs] __dl__13RBP_JR_ClientPv
+    e.g. caller VA 0xf6c86c10, 0xf6c8947c, 0xf6c894d8, 0xf6c8950c
+[4 refs] _$_30CfcTypeRoadClassStatisticEntry
+    e.g. caller VA 0xf6c86ff4, 0xf6c86ff8, 0xf6c87550, 0xf6c8857c
+[4 refs] CreateAllLabels__13MapCTLabelingV
+    e.g. caller VA 0xf6c87688, 0xf6c87f7c, 0xf6c88494, 0xf6caf180
+[4 refs] insert__25CfcNetDirectSelectorGroupP25CfcNetSelectableInterface
+    e.g. caller VA 0xf6c89aec, 0xf6c8aa84, 0xf6c8b520, 0xf6c8c254
+[4 refs] __23CfcLocationManagerProxyiP23CfcMsgEndPointInterface
+    e.g. caller VA 0xf6c89ca4, 0xf6c89ca8, 0xf6c8a738, 0xf6c8a8d0
+[4 refs] getThemes__20MapConfigurationImpl
+    e.g. caller VA 0xf6ef2440, 0xf6ef2fc0, 0xf6fa84bc, 0xf706ed18
+[4 refs] filter_stubs__8StubSegsP16vehicle_location
+    e.g. caller VA 0xf6f7a8a8, 0xf6f7a994, 0xf7048f14, 0xf704916c
+[4 refs] __31CfcRouteStreetListSummaryFut
+    e.g. caller VA 0xf6fb70ec, 0xf6fdeccc, 0xf6ff7694, 0xf7034c08
+[4 refs] process__Q215MapLoaderJobEDB28StormPosit
+    e.g. caller VA 0xf7009248, 0xf70092f0, 0xf7009680, 0xf7009694
+[4 refs] isValidImage__15MapPOIIconCachei
+    e.g. caller VA 0xf7025580, 0xf702cba8, 0xf702cc60, 0xf702cdc8
+[4 refs] __tf35CfcRouteRouteSectionStatusSetFÆ
+    e.g. caller VA 0xf7042998, 0xf7042a84, 0xf7042b84, 0xf70474b0
+[4 refs] Notify__Q29MapConfig10ConfigItem
+    e.g. caller VA 0xf70aab40, 0xf70aac68, 0xf70aaf88, 0xf70ab8c4
+[4 refs] s_PreProcessFeatureRoadLabel__12MapLabelRoadP19MapFeatureRoadLabelPCciiii
+    e.g. caller VA 0xf70fb054, 0xf70fbb04, 0xf7101dfc, 0xf71028c0
+[3 refs] __dl__17CfcSvcTaskFactoryPv
+    e.g. caller VA 0xf6af8754, 0xf6af8798, 0xf6b25690
+[3 refs] _vt$13VpRouteGetter
+    e.g. caller VA 0xf6afae74, 0xf6afb128, 0xf6afb1a8
+[3 refs] getBaseFileName__CQ24edal11CConnection
+    e.g. caller VA 0xf6afc7b0, 0xf6afcff8, 0xf6afcffc
+[3 refs] getStageId__12CfcTypeStage
+    e.g. caller VA 0xf6afd7b0, 0xf6afda20, 0xf6aff264
+[3 refs] getErrorCode__Q24edal21CScriptBasedStatement
+    e.g. caller VA 0xf6aff320, 0xf6aff33c, 0xf6aff630
+[3 refs] convertRulesIntoExitSlotsFormat__Fi
+    e.g. caller VA 0xf6affb1c, 0xf6affe24, 0xf6b00720
+[3 refs] __dl__14CompressedFilePv
+    e.g. caller VA 0xf6b007f8, 0xf6b008f4, 0xf6b008f8
+[3 refs] vp_trace_vp_state__FUc
+    e.g. caller VA 0xf6b01170, 0xf6b01198, 0xf6b011ec
+[3 refs] insertAt__8CfcGListUiPv
+    e.g. caller VA 0xf6b240f0, 0xf6b24190, 0xf6b245ec
+[3 refs] getJourneyDescription__11JourneyImpl
+    e.g. caller VA 0xf6b3e634, 0xf6b71830, 0xf6b7847c
+[3 refs] __dl__37CfcLocationPlaceDescriptorArrayFuturePvUi
+    e.g. caller VA 0xf6b76e74, 0xf6b76ee0, 0xf6b7763c
+[3 refs] SetSlope__15EHDatagramGraphcbRUc
+    e.g. caller VA 0xf6bcb730, 0xf6bcc254, 0xf6bcf69c
+[3 refs] close__9CfcBuffer
+    e.g. caller VA 0xf6c3516c, 0xf6c35178, 0xf6c35184
+[3 refs] _$_18CfcTypeCountryInfo
+    e.g. caller VA 0xf6c35a64, 0xf6c35c0c, 0xf6c35cfc
+[3 refs] UpdateTeamGrouping__Q213SDARSVWDATASV23SportsScoresPersistDataG9CfcEntity
+    e.g. caller VA 0xf6c37970, 0xf6c37980, 0xf6c37cc4
+[3 refs] __vn__22MDTraceOutputDebugSinkUi
+    e.g. caller VA 0xf6c3811c, 0xf6c3812c, 0xf6e046dc
+[3 refs] __tfQ23EDM10SetCommand
+    e.g. caller VA 0xf6c387c4, 0xf6c38818, 0xf6c3888c
+[3 refs] gu_getlong__FPc
+    e.g. caller VA 0xf6c38830, 0xf6c38840, 0xf6c38ad4
+[3 refs] __26SongTaggingDataHandlerImpl
+    e.g. caller VA 0xf6c3913c, 0xf6c39208, 0xf6c394d0
+[3 refs] __nw__Q215MapLoaderJobEDB28StormPositionDetailsReceiverU
+    e.g. caller VA 0xf6c39e84, 0xf6c39e94, 0xf6c3a0e8
+[3 refs] endHtml__22CArr_RouteGuidanceMain
+    e.g. caller VA 0xf6c3b1c8, 0xf6c3b218, 0xf6c3b244
+[3 refs] setResult__19CfcMapMapTypeFutureQ214CfcTypeMapType8MapType_
+    e.g. caller VA 0xf6c3b2a8, 0xf6c3b30c, 0xf6c3b404
+[3 refs] rg_is_spec_traff_rnd_entry__FP12RG_MNVR_DESCT0
+    e.g. caller VA 0xf6c3c19c, 0xf6c3c284, 0xf6c3f20c
+[3 refs] _vt$13MapCacheArray
+    e.g. caller VA 0xf6c3c5d8, 0xf6c3c5e8, 0xf6c3c790
+[3 refs] addCategories__Q215CfcRegExpEngine9CharClassi
+    e.g. caller VA 0xf6c3d10c, 0xf6c3d238, 0xf6c3d34c
+[3 refs] createLocationF__23CfcLocationManagerProxyP14CfcTypeAddressP17CfcTypeCoordinateG9CfcStringQ222CfcTypeTranslationType16TranslationType_T4
+    e.g. caller VA 0xf6c3e68c, 0xf6c3e71c, 0xf6c3e76c
+[3 refs] nvs_send_mnvr_cancelled_to_rg__10RouteProxy
+    e.g. caller VA 0xf6c3f448, 0xf6c3f4b4, 0xf6c3f5e8
+[3 refs] processResultCount__Q215MapLoaderJobEDB29PressureCenterDetailsReceiveri
+    e.g. caller VA 0xf6c403b0, 0xf6c4041c, 0xf6c404c8
+[3 refs] __vd__13DVDFileSystemPv
+    e.g. caller VA 0xf6c403c0, 0xf6c404d0, 0xf6c40bbc
+[3 refs] dump__16RCMViaPointTable
+    e.g. caller VA 0xf6c43fbc, 0xf6c4400c, 0xf6c44054
+[3 refs] __8CFlowSeg
+    e.g. caller VA 0xf6c46184, 0xf6c46194, 0xf6c46be4
+[3 refs] receiveNodeForStatistics__14MDCacheTIRTreeP18MDCacheTIRTreeNodeRUlR28_tagMDCacheTIRTreeStatistics
+    e.g. caller VA 0xf6c48c78, 0xf6c48d78, 0xf6c48db8
+[3 refs] __8VpTurtle
+    e.g. caller VA 0xf6c4a394, 0xf6c4a614, 0xf6c4a8d8
+[3 refs] cancelDownload__23CfcDownloadManagerProxyi
+    e.g. caller VA 0xf6c4b534, 0xf6c4b66c, 0xf6c4b8a4
+[3 refs] getCurrentChimeAreaConcept__19GuidanceVoiceConfig
+    e.g. caller VA 0xf6c4bc34, 0xf6c4be18, 0xf6c4d518
+[3 refs] replace__10CfcCStringUiUiPCc
+    e.g. caller VA 0xf6c4d8a4, 0xf6c4d95c, 0xf6c4da24
+[3 refs] getLocCode__C8CFlowTmc
+    e.g. caller VA 0xf6c4df24, 0xf6c4f02c, 0xf6c4f714
+[3 refs] _vt$14MapGraphicsUGL
+    e.g. caller VA 0xf6c4fd68, 0xf6c4fdcc, 0xf6c4fe04
+[3 refs] remove__C11RCHashTableP6RCNode
+    e.g. caller VA 0xf6c502e8, 0xf6c504f0, 0xf6c50580
+[3 refs] __17CfcMapFloatFutureP20CfcMdlModelInterface
+    e.g. caller VA 0xf6c516f8, 0xf6c51714, 0xf6c5185c
+[3 refs] BuildImageManagementAU
+    e.g. caller VA 0xf6c524b0, 0xf6c524c8, 0xf6c525d8
+[3 refs] _17CfcTypePOIRequest$OBJECT_ID
+    e.g. caller VA 0xf6c59550, 0xf6c5da40, 0xf6c6072c
+[3 refs] __dl__21MapCacheMemoryManagerPv
+    e.g. caller VA 0xf6c59568, 0xf6c5da58, 0xf6c606f8
+[3 refs] getIntersections__27CfcPhonemeDataRetrieverImplQ225CfcTypeImplementationType19Im
+    e.g. caller VA 0xf6c61f48, 0xf6c61f50, 0xf6c620a8
+[3 refs] __dl__26CfcTypeSentenceDescriptionPv
+    e.g. caller VA 0xf6c6c3b0, 0xf6c6c410, 0xf6c6c43c
+[3 refs] Read__10FileAccesslUlUlPcRUl
+    e.g. caller VA 0xf6c6ec94, 0xf6c6ecf8, 0xf6c6ef4c
+[3 refs] _tr_tally
+    e.g. caller VA 0xf6c6f974, 0xf6c6fa90, 0xf6c6fa98
+[3 refs] get_crc_table
+    e.g. caller VA 0xf6c732fc, 0xf6c73340, 0xf6c73e00
+[3 refs] processCenterOnR
+    e.g. caller VA 0xf6c7576c, 0xf6c75790, 0xf6c75794
+[3 refs] __tf19VpSimManeuverStreet
+    e.g. caller VA 0xf6c765d0, 0xf6c7664c, 0xf6c76b38
+[3 refs] createLocation__23CfcLocationManagerProxyP17CfcTypeCoordinatePt17CfcUtilFixedArray1ZP17CfcTypeCoordinateG9CfcString
+    e.g. caller VA 0xf6c7694c, 0xf6c773f8, 0xf6c77424
+[3 refs] __18CfcTypeMapModeBaseRC18CfcTypeMapModeBase
+    e.g. caller VA 0xf6c77edc, 0xf6c78014, 0xf6c78178
+[3 refs] __dl__24CfcTypeListDatabaseNamesPv
+    e.g. caller VA 0xf6c79ce4, 0xf6c79d18, 0xf6c79e44
+[3 refs] processAddFlowDataBulkReq__C23CfÖ
+    e.g. caller VA 0xf6c7dd00, 0xf6c7e190, 0xf6c7eed8
+[3 refs] IntersectionZoomDeactivate__19MapIntersectionZoomP29MapIntersectionZoomProperties
+    e.g. caller VA 0xf6c7ede8, 0xf6c7eea0, 0xf6c7eea4
+[3 refs] getMapRenderer2D__C16MapRendererProxy
+    e.g. caller VA 0xf6c81bf4, 0xf6c82128, 0xf6c82398
+[3 refs] __32CfcLocationPlaceValueArrayFutureP20CfcMdlModelInterface
+    e.g. caller VA 0xf6c8212c, 0xf6c8239c, 0xf6c824d4
+[3 refs] __vd__35CfcRequestCopyDatabaseListenerProxyPv
+    e.g. caller VA 0xf6d850c8, 0xf707e108, 0xf707e6a8
+[3 refs] setNewLocation__13CArr_TaskBaseP16vehicle_location
+    e.g. caller VA 0xf6da74c4, 0xf6ef0f48, 0xf6ef0f8c
+[3 refs] __dl__24CfcGuidanceBooleanFuturePv
+    e.g. caller VA 0xf6e9a33c, 0xf6efd4d4, 0xf70f433c
+[3 refs] onRequestFinished__32DefaultDownloadSchedulerObserverR17
+    e.g. caller VA 0xf6e9a340, 0xf6efd4d8, 0xf70fcd6c
+[3 refs] __nw__16RoutePathOverlap"
+    e.g. caller VA 0xf6ed8c08, 0xf6edc37c, 0xf6ef4a20
+[3 refs] setLabel__23CfcTypeObjectDescriptorG9CfcString
+    e.g. caller VA 0xf6ef0ec8, 0xf6ef0ef4, 0xf6ef2604
+[3 refs] SetDefaults__12MapTransform
+    e.g. caller VA 0xf6f0fca8, 0xf70ffddc, 0xf710b5ec
+[3 refs] oslib_peek_pipe
+    e.g. caller VA 0xf6f93d08, 0xf6f93ed4, 0xf6f9435c
+[3 refs] setDeleteDetails__37CfcAspectBlockingSentenceChangedEventPt17CfcUtilFixedArray1Z9CfcString
+    e.g. caller VA 0xf7006adc, 0xf7007e04, 0xf7007eb0
+[3 refs] getStartSection__27CfcTypeMapSearchDescription
+    e.g. caller VA 0xf7012a50, 0xf7012b38, 0xf7012ce4
+[3 refs] _vt$32MDCacheTIThinoutMachineJamNative
+    e.g. caller VA 0xf7021c80, 0xf7021de0, 0xf7021e78
+[3 refs] isOrigGuidanceVoiceConfigUsed__19GuidanceVoiceConfig
+    e.g. caller VA 0xf7021ec0, 0xf7022030, 0xf702235c
+[3 refs] cancelDatabaseInstallationF__20CfcDatabaseListProxyG9CfcString
+    e.g. caller VA 0xf7022bd0, 0xf7022d3c, 0xf7022dd4
+[3 refs] setCancelSynchronisationReason__69CfcAspectJourneyModelC
+    e.g. caller VA 0xf702577c, 0xf704291c, 0xf7042b34
+[3 refs] __24CfcAspectRequestPOIEventè
+    e.g. caller VA 0xf7036110, 0xf7036310, 0xf703753c
+[3 refs] pop_string__Q24edal13CScriptRunner
+    e.g. caller VA 0xf704012c, 0xf7040138, 0xf7040154
+[3 refs] getPlaceValue__13ObjectFactoryP15CfcTypeLocationQ216CfcTypePlaceType10PlaceType_
+    e.g. caller VA 0xf704018c, 0xf70401b4, 0xf70401e4
+[3 refs] _$_Q23EDM36PredefinedStatementImplReinitCommand
+    e.g. caller VA 0xf7040250, 0xf7040260, 0xf70402a0
+[3 refs] __tf29CfcTypePoiAlongRouteListEntry
+    e.g. caller VA 0xf7040fb0, 0xf7040fd4, 0xf7040fe0
+[3 refs] _$_12SessionPlace
+    e.g. caller VA 0xf705e114, 0xf7078eec, 0xf7088844
+[3 refs] createEventMessage__C38CfcManeuverTriggerCha
+    e.g. caller VA 0xf705f064, 0xf706ea40, 0xf706f81c
+[3 refs] __vd__34CfcAspectJourneyRoutesChangedEventPv
+    e.g. caller VA 0xf706ed44, 0xf706f0dc, 0xf70700ac
+[3 refs] __vn__25CfcTypeCorridorParcelListUi
+    e.g. caller VA 0xf7075f78, 0xf70760d4, 0xf70764f8
+[3 refs] __31CfcManeuverChangedListenerProxyP15CfcMdlModelTaskii
+    e.g. caller VA 0xf707e178, 0xf707eadc, 0xf707eaec
+[3 refs] execute__13MDEDMDatabaseP31CfcPredefinedStatementInterfaceiP17IMDEntityReceiver
+    e.g. caller VA 0xf7083f00, 0xf7083f88, 0xf70840f8
+[3 refs] _vt$30CfcDownloadManagerServiceProxy$26CfcCtrlControllerInterface
+    e.g. caller VA 0xf709a6c8, 0xf709e7e0, 0xf709fab4
+[3 refs] __vd__15CfcSpellerProxyPvUi
+    e.g. caller VA 0xf709a6e4, 0xf709e7fc, 0xf709fad0
+[3 refs] __vn__34CfcBlockingDescriptionListenerStubUi
+    e.g. caller VA 0xf70a3c50, 0xf70a3c64, 0xf70a3f10
+[3 refs] _vt$17CfcSvcTaskFactory
+    e.g. caller VA 0xf70a3ef8, 0xf70a4178, 0xf70a4340
+[3 refs] isCombinedAccess__C11CfcIODevice
+    e.g. caller VA 0xf70aa9d0, 0xf70aaa8c, 0xf70ab8f0
+[3 refs] __nw__16CfcMediaMdlProxyUi
+    e.g. caller VA 0xf70c19d4, 0xf70c270c, 0xf70c39a4
+[3 refs] __vn__45CfcRoadwayblockingRoadwayBlockingStatusFutureUi
+    e.g. caller VA 0xf70ca674, 0xf70cdd5c, 0xf70d1454
+[3 refs] AddInstruction__13LanguageTableUiP14NodeVoiceToken
+    e.g. caller VA 0xf70e751c, 0xf70f6d80, 0xf71092d4
+[3 refs] __34CfcAspectAlternativeAvailableEventRC34CfcAspectAlternativeAvailableEvent
+    e.g. caller VA 0xf70ec534, 0xf70fecf4, 0xf7100168
+[2 refs] __vd__21CfcTypeVAdasTimeStartPvUi
+    e.g. caller VA 0xf6af4420, 0xf6af4720
+[2 refs] getResult__C19CfcCtrlStringFuture
+    e.g. caller VA 0xf6af4910, 0xf6af4914
+[2 refs] httpRpcHandler__32CArr_VehiclePositioningLogPlayerUliiiPcR16OslibHttpWrite_c
+    e.g. caller VA 0xf6af9218, 0xf6af921c
+[2 refs] __tf16RCMViaPointTable
+    e.g. caller VA 0xf6afac60, 0xf6afad48
+[2 refs] __dl__26CfcTypeGpsDetailedPositionPv
+    e.g. caller VA 0xf6afeed8, 0xf6aff0f8
+[2 refs] getX__21CfcTypePOICoordinates
+    e.g. caller VA 0xf6aff7d4, 0xf6afff8c
+[2 refs] setStreetListEntries__17CfcTypeStreetListPt17CfcUtilFixedArray1ZP22CfcTypeStreetListEntry
+    e.g. caller VA 0xf6b0042c, 0xf6b81a60
+[2 refs] _vt$36CfcAspectDisplayLanguageChangedEvent
+    e.g. caller VA 0xf6b01238, 0xf6b01248
+[2 refs] printIssueDateTime__8MapCachexb
+    e.g. caller VA 0xf6b01334, 0xf6b01344
+[2 refs] __vn__27CfcSvcMessageHandlerFactoryUi
+    e.g. caller VA 0xf6b1f178, 0xf6b1f1e0
+[2 refs] rotate__11MapViewImplf
+    e.g. caller VA 0xf6b20330, 0xf6b20334
+[2 refs] Populate__22SignpostInfoCollectionUl13SignpostLevel
+    e.g. caller VA 0xf6b20338, 0xf6b20380
+[2 refs] __dl__15CfcEdbIntFuturePv
+    e.g. caller VA 0xf6b20508, 0xf6b2050c
+[2 refs] _$_Q24edal23CSqliteStatementWrapper
+    e.g. caller VA 0xf6b21230, 0xf6b21240
+[2 refs] getStreetLists__24CfcTypeStreetListSummary
+    e.g. caller VA 0xf6b229e8, 0xf6b229ec
+[2 refs] _vt$38CfcWaypointGeneratorNotificationAspect
+    e.g. caller VA 0xf6b22b70, 0xf6b23078
+[2 refs] __nw__27ModNavEndPointMapperFactoryUi
+    e.g. caller VA 0xf6b248bc, 0xf6b24930
+[2 refs] __dl__26CfcTypeLocationDescriptionPvUi
+    e.g. caller VA 0xf6b26e58, 0xf6b26e5c
+[2 refs] __19MapCTFontWidthCache
+    e.g. caller VA 0xf6b28438, 0xf6b286c4
+[2 refs] stopPoiAlongRouteSearch__13CfcRouteProxyi
+    e.g. caller VA 0xf6b28aa0, 0xf6b28aa4
+[2 refs] __tf24CfcTypeTiCostDescription
+    e.g. caller VA 0xf6b28bd8, 0xf6b2a314
+[2 refs] __vd__34CfcTypeGuidanceSentenceDP
+    e.g. caller VA 0xf6b2a0fc, 0xf6b2a100
+[2 refs] requestSentencesF__23CfcGuidanceManagerProxybiG9CfcString
+    e.g. caller VA 0xf6b2a5ec, 0xf6b2a628
+[2 refs] _vt$9RouteInfo$26CfcMdlModelObjectInterface
+    e.g. caller VA 0xf6b58d08, 0xf6b58e68
+[2 refs] _$_22SignpostInfoCollection
+    e.g. caller VA 0xf6b58d50, 0xf6b58e18
+[2 refs] getCorrectionVersion__C26CfcLocationManagerPortType
+    e.g. caller VA 0xf6b76dfc, 0xf6b76ea8
+[2 refs] PreClose__14CompressedFile
+    e.g. caller VA 0xf6bd3bb4, 0xf6bd3f78
+[2 refs] __vd__21CfcMsgEndPointFactoryPv
+    e.g. caller VA 0xf6c355a8, 0xf6c3560c
+[2 refs] __nw__24PositioningDiagnosisImplUi
+    e.g. caller VA 0xf6c35638, 0xf6c356cc
+[2 refs] suppress_detour__16RouteCalculationP6RCNodebt
+    e.g. caller VA 0xf6c36024, 0xf6c36068
+[2 refs] getDestinationIconBounds__C14MapIconManagerRC8MapPointbR7MapRect
+    e.g. caller VA 0xf6c36a14, 0xf6c36a90
+[2 refs] setVoiceLanguage__31ConfigurationServiceManagerImplG9CfcStringQ228CfcTypeLanguageChangeRequest22LanguageChangeRequest_Q234Cf
+    e.g. caller VA 0xf6c36ec0, 0xf6c37000
+[2 refs] setImageFilePath__33CfcTypeMapModeWaypointCalibrationG9CfcString
+    e.g. caller VA 0xf6c37a78, 0xf6c37ad0
+[2 refs] stringToUnsLongLong__C16CfcLocalePrivateG9CfcStringiPbQ216CfcLocalePrivate18GroupSeparatorMode
+    e.g. caller VA 0xf6c38874, 0xf6c393f4
+[2 refs] __vd__34CfcMsgDefaultRequestMessageFactoryPv
+    e.g. caller VA 0xf6c39398, 0xf6c393b4
+[2 refs] GetFLWeekDay__13AdasSpeedTimeUc
+    e.g. caller VA 0xf6c3a858, 0xf6c3a908
+[2 refs] __33CfcAspectAllBlockingsInvalidEventRC33CfcAspectAllBlockingsInvali
+    e.g. caller VA 0xf6c3b394, 0xf6c3b8a4
+[2 refs] _$_32CfcMapManagerConfigurationAspect
+    e.g. caller VA 0xf6c3b870, 0xf6f007fc
+[2 refs] mv_check_for_rbseg__FUli
+    e.g. caller VA 0xf6c3bf8c, 0xf6c3bfa8
+[2 refs] setDefault__9CfcLocaleRC9CfcLocale
+    e.g. caller VA 0xf6c3c4d4, 0xf6c3c4e4
+[2 refs] createAddress__19LocationManagerImplP17CfcTypeCoordinateG9CfcStringiib
+    e.g. caller VA 0xf6c3d0e8, 0xf6c3e8ec
+[2 refs] _$_20CfcMdlModelListeners
+    e.g. caller VA 0xf6c3da38, 0xf6c3ddfc
+[2 refs] testAdd__14CFlowTmcWorkerUiUi
+    e.g. caller VA 0xf6c3df94, 0xf6c3e13c
+[2 refs] __tf24CfcTypeNavMediaDBVersion
+    e.g. caller VA 0xf6c3e758, 0xf6c3e834
+[2 refs] processRemoveMapWaypointTourBulkReq__C23CfcMapConfigurationStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf6c3eb0c, 0xf6c3ebc4
+[2 refs] __dl__24ManeuverGeneratorManagerPvUi:
+    e.g. caller VA 0xf6c3f234, 0xf6c3f32c
+[2 refs] __vd__39CfcAspectDatabaseListStatusChangedEventPvUi
+    e.g. caller VA 0xf6c3f994, 0xf6c3fd0c
+[2 refs] getEvent__C34CfcMdlAspModelObjectChangedMessage
+    e.g. caller VA 0xf6c401b0, 0xf6c40268
+[2 refs] __vn__34CfcTypeDestinationMemoryDescriptorUi
+    e.g. caller VA 0xf6c43c74, 0xf6c43df0
+[2 refs] getBoundingArea__13CfcRouteProxyPt17CfcUtilFixedArray1ZP22CfcTypePositionOnRoute
+    e.g. caller VA 0xf6c451fc, 0xf6c4a264
+[2 refs] moveToNextPosition__20VpSimTrackPositionerP8VpTurtle
+    e.g. caller VA 0xf6c48530, 0xf6c486a8
+[2 refs] __nw__23CfcTypeObjectDescriptorUØ
+    e.g. caller VA 0xf6c489e0, 0xf6c48b5c
+[2 refs] getInstance__14CArr_FLOW_Main
+    e.g. caller VA 0xf6c4d53c, 0xf6c4d940
+[2 refs] Dump__17ElectronicHorizon
+    e.g. caller VA 0xf6c4f868, 0xf6c4fa58
+[2 refs] _35CfcTypeMapSatelliteImagesCacheUsage$OBJECT_ID
+    e.g. caller VA 0xf6c50f3c, 0xf6c50f64
+[2 refs] __tf23CfcLocationStringFuture
+    e.g. caller VA 0xf6c59174, 0xf6c59184
+[2 refs] __tf17CfcTypeSpeedTable
+    e.g. caller VA 0xf6c59538, 0xf6c5da28
+[2 refs] __nw__36CfcGuidanceStatusChangedListenerStubUi
+    e.g. caller VA 0xf6c5b46c, 0xf6c60440
+[2 refs] BadBlockListTest__C10FileSystemUl
+    e.g. caller VA 0xf6c5c6c0, 0xf6c5c97c
+[2 refs] __vn__25CfcAspectSelectMediaEventUi
+    e.g. caller VA 0xf6c5ca1c, 0xf6c5cb34
+[2 refs] __dl__33CfcManeuverProximityChangedAspectPvUi
+    e.g. caller VA 0xf6c5ca98, 0xf6c5caa8
+[2 refs] createResultSet__19MapObjectPickResultRC12MapTransform
+    e.g. caller VA 0xf6c5d0d8, 0xf6c5d0e8
+[2 refs] SetDBInitialized__8MapCache
+    e.g. caller VA 0xf6c62fa8, 0xf6c62fb8
+[2 refs] changeWaypointTourProgressF__24CfcMapConfigurationProxyii
+    e.g. caller VA 0xf6c6c218, 0xf6c6c394
+[2 refs] getResult__C33CfcMediaMediaModelInterfaceFuture
+    e.g. caller VA 0xf6c6cf1c, 0xf6c6d3a0
+[2 refs] processCreateJourneyReq__C21CfcJourneyManagerStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf6c6cf2c, 0xf6c6cff8
+[2 refs] deleteSelf__13CfcStringData
+    e.g. caller VA 0xf6c6d01c, 0xf6c6db58
+[2 refs] processGetAllParametersReq__C26CfcPr5
+    e.g. caller VA 0xf6c6db28, 0xf6c6dba8
+[2 refs] __dl__18CSentenceAssemblerPvUi
+    e.g. caller VA 0xf6c6e3e4, 0xf6c6eacc
+[2 refs] Set_Current_CRC_SongTagging_Definition
+    e.g. caller VA 0xf6c6ea04, 0xf6c6ea90
+[2 refs] __dl__13NadbgCallBackPv
+    e.g. caller VA 0xf6c6eaf4, 0xf6c6eb18
+[2 refs] addWeatherPartition__16MDSiriusDatabaseiiii
+    e.g. caller VA 0xf6c6eb40, 0xf6c6f7c8
+[2 refs] setY__21CfcTypePOICoordinatesi
+    e.g. caller VA 0xf6c6ec90, 0xf6c6ef44
+[2 refs] __vn__33CfcDatabaseListStatusListenerStubUi
+    e.g. caller VA 0xf6c6f794, 0xf6c6f820
+[2 refs] __tf36CfcJourneyRoutesCh
+    e.g. caller VA 0xf6c6f884, 0xf6c6f8a8
+[2 refs] _$_38CfcTrafficSituationChangedListenerStub
+    e.g. caller VA 0xf6c6f8d0, 0xf6c70244
+[2 refs] __vd__27CfcMapMatchingSegmentAspectPv
+    e.g. caller VA 0xf6c70220, 0xf6c7028c
+[2 refs] __vd__38CfcTypeJourneyRouteSentenceDescriptionPvUi
+    e.g. caller VA 0xf6c706bc, 0xf6c706c4
+[2 refs] __vd__33CfcTypeMapModeWaypointCalibrationPv
+    e.g. caller VA 0xf6c7087c, 0xf6c7128c
+[2 refs] __30CfcMsgExceptionOccurredMessageRC30CfcMsgExceptionOccurredMessage
+    e.g. caller VA 0xf6c71358, 0xf6c71390
+[2 refs] Sdars_DataServices_StorePSIs¶
+    e.g. caller VA 0xf6c71754, 0xf6c717ac
+[2 refs] __vd__23CfcTypeValidationResultPv
+    e.g. caller VA 0xf6c72054, 0xf6c728b0
+[2 refs] __vn__6VolumeUi
+    e.g. caller VA 0xf6c720d8, 0xf6c722a0
+[2 refs] __28CfcTypePossibleLocationArrayRC28
+    e.g. caller VA 0xf6c72248, 0xf6c7224c
+[2 refs] SetLanguage__12NodeVGHeaderRC9CfcString
+    e.g. caller VA 0xf6c72e38, 0xf6c72eb0
+[2 refs] rg_create_plain_msg__FP2=
+    e.g. caller VA 0xf6c72f30, 0xf6c731e8
+[2 refs] _$_Q215MapLoaderJobEDB18VertexListReceiver
+    e.g. caller VA 0xf6c7374c, 0xf6c73e2c
+[2 refs] calculateProceedSections__22RouteCalculatorManager
+    e.g. caller VA 0xf6c73e9c, 0xf6c73f78
+[2 refs] Update__17ElectronicHorizonUlUllB
+    e.g. caller VA 0xf6c74474, 0xf6c74574
+[2 refs] __vd__25MDCacheCoordinateIteratorPvUi
+    e.g. caller VA 0xf6c745d4, 0xf6c75800
+[2 refs] _22CfcTypePlaceValueArray$MEMBER
+    e.g. caller VA 0xf6c74618, 0xf6c74e64
+[2 refs] setDatabaseName__44CfcAspectDatabaseConnectionCountChangedEventG9CfcString
+    e.g. caller VA 0xf6c74d80, 0xf6c74e6c
+[2 refs] __vd__33CfcExtensionsDatabaseManagerProxyPv
+    e.g. caller VA 0xf6c74da8, 0xf6c75878
+[2 refs] prepend__13DownloadQueueP15DownloadRequest
+    e.g. caller VA 0xf6c75918, 0xf6c759e8
+[2 refs] loadStormPositionData__C15MapLoaderJobEDBPQ2
+    e.g. caller VA 0xf6c75e2c, 0xf6c75e64
+[2 refs] _35CfcAspectGuidanceActiveChangedEvent$ID
+    e.g. caller VA 0xf6c75fd0, 0xf6c763c0
+[2 refs] getScaleUnitF__24CfcMapConfigurationProxy
+    e.g. caller VA 0xf6c7681c, 0xf6c76998
+[2 refs] processSetCarSymbolPositionReq__C14CfcMapViewStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf6c76820, 0xf6c769a0
+[2 refs] __dl__14CfcSpellerStubPvUi
+    e.g. caller VA 0xf6c7752c, 0xf6c77530
+[2 refs] getPOIAlongRoute__C8MapRouteP9RouteImpliPQ28MapRoute12POIALRBufferii
+    e.g. caller VA 0xf6c778f8, 0xf6c77920
+[2 refs] __tf39CfcRoadwayBlockingCalculationDoneAspect
+    e.g. caller VA 0xf6c77be0, 0xf6c77c8c
+[2 refs] SetLatitudeDirection__14NavigationInfoQ214NavigationInfo26POSITION_LATITUDEDIRECTION
+    e.g. caller VA 0xf6c77d40, 0xf6c77d70
+[2 refs] oslib_listen
+    e.g. caller VA 0xf6c77ef0, 0xf6c77f58
+[2 refs] trace_on_large_dr_dr_pos_dist__13VpInValidatorUcPc
+    e.g. caller VA 0xf6c78f10, 0xf6c78f40
+[2 refs] _29CfcTypeMapFunctionDescription$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf6c78fc0, 0xf6c78fe0
+[2 refs] __dl__16VpSimManeuverAnyPvUi
+    e.g. caller VA 0xf6c7904c, 0xf6c7916c
+[2 refs] Instance__6DyCoDB
+    e.g. caller VA 0xf6c7a130, 0xf6c7a2cc
+[2 refs] getScrollAcceleration__15CfcMapViewProxy
+    e.g. caller VA 0xf6c7b978, 0xf6c7b994
+[2 refs] __tf21CfcTypeJourneyRouteId
+    e.g. caller VA 0xf6c7d820, 0xf6c7d948
+[2 refs] __dl__33CfcMapMapRenderingAttributeFuturePv
+    e.g. caller VA 0xf6c7d9a8, 0xf6c7d9dc
+[2 refs] getClassId__C22CfcTypeNavigationImage
+    e.g. caller VA 0xf6c7dabc, 0xf6c7dbec
+[2 refs] Output__17NaDbgOutputBufferPCcUc
+    e.g. caller VA 0xf6c7dcd0, 0xf6c7ee1c
+[2 refs] _GLOBAL_$I$__26CfcMsgSystemMessageFactory
+    e.g. caller VA 0xf6c7f19c, 0xf6c7f1dc
+[2 refs] __dl__24DefaultDownloadValidatorPvUi
+    e.g. caller VA 0xf6c7ff38, 0xf6c7ff44
+[2 refs] getId__C33CfcAspectBlockingDescriptionEvent
+    e.g. caller VA 0xf6c801cc, 0xf6c803bc
+[2 refs] __tf20BaseDownloadObserver
+    e.g. caller VA 0xf6c80d60, 0xf6c80da0
+[2 refs] look_string__8CfcGDictRC9CfcStringPvi
+    e.g. caller VA 0xf6c817d0, 0xf6c81d04
+[2 refs] intersectRect__8CTMCRectRC17tmcBoundaryRect_tT1
+    e.g. caller VA 0xf6c81d1c, 0xf6c83350
+[2 refs] filterStateChange__19GuidanceManagerImpl
+    e.g. caller VA 0xf6c81fd0, 0xf6c81fec
+[2 refs] _vt$28CfcStreetAddressListenerStub
+    e.g. caller VA 0xf6c83268, 0xf6c832bc
+[2 refs] __vd__45CfcRoadwayblockingRoadwayBlockingStatusFuturePv
+    e.g. caller VA 0xf6c832e0, 0xf6c832e4
+[2 refs] AU_Preprocessing_StringCompare__FPCvT0
+    e.g. caller VA 0xf6c83810, 0xf6c8390c
+[2 refs] end__13RouteManeuver
+    e.g. caller VA 0xf6c83cfc, 0xf6c84868
+[2 refs] setData__17VpSimShapeSegmentUliiè
+    e.g. caller VA 0xf6c84128, 0xf6c84168
+[2 refs] rightJustify__C10CfcCStringUicb
+    e.g. caller VA 0xf6c84204, 0xf6c8428c
+[2 refs] __vd__33CfcLocationSpellerIn
+    e.g. caller VA 0xf6c84758, 0xf6c84774
+[2 refs] __dl__25CfcNetSocketSelectorGroupPv
+    e.g. caller VA 0xf6c84b88, 0xf6c85294
+[2 refs] __29CfcTypePoiAlongRouteListEntryRC29CfcTypePoiAlongRouteListEntry
+    e.g. caller VA 0xf6c85158, 0xf6c85214
+[2 refs] collapseRaExits__FRt6CfcMap2ZiZ6RaExitiUcPb
+    e.g. caller VA 0xf6c85190, 0xf6c853bc
+[2 refs] __vd__22CfcMapPOIRequestAspectPv
+    e.g. caller VA 0xf6c854c0, 0xf6c8557c
+[2 refs] cfcDebug__FPCce
+    e.g. caller VA 0xf6c85694, 0xf6c86a18
+[2 refs] createStatement__Q213SDARSVWDATASV26PredefinedStatementFactoryP22CfcConnectionInterfaceRC9CfcString
+    e.g. caller VA 0xf6c857ec, 0xf6c85b04
+[2 refs] __tf29ExtensionsDatabaseServiceImpl
+    e.g. caller VA 0xf6c8616c, 0xf6c8632c
+[2 refs] getFloatValueArray__12CfcTypObjectP12CfcTypObjectG9CfcString
+    e.g. caller VA 0xf6c869ec, 0xf6c86a78
+[2 refs] __dl__20MapGraphicsUGLCoralPPvUiä
+    e.g. caller VA 0xf6c86d24, 0xf6c89324
+[2 refs] __vd__30CfcAspectMediaInfoChangedEventPv
+    e.g. caller VA 0xf6c87630, 0xf6c8875c
+[2 refs] __nw__31CfcMapMapScreenCoordinateFutureUi
+    e.g. caller VA 0xf6c87f2c, 0xf6c8c9f0
+[2 refs] ReceiveNavSysInf__15DummyMOSTDevicePUc
+    e.g. caller VA 0xf6c89678, 0xf6c8967c
+[2 refs] MostGenNav_GetFktIdDescr
+    e.g. caller VA 0xf6c896b0, 0xf6c89750
+[2 refs] getGpsDetailedPositionF__19CfcPositioningProxy
+    e.g. caller VA 0xf6c8988c, 0xf6c8aa74
+[2 refs] arg__C9CfcStringG7CfcChari
+    e.g. caller VA 0xf6c898a4, 0xf6c898a8
+[2 refs] __44CfcAspectPositioningDiagnosisDataUpdateEÎ
+    e.g. caller VA 0xf6c8aa54, 0xf6c8c310
+[2 refs] __dl__40CfcMapMapSatelliteImagesCacheUsageFuturePvUi
+    e.g. caller VA 0xf6c8abe0, 0xf6c8ae14
+[2 refs] __vd__33CfcMediaNavMediaSelectMediaFuturePv
+    e.g. caller VA 0xf6c8b730, 0xf6c8b7f8
+[2 refs] getTypeDescriptor__C36CfcTypeManeuverDescriptionRoundabout
+    e.g. caller VA 0xf6c8c888, 0xf6c8c8d0
+[2 refs] _$_26CfcNetSelectorGroupFactory
+    e.g. caller VA 0xf6d8505c, 0xf6ff6fd8
+[2 refs] prepareResult__22CfcMapCoordinateFuture
+    e.g. caller VA 0xf6ddc958, 0xf6ef1074
+[2 refs] createEventMessage__C42CfcAnnouncementCommandChangedListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecInterface
+    e.g. caller VA 0xf6dde840, 0xf7064368
+[2 refs] isOpen__C20CfcNetAbstractSocket
+    e.g. caller VA 0xf6de4030, 0xf6df88fc
+[2 refs] __22CfcLè
+    e.g. caller VA 0xf6e934c0, 0xf6e93d7c
+[2 refs] setVisibleItemMask__11MapViewImpli
+    e.g. caller VA 0xf6e9fefc, 0xf6ea0030
+[2 refs] __vd__38CfcWaypointGeneratorNotificationAspectPvz
+    e.g. caller VA 0xf6e9ff04, 0xf70fbe50
+[2 refs] Add__12EHDeletePoolP15EHDatagramGraph
+    e.g. caller VA 0xf6eac8a8, 0xf6ead058
+[2 refs] _$_32MDCacheQSortForRTreeCreationBase
+    e.g. caller VA 0xf6ed8850, 0xf6f153b8
+[2 refs] fireResultAvailable__24CfcLocationBooleanFuture
+    e.g. caller VA 0xf6ed8854, 0xf6f153bc
+[2 refs] __vd__32CfcMapFlymodeStatusLù
+    e.g. caller VA 0xf6edb748, 0xf6f99234
+[2 refs] SetFBlockAvailable__20Adas_Most_Dispatcheri
+    e.g. caller VA 0xf6edf19c, 0xf6edf34c
+[2 refs] setLaneOfNextSeg__10LaneObjectUc
+
+    e.g. caller VA 0xf6ee1088, 0xf6ee16ec
+[2 refs] __vd__32MDGraphicsFrontPipLineRasterizerPv
+    e.g. caller VA 0xf6ee2a98, 0xf710aa40
+[2 refs] sendMultiUpdateMessage__14CFlowTmcWorkerR29MDCacheFlowMultiUpdateMessage
+    e.g. caller VA 0xf6ee8340, 0xf6ee8448
+[2 refs] checkOutLRU__15MapPOIIconCache
+    e.g. caller VA 0xf6eebf44, 0xf6eee204
+[2 refs] getAlternativeNumber__34CfcAspectAlternativeAvailableEvent
+    e.g. caller VA 0xf6eee5b4, 0xf6eee724
+[2 refs] processCalculateRouteDetourReq__C12CfcRouteStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf6ef21e0, 0xf6ef2464
+[2 refs] language__C9CfcLocale
+    e.g. caller VA 0xf6f1482c, 0xf6f84b6c
+[2 refs] _$_39CfcGpsTrackingStatusChangedListenerStub
+    e.g. caller VA 0xf6f4d494, 0xf71002bc
+[2 refs] get_edal_config_variable__CQ24edal13CScriptRunnerlR9CfcStringT2
+    e.g. caller VA 0xf6f5b000, 0xf703891c
+[2 refs] __dl__29CfcAlternativeAvailableAspectPvU
+    e.g. caller VA 0xf6f61a48, 0xf6f61c8c
+[2 refs] prepareResult__40CfcMapMapSatelliteImagesCacheUsageFuture
+    e.g. caller VA 0xf6f707bc, 0xf702200c
+[2 refs] setStatusRoutePathChanged__21CfcTypeRouteStatusSetb
+    e.g. caller VA 0xf6f7fcc8, 0xf6f80fd8
+[2 refs] getInstance__23VoiceGeneralManagerImpl
+    e.g. caller VA 0xf6fcb50c, 0xf7043fa8
+[2 refs] setFuelTypeId__37CfcTypePoiAlongRouteSearchDescriptioni
+    e.g. caller VA 0xf6fd6ff0, 0xf6febcc0
+[2 refs] getId__C41CfcAspectJourneyModelJourneysChangedEvent
+    e.g. caller VA 0xf6ff76c0, 0xf7034bac
+[2 refs] initializeVariables__22IPCLifeCycleController
+    e.g. caller VA 0xf6ff9690, 0xf706da10
+[2 refs] incrementReadOnlySessionCount__Q34edal18PredStDebuggerImpl17ConnectionDataRec
+    e.g. caller VA 0xf7008010, 0xf7008080
+[2 refs] __vd__Q216MDSiriusDatabase30PublishSubscribeEntityReceiverPvUi
+    e.g. caller VA 0xf700abdc, 0xf700ae88
+[2 refs] onEvent__22RouteCalculatorManagerRC27CfcUtilAspectEv
+    e.g. caller VA 0xf700d330, 0xf700f130
+[2 refs] getDelta_distance__36CfcTypeDeadReckoningDetailedPosition
+    e.g. caller VA 0xf700d414, 0xf700d4a4
+[2 refs] __31CfcISO2CountryCodeListenerProxyP15CfcMdlModelTaskii
+    e.g. caller VA 0xf700fbfc, 0xf7010a08
+[2 refs] _29CfcTypeMapViewCharacteristics$OBJECT_ID
+    e.g. caller VA 0xf70111c4, 0xf7011304
+[2 refs] __dl__35CfcRequestCopyDatabaseListenerProxyPvUi
+    e.g. caller VA 0xf701200c, 0xf701209c
+[2 refs] SetStreetInfo__14NavigationInfoUsbQ214NavigationInfo29STREETINFO_SIGN_STEER_PERIODEUcQ21
+    e.g. caller VA 0xf70147a4, 0xf7014824
+[2 refs] setCalibrationPoint__15CfcMapViewProxyiP26CfcTypeMapScreenCoordinateP17CfcTypeCoordinate
+    e.g. caller VA 0xf70177f4, 0xf701782c
+[2 refs] insertHelper__9CfcStringUiPCcUi
+    e.g. caller VA 0xf7022e24, 0xf702345c
+[2 refs] setCertainty_state__23CfcTypeMapMatcherStatusQ235CfcTypeMapMatcherCertaintyStateType29MapMatcherCertaintyStateType_
+    e.g. caller VA 0xf702745c, 0xf702a8d4
+[2 refs] getThinnedRoute_internal__9RoutePathiiiiiiiiibT10_
+    e.g. caller VA 0xf702ccc0, 0xf702d070
+[2 refs] Flush__25MapGraphicsUGLCoralPBatch
+    e.g. caller VA 0xf702e008, 0xf702e0a0
+[2 refs] __15NaDbgOutputFileP7__sFILE2
+    e.g. caller VA 0xf70332f8, 0xf7034cc0
+[2 refs] processResultCount__Q215MapLoaderJobEDB18VertexListReceiveri
+    e.g. caller VA 0xf703fd4c, 0xf703fd78
+[2 refs] sendCORMediaInfo__13cMediaWrapperPP19CfcTypeNavMediaInfo
+    e.g. caller VA 0xf703fd68, 0xf703fdb8
+[2 refs] setJourney__69CfcAspectJourneyModelCancelSynchronisationForRouteSectionChangedEventP19CfcJourneyq
+    e.g. caller VA 0xf703fd90, 0xf703fdc8
+[2 refs] _24CfcTypePoiAlongRouteList$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf703fe48, 0xf703fe68
+[2 refs] resetErrorParcels__8MapCachebT1
+    e.g. caller VA 0xf703fe98, 0xf703fea8
+[2 refs] __dl__31CfcConnectionStatusListenerStubPv
+    e.g. caller VA 0xf703fecc, 0xf703fedc
+[2 refs] getMessageInfos__CQ226CfcCorridorServicePortType22ResponseMessageFactory
+    e.g. caller VA 0xf703ffe8, 0xf704000c
+[2 refs] getStatusRoutePath__18RouteSectionDetour
+    e.g. caller VA 0xf704003c, 0xf7040068
+[2 refs] __dl__38CfcEdbPredefinedStatementVersionFuturePvUi
+    e.g. caller VA 0xf704016c, 0xf7040178
+[2 refs] allowLoadParcelRawData__23MapLoaderJobFeatureFileRC10FeaRequesti
+    e.g. caller VA 0xf70401a8, 0xf70401d4
+[2 refs] _vt$28CfcPositioningDiagnosisProxy
+    e.g. caller VA 0xf70401ec, 0xf704022c
+[2 refs] _vt$11JourneyImpl$17CfcMdlModelObject
+    e.g. caller VA 0xf7040204, 0xf704023c
+[2 refs] __dl__31CfcStatementStatusListenerProxyPvUi
+    e.g. caller VA 0xf704027c, 0xf70402c0
+[2 refs] load
+    e.g. caller VA 0xf70402f4, 0xf7040320
+[2 refs] getResult__C50Cfn
+    e.g. caller VA 0xf7040310, 0xf7040340
+[2 refs] __dl__26MDCacheParcelSpanContainerPvUi
+    e.g. caller VA 0xf7040350, 0xf7040380
+[2 refs] setCountRelatedManeuverDescriptions__34CfcTypeGuidanceSentenceDescriptioni
+    e.g. caller VA 0xf7040394, 0xf70403a4
+[2 refs] TM_deleteList__FP8t_Header
+    e.g. caller VA 0xf70403d4, 0xf70403f0
+[2 refs] rgUpdtDistance__FP11LatLong_PossliiP12RouteSection
+    e.g. caller VA 0xf70403d8, 0xf7040428
+[2 refs] __dl__43CfcJourneyModelJourneysChangedLi]
+    e.g. caller VA 0xf7040438, 0xf7040448
+[2 refs] __tf10RouteProxy
+    e.g. caller VA 0xf7040480, 0xf7040490
+[2 refs] __vd__34CfcRouteÚ
+    e.g. caller VA 0xf70404f4, 0xf7040520
+[2 refs] processMessage__C21CfcJourneyManagerStubRC17CfcMsgBaseMessage
+    e.g. caller VA 0xf7040590, 0xf70405a0
+[2 refs] mv_convert_angle_rb__FPs
+    e.g. caller VA 0xf70405d8, 0xf7040610
+[2 refs] __tf20MapRenderBlockedRoad
+    e.g. caller VA 0xf7040624, 0xf704062c
+[2 refs] __dl__32CfcMediaInfoChangedListenerProxyPvUi
+    e.g. caller VA 0xf7040658, 0xf7040680
+[2 refs] __dl__71p
+    e.g. caller VA 0xf7040690, 0xf70406d0
+[2 refs] __vn__39CfcEdbSongTaggingServiceInterfaceFutureUi
+    e.g. caller VA 0xf7040740, 0xf7040760
+[2 refs] __tfQ226CfcCorridorServicePortType22ResponseMessageFactory
+    e.g. caller VA 0xf70407c0, 0xf70407d0
+[2 refs] getCountOfMessages__C26CfcMsgSystemMessageFactory
+    e.g. caller VA 0xf7040814, 0xf7040818
+[2 refs] releaseRef__13RouteManeuver
+    e.g. caller VA 0xf7040844, 0xf704084c
+[2 refs] prepareResult__32CfcGuidanceDisplayLanguageFuture
+    e.g. caller VA 0xf7040914, 0xf7040940
+[2 refs] getIntersectionRecords__28CfcPhonemeDataRetrieverProxyPt17CfcUtilFixedArray1Zi
+    e.g. caller VA 0xf7040934, 0xf7040960
+[2 refs] removeShapepointObjects__9MDCacheTIRC16MDCacheTIMessage
+    e.g. caller VA 0xf7040974, 0xf7040994
+[2 refs] getOtherRASeg__FG5VNodeG4vsegP4vsegP5VNodei
+    e.g. caller VA 0xf70409b0, 0xf70409c0
+[2 refs] writeFloat__16CfcIoBinaryCodecR13CfcUtilBufferf
+    e.g. caller VA 0xf70409e0, 0xf70409f0
+[2 refs] oslib_sharedmemory_AddToList__FRC25OSLIB_SHAREDMEMORY_HANDLE
+    e.g. caller VA 0xf7040a64, 0xf7040a88
+[2 refs] getSatelliteImagesServerAddressF__24CfcMapConfigurationProxy
+    e.g. caller VA 0xf7040a98, 0xf7040ac0
+[2 refs] addFlowData__24CfcMapConfigurationProxyPt17CfcUtilFixedArray1ZP28CfcTypeMapTrafficInformation
+    e.g. caller VA 0xf7040b40, 0xf7040b60
+[2 refs] __vd__32CfcGuidanceSentenceChangedAspectPvUip
+    e.g. caller VA 0xf7040b80, 0xf7040ba0
+[2 refs] setRectangle__14ManeuverMapperP14Mv_Info_StructP36CfcTypeManeuverDescriptionRoundabout
+    e.g. caller VA 0xf7040bc4, 0xf7040be0
+[2 refs] _vt$29ConfigurationServiceModelImpl$26CfcMdlModelObjectInterface
+    e.g. caller VA 0xf7040c34, 0xf7040c38
+[2 refs] ExecuteTmcWithNLocations__14CFlowTmcWorkerP19tmcExpandExtentIn_tP12tmcMsgData_tUsP20tmcExpandExtentOut_tPcP29MDCacheFlowMultiUpdateMessage
+    e.g. caller VA 0xf7040c58, 0xf7040ca8
+[2 refs] decode__26CfcMsgConnectionAckMessageR19CfcIoCodecInterfaceR1³
+    e.g. caller VA 0xf7040c8c, 0xf7040cc8
+[2 refs] checkoutParcelRadarImage__8MapCacheP19MapParcelRadarImage
+    e.g. caller VA 0xf7040cf0, 0xf7040d30
+[2 refs] getResult__C33CfcLocationSpellerInterfaceFuture
+    e.g. caller VA 0xf7040de4, 0xf7040e00
+[2 refs] setupWeatherPartitionVisibility__16MDSiriusDatabase
+    e.g. caller VA 0xf7040e10, 0xf7040e20
+[2 refs] s_SortListsByLength__22MapLoaderJobMP0NamesCTPvT1
+    e.g. caller VA 0xf7040e30, 0xf7040e40
+[2 refs] SwitchApplicationsToNoDBAL__13cMediaWrapper
+    e.g. caller VA 0xf7040e74, 0xf7040e90
+[2 refs] getMediaModel__20CfcMediaManagerProxy
+    e.g. caller VA 0xf7040e78, 0xf7040ec8
+[2 refs] createEventMessage__C36CfcAlternativeAvailableListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecIv
+    e.g. caller VA 0xf7040ea4, 0xf7040eac
+[2 refs] __vd__21CfcCtrlControllerStubPvUò
+    e.g. caller VA 0xf7040ed8, 0xf7040ee8
+[2 refs] drawRoadLabelIcon__14MapIconManagerRC8MapPointib
+    e.g. caller VA 0xf7040f64, 0xf7040f80
+[2 refs] initializePartlyDatabase__14CArr_DYNA_Main
+    e.g. caller VA 0xf7041004, 0xf7041030
+[2 refs] setStyle__22CfcTypeMapWaypointTourQ225CfcTypeMapRouteAppearance19Map
+    e.g. caller VA 0xf7041010, 0xf7041020
+[2 refs] processMessage__C32CfcConfigurationServiceModelStubRC17CfcMsgBaseMessage
+    e.g. caller VA 0xf7041050, 0xf7041060
+[2 refs] getEstimatedSegmentCount__7DYNA_tiUi
+    e.g. caller VA 0xf70410a0, 0xf70410a8
+[2 refs] toString__13ObjectFactoryP17CfcTypeCoordinate
+    e.g. caller VA 0xf70429c8, 0xf7042acc
+[2 refs] setDirectionToFinalStageý
+    e.g. caller VA 0xf7043648, 0xf704cb20
+[2 refs] AddRangesSFeet__13LanguageTableUiP15NodeRangeEntity
+    e.g. caller VA 0xf7047ae4, 0xf7047b04
+[2 refs] setDijkstra__16RouteCalculationb
+    e.g. caller VA 0xf7055c94, 0xf7055ca8
+[2 refs] addDatabase__16DatabaseListImplG9CfcStringT1Î
+    e.g. caller VA 0xf70560d8, 0xf70560f0
+[2 refs] clear__Q34edal13CScriptRunner16CommandIndexList
+    e.g. caller VA 0xf7056310, 0xf705631c
+[2 refs] _vt$20CArr_DataServiceTask$30CfcUtilAspectListenerInterface
+    e.g. caller VA 0xf705d15c, 0xf705d464
+[2 refs] __tf32MDGraphicsFrontPipLineRasterizer
+    e.g. caller VA 0xf7067d08, 0xf7067d3c
+[2 refs] __vd__Q24edal18CConnectionFactoryPvUi
+    e.g. caller VA 0xf7069624, 0xf70696f0
+[2 refs] processIsGuidanceModeReq__C22CfcGuidanceManagerStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf706bf54, 0xf706c09c
+[2 refs] GetRangeAsString__CQ29MapConfig18ConfigIntegerArray
+    e.g. caller VA 0xf7075f10, 0xf70764ac
+[2 refs] __29MapCache
+    e.g. caller VA 0xf707a6a8, 0xf707a6b4
+[2 refs] _vt$35CfcBlockingDescriptionListenerProxy
+    e.g. caller VA 0xf707e36c, 0xf707e3b0
+[2 refs] getPossibleCharacters__23DestinationInputSessionQ216
+    e.g. caller VA 0xf7080738, 0xf7080740
+[2 refs] getRouteSectionDetourId__C22COCO_RoutePathObjectId
+    e.g. caller VA 0xf7084764, 0xf70849e4
+[2 refs] markForUpdate__21MDParcelWeatherShapes15MAP_PARCELSTATE
+    e.g. caller VA 0xf7088184, 0xf70882a8
+[2 refs] createEventMessage__C46CfcRoadwayBlockingCalculationDoneListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecInterface
+    e.g. caller VA 0xf709ac1c, 0xf709ac2c
+[2 refs] requestSentences_maneuver__20GuidanceVoiceManagerR23GVM_SentenceDetailsInfo17DetailedChimeAreabR17DetailedChimeArea
+    e.g. caller VA 0xf709ccd8, 0xf709e354
+[2 refs] __vn__9RouteImplUi
+    e.g. caller VA 0xf709ecc0, 0xf70a07e4
+[2 refs] DrawFeatures__8MapCacheR16ParcelPercentageP15MapRendererBase
+    e.g. caller VA 0xf70a2f3c, 0xf70a3008
+[2 refs] getSchemaVersion__33CfcTypePredefinedStatementVersion
+    e.g. caller VA 0xf70a4ddc, 0xf70a66c4
+[2 refs] setResult__26CfcMediaNavMediaTypeFutureQ219CfcTypeNavMediaType13NavMediaType_
+    e.g. caller VA 0xf70aa9bc, 0xf70aaae0
+[2 refs] drawStorms__Q220MDCacheWeatherShapes18StormFeatureVectorP15MapRendererBaseUl
+    e.g. caller VA 0xf70aab54, 0xf70aac7c
+[2 refs] setLongitude__36CfcTypeDeadReckoningDetailedPositiond
+    e.g. caller VA 0xf70aaee0, 0xf70ab540
+[2 refs] __dl__19CfcCtrlStringFuturePvUi
+    e.g. caller VA 0xf70ab2c0, 0xf70ab35c
+[2 refs] __nw__12CfcNetSocketUi
+    e.g. caller VA 0xf70ab63c, 0xf70ab880
+[2 refs] getManeuver__21VpSimEventAddManeuver
+    e.g. caller VA 0xf70ab658, 0xf70ab7b4
+[2 refs] _$_26CfcReflGlobalObjectFactory
+    e.g. caller VA 0xf70b3efc, 0xf70b3f00
+[2 refs] __tf18CfcMdlListenerTask
+    e.g. caller VA 0xf70b7444, 0xf70b81bc
+[2 refs] MAPR_main__Fiiiiiiiiii
+    e.g. caller VA 0xf70be6a8, 0xf70c19cc
+[2 refs] getCertainty_heading_weight__23CfcTypePossibleLocation
+    e.g. caller VA 0xf70bf01c, 0xf70c2704
+[2 refs] getId__C44CfcAspectPositioningDiagnosisDataUpdateEvent
+    e.g. caller VA 0xf70c011c, 0xf70c399c
+[2 refs] naviLoaderoslib_ReadConfig
+    e.g. caller VA 0xf70cdd64, 0xf70d27ec
+[2 refs] writeEndianMode__20CfcIoBinaryUcs2CodecR13CfcUtilBuffer
+    e.g. caller VA 0xf70e1d90, 0xf70e1e28
+[2 refs] _vt$30CfcLocationLocationStateFutureâ
+    e.g. caller VA 0xf70efe80, 0xf70f18d4
+[2 refs] getMapType__11MapViewImpl
+    e.g. caller VA 0xf70f53dc, 0xf7108a90
+[2 refs] getRefCount__C13MDEDMDatabase
+    e.g. caller VA 0xf70f5a98, 0xf7108dc0
+[2 refs] __dl__33CfcLocationValidationResultFuturePvUi
+    e.g. caller VA 0xf70f9670, 0xf7109820
+[2 refs] setCount__23CfcTypeLocationInfoLists
+    e.g. caller VA 0xf70fb214, 0xf70fcef0
+[2 refs] start__10MapFlymodeQ210MapFlymode11FlymodeTypeP9RouteImplRCQ
+    e.g. caller VA 0xf70fea04, 0xf710a5cc
+[2 refs] setDownloadEndTimeToNow__15DownloadRequest
+    e.g. caller VA 0xf7101790, 0xf710a0c8
+[1 refs] navidbgactivateas
+    e.g. caller VA 0xf6af22fc
+[1 refs] __dl__38CfcDisplayLanguageChangedListenerProxyPv
+    e.g. caller VA 0xf6af251c
+[1 refs] GetBoundingGeoRect__C13MapController
+    e.g. caller VA 0xf6af29f0
+[1 refs] __nw__33CfcAspectAllBlockingsInvalidEventUi
+    e.g. caller VA 0xf6af8050
+[1 refs] __dl__30CfcRoadwayBlockingManagerProxyPvUi
+    e.g. caller VA 0xf6afc1b8
+[1 refs] __dl__20CfcJourneyModelProxyPvUi
+    e.g. caller VA 0xf6afc1bc
+[1 refs] getPOIAlongGuidedRoute__8MapRouteiii
+    e.g. caller VA 0xf6afe8b8
+[1 refs] getCountOfMessages__CQ234CfcExtensionsDatabaseModelPortType22ResponseMessageFactory
+    e.g. caller VA 0xf6afe98c
+[1 refs] _22CfcMapPOIRequestAspect$ID
+    e.g. caller VA 0xf6afe9e4
+[1 refs] _25CfcNetMemorySelectorGroup$POLL_INTERVAL
+    e.g. caller VA 0xf6afea6c
+[1 refs] __tf31MapIntersectionZoomEventHandler
+    e.g. caller VA 0xf6afeb18
+[1 refs] calculateRoutes__11JourneyImplib
+    e.g. caller VA 0xf6afeb6c
+[1 refs] vp_create_pattern_path__
+    e.g. caller VA 0xf6afebd8
+[1 refs] __vn__33CfcTypePredefinedStatementVersionUi
+    e.g. caller VA 0xf6afec64
+[1 refs] __dl__35CfcAspectGuidanceActiveChangedEventPv
+    e.g. caller VA 0xf6afecd8
+[1 refs] getTilesExpected__CQ215MapLoaderJobEDB19ProductInfoReceiver
+    e.g. caller VA 0xf6aff824
+[1 refs] __as__23CfcTypeLocationInfoListRC23CfcTypeLocationInfoList
+    e.g. caller VA 0xf6affacc
+[1 refs] __24CfcTypeStreetAddressTypeRC24
+    e.g. caller VA 0xf6affb70
+[1 refs] findClosestHouseNumber__27DestinationInputHouseNumberiii
+    e.g. caller VA 0xf6affc4c
+[1 refs] __dl__Q215MapLoaderJobEDB28StormPositionDetailsReceiverPvUi
+    e.g. caller VA 0xf6affcac
+[1 refs] getSystemName__2}
+    e.g. caller VA 0xf6affd7c
+[1 refs] getSequenceStartMarker__C12MDCacheTIJamUiR8MapPointRUiN23
+    e.g. caller VA 0xf6afffe4
+[1 refs] __10XMLHandlerP13LanguageTable
+    e.g. caller VA 0xf6b00104
+[1 refs] getRequestId__30CfcAspectDatabaseReleasedEvent
+    e.g. caller VA 0xf6b0016c
+[1 refs] __dl__25CfcAspectExecuteDoneEventPv
+    e.g. caller VA 0xf6b001e8
+[1 refs] getRouteStart__C8MapRouteP9RouteImplP8MapPointPiN23
+    e.g. caller VA 0xf6b00414
+[1 refs] precache__22RouteCalculatorManager
+    e.g. caller VA 0xf6b0051c
+[1 refs] __nw__Q24edal18CSqlBasedStatementUi
+    e.g. caller VA 0xf6b1f0a0
+[1 refs] getHandle__19CfcNetMemoryChannel
+    e.g. caller VA 0xf6b1f4a0
+[1 refs] GetLastPoint__14VdPathRecorderP8MapPoint
+    e.g. caller VA 0xf6b1f504
+[1 refs] getDisplayLanguage__33CfcConfigurationServiceModelProxy
+    e.g. caller VA 0xf6b1f5cc
+[1 refs] __18CfcTypeRouteOptionRC18CfcTypeRouteOption
+    e.g. caller VA 0xf6b1fd6c
+[1 refs] __dl__14CfcTypeGpsTimePvUi
+    e.g. caller VA 0xf6b2289c
+[1 refs] mv_keep_arm_in_threshold__Fii
+    e.g. caller VA 0xf6b238ac
+[1 refs] variableToString__Q24edal18PredStDebuggerImplPQ24edal16CVariableStorageQ24edal14scriptlet_typelR9CfcStringRPCc
+    e.g. caller VA 0xf6b24870
+[1 refs] flowTmcGetLinkSegment__C8CFlowTmc
+    e.g. caller VA 0xf6b2553c
+[1 refs] flush__16OslibHttpWrite_c
+    e.g. caller VA 0xf6b25628
+[1 refs] _30CfcTypeTrafficSituationDetails$OBJECT_ID
+    e.g. caller VA 0xf6b26ce8
+[1 refs] writeIsNull__20CfcIoBinaryUcs2CodecRv
+    e.g. caller VA 0xf6b2748c
+[1 refs] GetNewCyclicCounter__21NavGraphSyncGenerator
+    e.g. caller VA 0xf6b285f0
+[1 refs] _21CfcNavServicePortType$CORRECTION_VERSION
+    e.g. caller VA 0xf6b2a564
+[1 refs] __cl__16CfcGDictIterator
+    e.g. caller VA 0xf6b2a7a4
+[1 refs] __tf29ManeuverGeneratorManagerProxy
+    e.g. caller VA 0xf6b42730
+[1 refs] rightJustify__C9CfcStringUiG7CfcCharb
+    e.g. caller VA 0xf6b430dc
+[1 refs] prepareDynamicCostSegments__15CArr_DYNA_costsbT1Q233CfcTypeRoutePathCalculationReason27R
+    e.g. caller VA 0xf6b43154
+[1 refs] _vt$32MDGraphicsFrontPipLineRasterizer
+    e.g. caller VA 0xf6b43268
+[1 refs] __tfQ215MapLoaderJobEDB16TileInitReceiver
+    e.g. caller VA 0xf6b432d0
+[1 refs] s_DeInit__29ConfigurationServiceModelImpl
+    e.g. caller VA 0xf6b43340
+[1 refs] setCurrentSectionId__19GuidanceManagerImpli
+    e.g. caller VA 0xf6b4339c
+[1 refs] __vd__25CfcMsgServicePointFactoryPv
+    e.g. caller VA 0xf6b43788
+[1 refs] getCount__39CfcAspectDatabaseListStatusChangedEvent
+    e.g. caller VA 0xf6b43804
+[1 refs] ProcessingInstructionHandler__17CfcXmlExpatParserPvPCcT2
+    e.g. caller VA 0xf6b43c38
+[1 refs] MOSTGENNAV_version
+    e.g. caller VA 0xf6b43cac
+[1 refs] mr_direct_blt
+    e.g. caller VA 0xf6b43f50
+[1 refs] __vn__13CFlowTmcStoreUi
+    e.g. caller VA 0xf6b43fdc
+[1 refs] _vt$Q226CfcLocationManagerPortType21RequestMessageFactory
+    e.g. caller VA 0xf6b440a8
+[1 refs] __tf64CfcJourneyModelCancelSynchronisationForRouteSectionChangedAspect
+    e.g. caller VA 0xf6b4415c
+[1 refs] __dl__19NavMediaManagerImplPvUi
+    e.g. caller VA 0xf6b58de0
+[1 refs] incElemCnt__16DYNA_SegmentList
+    e.g. caller VA 0xf6b75f8c
+[1 refs] _13PhonemeMemory$PHONEME_MEM_VERSION
+    e.g. caller VA 0xf6b7835c
+[1 refs] calcDistBetweenStages__19GuidanceManagerImplP12CfcTypeStageT1
+    e.g. caller VA 0xf6b78594
+[1 refs] __tf19CfcDatabaseListStub
+    e.g. caller VA 0xf6b785ec
+[1 refs] gu_distance_rad_m_with_delta__FPC12position_dblT0PdN22
+    e.g. caller VA 0xf6b7866c
+[1 refs] __19MapParcelRadarImageRC12MapParcelKey
+    e.g. caller VA 0xf6b78df4
+[1 refs] __as__28CfcTypeManeuverStreetNameSetRC28
+    e.g. caller VA 0xf6b79b64
+[1 refs] getJourneyDescription__15CfcJourneyProxy
+    e.g. caller VA 0xf6b79db8
+[1 refs] getTypeDescriptor__C28CfcTypeTiLocationDescription
+    e.g. caller VA 0xf6b7bce8
+[1 refs] MostGenNav_SendErrorMsg
+    e.g. caller VA 0xf6b7f7e0
+[1 refs] _32CfcTypeRoadClassStatisticSummary$OBJECT_ID
+    e.g. caller VA 0xf6b83338
+[1 refs] next__8CfcGList
+    e.g. caller VA 0xf6b8387c
+[1 refs] thinoutRecursive__21MDCacheThinoutMachineRiUiUi
+    e.g. caller VA 0xf6b86a0c
+[1 refs] calc_pos_on_segment__FP8positionT0llT0i
+    e.g. caller VA 0xf6c351e4
+[1 refs] __dl__11MapRendererPv
+    e.g. caller VA 0xf6c35614
+[1 refs] setImageMap__24CfcMapConfigurationProxyG9CfcStringP14CfcTypePolygon
+    e.g. caller VA 0xf6c35e64
+[1 refs] PreMount__6Volume
+    e.g. caller VA 0xf6c360d0
+[1 refs] fireResultAvailable__27CfcPositioningGpsTime"
+    e.g. caller VA 0xf6c361e8
+[1 refs] _$_22CfcAspectMapDrawnEvent
+    e.g. caller VA 0xf6c36508
+[1 refs] createMessage__CQ223CfcSpellerModelPortType22ResponseMessageFactoryi
+    e.g. caller VA 0xf6c3652c
+[1 refs] _vt$28TrafficAssessmentManagerImpl$17CfcMdlModelObject
+    e.g. caller VA 0xf6c37430
+[1 refs] vp_check_positioning_continuity__FP17vp_in_dr_pos_dataPll
+    e.g. caller VA 0xf6c37534
+[1 refs] __vd__8CFlowTmcPv
+    e.g. caller VA 0xf6c375a0
+[1 refs] __31CfcAspectDatabaseInstalledEvent
+    e.g. caller VA 0xf6c37cd8
+[1 refs] _$_24ManeuverGeneratorManager
+    e.g. caller VA 0xf6c37d80
+[1 refs] sqlite3_value_bytes16
+    e.g. caller VA 0xf6c37fdc
+[1 refs] mr_label_config
+    e.g. caller VA 0xf6c3806c
+[1 refs] __as__22CfcTypeMapVIPIconImageRC22CfcTypeMapVIPIconImageD
+    e.g. caller VA 0xf6c380c4
+[1 refs] MWOutputDPUEncoder_Internal_encodeFrameBodyBytes
+    e.g. caller VA 0xf6c380d4
+[1 refs] UsingDVD__13cMediaWrapperGQ213cMediaWrapper10MW_MESSAGE
+    e.g. caller VA 0xf6c38504
+[1 refs] retrieveAndReleaseInternalBuffer__15CfcEntityHelperP15CfcEntityWriterPUl
+    e.g. caller VA 0xf6c38d58
+[1 refs] GetTransferBuffer__17MapCTLabelCreatorPP9MapPointFPi
+    e.g. caller VA 0xf6c38e20
+[1 refs] fillRaExit__FR6RaExitR5VNodeR4vsegUlUlUlUli
+    e.g. caller VA 0xf6c39088
+[1 refs] GetPixelQuantification__C15ViewportReducerQ215ViewportReducer10Resolutionii
+    e.g. caller VA 0xf6c395f4
+[1 refs] getToSegment__31CfcTypeGuidanceJunctionViewInfo
+    e.g. caller VA 0xf6c39c70
+[1 refs] __vd__32CfcRouteRouteInfoInterfaceFuturePvUi
+    e.g. caller VA 0xf6c3a2e0
+[1 refs] __dl__Q25POIAR22RequestForCloseCommandPvUi
+    e.g. caller VA 0xf6c3a440
+[1 refs] _$_15CFlowTmcWrapperÈ
+    e.g. caller VA 0xf6c3a484
+[1 refs] TestVehicleMove__6MapAPIii
+    e.g. caller VA 0xf6c3a684
+[1 refs] count__C12MergedValues
+    e.g. caller VA 0xf6c3a96c
+[1 refs] __tf33CfcMapMapVehicleSymbolStyleFuture
+    e.g. caller VA 0xf6c3abe4
+[1 refs] getManeuverEndNodeIndex__13RouteManeuveriPi
+    e.g. caller VA 0xf6c3b098
+[1 refs] createListenerMessagingProxy__C22CfcMapViewStatusAspectP15CfcMdlModelTaskii
+    e.g. caller VA 0xf6c3b288
+[1 refs] __dl__38PositioningSimulationGuidedRouteGetterPvUi
+    e.g. caller VA 0xf6c3b69c
+[1 refs] __vd__21CfcTypeStageDistancesPvUi
+    e.g. caller VA 0xf6c3b8b0
+[1 refs] getPointerToRootEntity__C9CfcEntityPUl
+    e.g. caller VA 0xf6c3b8b8
+[1 refs] __vd__20CfcTypeVadasOpOrTimePvUi
+    e.g. caller VA 0xf6c3bb60
+[1 refs] _vt$9Adas_Sink
+    e.g. caller VA 0xf6c3be64
+[1 refs] dumpStatistics__Q26DyCoDB19DyCoRcGridHashTable
+    e.g. caller VA 0xf6c3be88
+[1 refs] _vt$Q25POIAR22RequestForCloseCommand
+    e.g. caller VA 0xf6c3c080
+[1 refs] getCumulationFlag__9MapLoader
+    e.g. caller VA 0xf6c3c354
+[1 refs] _$_15CfcMapViewProxyÂ
+    e.g. caller VA 0xf6c3c594
+[1 refs] __vd__26CfcTypeMapTIOnRouteDetailsPv
+    e.g. caller VA 0xf6c3c71c
+[1 refs] _$_23GuidanceVoiceIPDHandler
+    e.g. caller VA 0xf6c3c7cc
+[1 refs] getScale__11MapViewImpl
+    e.g. caller VA 0xf6c3ca30
+[1 refs] sendPSDSystemData__7PSD_lowR11PSD_Message
+    e.g. caller VA 0xf6c3cb80
+[1 refs] _14CfcTypeSegment$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf6c3d97c
+[1 refs] createEvent__C21CfcUÎ
+    e.g. caller VA 0xf6c3e650
+[1 refs] __aad__11CfcBitArrayRC11CfcBitArray
+    e.g. caller VA 0xf6c3e8a8
+[1 refs] mv_find_mnvr_point_for_keep_mnvr__Fv
+    e.g. caller VA 0xf6c3f1e0
+[1 refs] __dl__16CfcCtrlIntFu+
+    e.g. caller VA 0xf6c3f2bc
+[1 refs] processGetCenterPositionReq__C14CfcMapViewStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf6c3f2f4
+[1 refs] __tf26MDCacheParcelSpanContainer
+    e.g. caller VA 0xf6c3f394
+[1 refs] _vt$16CfcMdlModelProxy
+    e.g. caller VA 0xf6c3f540
+[1 refs] __vd__24CfcTypeStreetListSummaryÖ
+    e.g. caller VA 0xf6c3fd38
+[1 refs] GenerateAndAddEHDatagramSync__15EHDatagramQueue
+    e.g. caller VA 0xf6c4382c
+[1 refs] __dl__16CfcMediaMdlProxyPv
+    e.g. caller VA 0xf6c449bc
+[1 refs] __vd__17CfcMediaModelStubPvUi
+    e.g. caller VA 0xf6c44bd0
+[1 refs] __dl__31CfcRouteStreetListSummaryFuturePvUi
+    e.g. caller VA 0xf6c46dbc
+[1 refs] wg_pause
+    e.g. caller VA 0xf6c47cd8
+[1 refs] oslib_sendto
+    e.g. caller VA 0xf6c47e0c
+[1 refs] _31CfcAspectDatabaseInstalledEvent$ID
+    e.g. caller VA 0xf6c488a0
+[1 refs] __dl__27ModNavEndPointMapperFactoryPvUi
+    e.g. caller VA 0xf6c48ebc
+[1 refs] __tf18CArr_SmallAdasTask.
+    e.g. caller VA 0xf6c4a3ec
+[1 refs] __dl__24CfcRequestFinishedAspectÄ
+    e.g. caller VA 0xf6c4aca8
+[1 refs] GetEndpointMatrixElem__13CArr_TaskBaseUiUi
+    e.g. caller VA 0xf6c4b220
+[1 refs] stop__9VpApi2Sim
+    e.g. caller VA 0xf6c4cce0
+[1 refs] NextMapPosition__6MapAPIj
+    e.g. caller VA 0xf6c4dee0
+[1 refs] _$_21CfcGuidanceVoidFuture
+    e.g. caller VA 0xf6c4e330
+[1 refs] __vn__26CfcPositioningManagerProxyUi
+    e.g. caller VA 0xf6c4f354
+[1 refs] __vd__13CfcTypeCirclePv
+    e.g. caller VA 0xf6c4f70c
+[1 refs] DrawPolygon__25MapGraphicsUGLCoralPBatchPC8MapPointiÆ
+    e.g. caller VA 0xf6c4fb54
+[1 refs] simDvdReadError__13cMediaWrapperr
+    e.g. caller VA 0xf6c50268
+[1 refs] __dl__18CfcMdlListenerTaskPvUi
+    e.g. caller VA 0xf6c50b88
+[1 refs] __tf31MapObjectPickerBlockingSegments
+    e.g. caller VA 0xf6c50ebc
+[1 refs] setCopyrightInfos__18HttpResponseHeaderPt17CfcUtilFixedArray1Z9CfcString¨
+    e.g. caller VA 0xf6c5177c
+[1 refs] _vt$34CfcTypeManeuverDescriptionMotorway
+    e.g. caller VA 0xf6c51c88
+[1 refs] rotateF_î
+    e.g. caller VA 0xf6c52114
+[1 refs] setSelectableCharacters__17CfcTypePlaceStateG9CfcString
+    e.g. caller VA 0xf6c52124
+[1 refs] _$_37CfcAspectConnectionStatusChangedEvent
+    e.g. caller VA 0xf6c5216c
+[1 refs] __17CArr_TimerMessage
+    e.g. caller VA 0xf6c56510
+[1 refs] rg_set_offset_for_maneuver_generation__FP9Mv_StatusiiP12RouteSection
+    e.g. caller VA 0xf6c58b04
+[1 refs] __dl__15MDHTMLDebugSinkPvUi
+    e.g. caller VA 0xf6c603fc
+[1 refs] setPitch_accuracy__36CfcTypeDeadReckoningDetailedPositionf
+    e.g. caller VA 0xf6c60e8c
+[1 refs] GetDataSourceType__6Volume
+    e.g. caller VA 0xf6c62684
+[1 refs] __dl__29CfcPositioningSimulationProxyPv
+    e.g. caller VA 0xf6c62ec8
+[1 refs] _vt$11SpellerImpl$19CfcSpellerInterface
+    e.g. caller VA 0xf6c62f84
+[1 refs] __21MDCacheThinoutMachine
+    e.g. caller VA 0xf6c6a160
+[1 refs] __18MDCacheTIIconRTree
+    e.g. caller VA 0xf6c6b70c
+[1 refs] _$_28CfcTypeRoadwayBlockingStatus
+    e.g. caller VA 0xf6c6c1a4
+[1 refs] _29CfcTypeNavMediaUpdateProgress$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf6c6c278
+[1 refs] getTypeDescriptor__C24CfcTypePOIIconDescriptor
+    e.g. caller VA 0xf6c6ce70
+[1 refs] __dl__39CfcGpsTrackingStatusChangedListenerStubPv
+    e.g. caller VA 0xf6c6ce94
+[1 refs] getListOfPossibilities__23DestinationInputSessionQ216CfcTypePlaceType10PlaceType_iiQ222CfcTypeTranslationType16TranslationType_
+    e.g. caller VA 0xf6c6dbcc
+[1 refs] cleanupVariables__27CArr_VehiclePositioningMain
+    e.g. caller VA 0xf6c6dc5c
+[1 refs] processValidateLocationReq__C22CfcLocationMaQ
+    e.g. caller VA 0xf6c6e16c
+[1 refs] getGpsPosition__19CfcPositioningProxy
+    e.g. caller VA 0xf6c6f214
+[1 refs] _vt$49CfcTrafficassessmentTrafficAssessmentResultFuture
+    e.g. caller VA 0xf6c6f854
+[1 refs] mv_sign__FP5VNodeiP4vseg9MvSignDirPcT4P9CfcStringPb
+    e.g. caller VA 0xf6c6fca4
+[1 refs] _vt$46CfcAspectPoiAlongRouteSearchStatusChangedEvent
+    e.g. caller VA 0xf6c702c0
+[1 refs] __vn__Q215MapLoaderJobEDB25ShapesInRectangleReceiverUi
+    e.g. caller VA 0xf6c702f0
+[1 refs] IsValid__13AdasSpeedTimeG13VAdasOpOrTimeG15TMPH_timeStruct
+    e.g. caller VA 0xf6c70a54
+[1 refs] _$_30CfcRoadwayBlockingManagerProxy
+    e.g. caller VA 0xf6c71200
+[1 refs] __vd__20CfcMsgDirectEndPointPv
+    e.g. caller VA 0xf6c713bc
+[1 refs] __tf21CfcIoHttpOutputStream
+    e.g. caller VA 0xf6c71744
+[1 refs] getCurrentCacOptPreIaDist__19GuidanceVoiceConfig8
+    e.g. caller VA 0xf6c7188c
+[1 refs] createEventMessage__C34CfcMapMatchingSegmentListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecInterface
+    e.g. caller VA 0xf6c719a8
+[1 refs] setCancelTrack__8VpToggleP10all_tracks
+    e.g. caller VA 0xf6c71ff8
+[1 refs] __nw__13FileTypeTableUi
+    e.g. caller VA 0xf6c71ffc
+[1 refs] getPosition_accuracy__26CfcTypeGpsDetailedPoì
+    e.g. caller VA 0xf6c720e0
+[1 refs] StartElementHandler__17CfcXmlExpatParserPvPCcPPCc
+    e.g. caller VA 0xf6c722a4
+[1 refs] __tf9Adas_Sink
+    e.g. caller VA 0xf6c72838
+[1 refs] rg_cap_zero_dist_reach_mnvr__Fv
+    e.g. caller VA 0xf6c72e78
+[1 refs] __tf23CfcMediaManagerPortType
+    e.g. caller VA 0xf6c72fe0
+[1 refs] sqlite3_overload_function
+    e.g. caller VA 0xf6c72fe4
+[1 refs] _41CfcAspect
+    e.g. caller VA 0xf6c73278
+[1 refs] validateBranchByFreewayIntersection__FiR13CfcStringListT1RiPcT3
+    e.g. caller VA 0xf6c732e8
+[1 refs] __nw__8RCConfigUi
+    e.g. caller VA 0xf6c73fd8
+[1 refs] _37CfcTypeManeuverDescriptionDestination$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf6c7461c
+[1 refs] _vt$27CfcSelectMediaListenerProxy
+    e.g. caller VA 0xf6c74ae8
+[1 refs] __tf21CfcTypeVAdasTimeStart
+    e.g. caller VA 0xf6c74aec
+[1 refs] __nw__15DYNA_segListTmcU
+    e.g. caller VA 0xf6c74cec
+[1 refs] setCityName__22CfcTypeStreetListEntryG9CfcString
+    e.g. caller VA 0xf6c74f50
+[1 refs] __vd__50CfcPositioningPositioningSimulationStateTypeFuturePv
+    e.g. caller VA 0xf6c74f70
+[1 refs] isExitBranchSupportedFor__19GuidanceVoiceConfigQ219GuidanceVoiceConfig9ChimeArea
+    e.g. caller VA 0xf6c7512c
+[1 refs] _17CÞ
+    e.g. caller VA 0xf6c75718
+[1 refs] _30CfcGuidanceActiveChangedAspect$ID2
+    e.g. caller VA 0xf6c75968
+[1 refs] createPredefinedStatement__14ConnectionImplG9CfcStringbP29Pr
+    e.g. caller VA 0xf6c75b20
+[1 refs] __13CFlowSegBlock
+    e.g. caller VA 0xf6c76418
+[1 refs] __16RCMViaPointTable
+    e.g. caller VA 0xf6c76b30
+[1 refs] __nw__8StubSegsUi
+    e.g. caller VA 0xf6c76e2c
+[1 refs] __Q23EDM14ExecuteCommandP23PredefinedStatementImplPPQ24edal20IPreDefý
+    e.g. caller VA 0xf6c7749c
+[1 refs] checkOffroadWaypointArea__19GuidanceManagerImpl
+    e.g. caller VA 0xf6c775f4
+[1 refs] mv_version__FPc
+    e.g. caller VA 0xf6c775f8
+[1 refs] gu_memset_fast__FPviUi
+    e.g. caller VA 0xf6c776c8
+[1 refs] getLength__22CfcTypeStreetListEntry
+    e.g. caller VA 0xf6c77c48
+[1 refs] __dl__8RCResultPvUi
+    e.g. caller VA 0xf6c77c4c
+[1 refs] processShowVIPSymbolsReq__C23CfcMapConfigurationStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf6c7801c
+[1 refs] __dl__19ModelObjectMapEntryPv
+    e.g. caller VA 0xf6c78180
+[1 refs] IsInitialized__15MDPOIController
+    e.g. caller VA 0xf6c78c18
+[1 refs] __9MDCacheTI
+    e.g. caller VA 0xf6c78ecc
+[1 refs] setStatusManeuverList__12RouteSectionQ225CfcTypeStatusManeuverList19
+    e.g. caller VA 0xf6c79e6c
+[1 refs] __dl__17CfcTypePhonemeKeyPv
+    e.g. caller VA 0xf6c7d74c
+[1 refs] __22MapLoaderJobWeatherPOIii
+    e.g. caller VA 0xf6c7d768
+[1 refs] __vd__34CfcDatabaseListStatusListenerProxyPv
+    e.g. caller VA 0xf6c7e5a8
+[1 refs] __vn__25CfcMsgNetworkServicePointUi
+    e.g. caller VA 0xf6c7ef7c
+[1 refs] createNodeRecursive__12MDCacheTIJamP21MapCacheMemoryManagerR22MapParcelPointIteratorUlUl
+    e.g. caller VA 0xf6c7f1f4
+[1 refs] getCountriesByIdList__28CfcPhonemeDataRetrieverProxyQ225CfcTypeImplementationType19I
+    e.g. caller VA 0xf6c7f710
+[1 refs] RemoveCorridorParcelsF__16CfcCorridorProxyP25CfcTypeCorridorParcelList
+    e.g. caller VA 0xf6c7fd80
+[1 refs] blockArea__26RoadwayBlockingManagerImplP16CfcTypeRectangle
+    e.g. caller VA 0xf6c7fee4
+[1 refs] print_vp_position__FP16vehicle_location
+    e.g. caller VA 0xf6c7ff40
+[1 refs] isGuidanceStatusStageReachedAreaChanged__24CfcTypeGu
+    e.g. caller VA 0xf6c801d0
+[1 refs] __tf14SegmentBlocker
+    e.g. caller VA 0xf6c803c4
+[1 refs] _46CfcTypeManeuverDescriptionSpecialTrafficFigure$OBJECT_ID
+    e.g. caller VA 0xf6c804fc
+[1 refs] setIndex__17CfcTypePlaceValuei
+    e.g. caller VA 0xf6c80c18
+[1 refs] __19CfcMediaManagerStubR24CfcMediaManagerInterface
+    e.g. caller VA 0xf6c80c74
+[1 refs] addStub__15CfcMdlModelTaskP29CfcUtilResolverEntryInt
+    e.g. caller VA 0xf6c80cdc
+[1 refs] getWeatherIssueDateTime__8MapCacheQ28MapCache22WEATHER_ISSUE_DATETIME
+    e.g. caller VA 0xf6c80d08
+[1 refs] convertGpsTime__22PositioningConversionsP19vp_in_gps_time_data
+    e.g. caller VA 0xf6c815cc
+[1 refs] __dl__16CfcMediaMdlProxyPvUi
+    e.g. caller VA 0xf6c81734
+[1 refs] __vd__28MDCacheQSortForRtreeTIIconsYPvUi^
+    e.g. caller VA 0xf6c817bc
+[1 refs] _$_36CfcJourneyModelJourneysChangedAspect
+    e.g. caller VA 0xf6c8195c
+[1 refs] sqlite3_exec
+    e.g. caller VA 0xf6c819b4
+[1 refs] getJourneys__20CfcJourneyModelProxy
+    e.g. caller VA 0xf6c819e0
+[1 refs] _vt$32CfcGuidanceSentenceChangedAspect
+    e.g. caller VA 0xf6c81bfc
+[1 refs] _36CfcTypeDeadReckoningDetailedPosition$OBJECT_ID
+    e.g. caller VA 0xf6c82470
+[1 refs] __tfQ233CfcDownloadManagerServicePortType21RequestMessageFactory
+    e.g. caller VA 0xf6c82510
+[1 refs] oslib_MessageQueueDeleteV
+    e.g. caller VA 0xf6c82a3c
+[1 refs] IsLeftHand__15EHDatagramGraph
+    e.g. caller VA 0xf6c83424
+[1 refs] vp_init_homing__Fv
+    e.g. caller VA 0xf6c83628
+[1 refs] rg_stay_on_road_msg__FP22Voice_Information_DescUc14_Distance_Type
+    e.g. caller VA 0xf6c83818
+[1 refs] GetNumOpenFiles__9FileTableUi
+    e.g. caller VA 0xf6c83894
+[1 refs] getClassId__C37CfcTypeManeuverDescriptionSpecialArea
+    e.g. caller VA 0xf6c838b4
+[1 refs] __37CfcMapMapConfigurationInterfaceFutureP20CfcMdlModelInterfacex
+    e.g. caller VA 0xf6c83910
+[1 refs] showPOI__6MapAPIPt17CfcUtilFixedArray1ZP22CfcTypeMapPOIPartition
+    e.g. caller VA 0xf6c83a9c
+[1 refs] GetNLInitMedFinTok__15NodeSentenceDef
+    e.g. caller VA 0xf6c83b00
+[1 refs] setInstance__27CfcSvcMessageHandlerFactoryP36CfcSvcMessageHandlerFactoryInterface
+    e.g. caller VA 0xf6c84454
+[1 refs] navidbgactivate
+    e.g. caller VA 0xf6c84804
+[1 refs] isInitialized__12SessionPlace
+    e.g. caller VA 0xf6c849c8
+[1 refs] AddDistLYard__13LanguageTableUiP14NodeVoiceToken
+    e.g. caller VA 0xf6c84cdc
+[1 refs] processCreatePredefinedStatementReq__C17CfcConnectionStubRC20CfcMsgGenericMessag¶
+    e.g. caller VA 0xf6c84ce0
+[1 refs] vpat_RingBuf_DelElemsFromBot__FP12vpat_RingBufUi
+    e.g. caller VA 0xf6c85218
+[1 refs] processMessage__C22CfcGuidanceManagerStubRC17CfcMsgBaseMessage
+    e.g. caller VA 0xf6c8524c
+[1 refs] __vn__21CfcMsgNetworkEndPointUi
+    e.g. caller VA 0xf6c854b0
+[1 refs] setAddress__15CfcTypeLocationP14CfcTypeAddress
+    e.g. caller VA 0xf6c86b00
+[1 refs] __vd__21CfcLocationVoidFuturePvUò
+    e.g. caller VA 0xf6c86d0c
+[1 refs] __34CfcRoutePoiAlongRouteSummaryFutureP20CfcMdlModelInterface
+    e.g. caller VA 0xf6c87558
+[1 refs] _14CfcTypePolygon$OBJECT_ID
+    e.g. caller VA 0xf6c87a90
+[1 refs] createLocation__19LocationManagerImplP26CfcTypeLocationDescription
+    e.g. caller VA 0xf6c87ac4
+[1 refs] skipSpaces__CQ24edal18PredStDebuggerImplPcRUiRl
+    e.g. caller VA 0xf6c87d20
+[1 refs] explore__18TIMEx_FlowExplorerR11TIMEx_inputR12TIMEx_output
+    e.g. caller VA 0xf6c88458
+[1 refs] __vn__Q220DatabaseListImplPpoi22InstallDatabaseCommandUi
+    e.g. caller VA 0xf6c88478
+[1 refs] GetRequestIdF__27CfcPredefinedStatementProxy
+    e.g. caller VA 0xf6c88580
+[1 refs] __29CfcTypePoiAlongRouteListEntry
+    e.g. caller VA 0xf6c888e8
+[1 refs] RoutePath_getIndexOfNodeVidMP0__FP9RoutePathUliUiUiUiUi
+    e.g. caller VA 0xf6c89460
+[1 refs] __vd__28CfcMapPOIRequestListenerStubPv
+    e.g. caller VA 0xf6c895b4
+[1 refs] createConnection3
+    e.g. caller VA 0xf6c898a0
+[1 refs] __tf23CfcMapMapModeBaseFuture
+    e.g. caller VA 0xf6c898ac
+[1 refs] __nw__23VoiceGeneralManagerImplUi
+    e.g. caller VA 0xf6c898e8
+[1 refs] __vd__35CfcBlockingDescriptionListenerProxyPvUi
+    e.g. caller VA 0xf6c89e44
+[1 refs] findParcelInternal__C20MDCacheWeatherShapesRC12MapParcelKeyPQ213MapParcelBase12HashPointersUl
+    e.g. caller VA 0xf6c8a55c
+[1 refs] requestSentences__23CfcGuidanceManagerProxybiG9CfcString
+    e.g. caller VA 0xf6c8a73c
+[1 refs] __dl¼
+    e.g. caller VA 0xf6c8a8d8
+[1 refs] GetFirstSegment__10EHTreeNode
+    e.g. caller VA 0xf6c8c210
+[1 refs] Instance__8MapCache
+    e.g. caller VA 0xf6c8c2b4
+[1 refs] __vd__28CfcTypeJunctionViewImageSizePvUiê
+    e.g. caller VA 0xf6c8c388
+[1 refs] __vd__39CfcBlockingSentenceC
+    e.g. caller VA 0xf6caebd8
+[1 refs] _$_38CfcTypeJourneyRouteSentenceDescription
+    e.g. caller VA 0xf6caec70
+[1 refs] __tfQ215MapLoaderJobEDB31StormDescriptionDetailsReceiverÒ
+    e.g. caller VA 0xf6caec94
+[1 refs] GetNumPredefinedFileIDs__6VolumelRl
+    e.g. caller VA 0xf6caecb8
+[1 refs] __dl__31CfcAspectMapFlymodeStoppedEventPvUi
+    e.g. caller VA 0xf6caef7c
+[1 refs] __dl__32CfcBlockingSentenceChangedAspectPv
+    e.g. caller VA 0xf6caef94
+[1 refs] __nw__22CfcJourneyManagerProxyUi
+    e.g. caller VA 0xf6d7d8b4
+[1 refs] setStorageHandle__33CfcAspectCorrStorageAttachedEventi
+    e.g. caller VA 0xf6d7d9b4
+[1 refs] createObjectInputStream__24CfcIoObjectStreamFactoryP16CfcIoInputStreamP29CfcReflObjectFactoryInterface
+    e.g. caller VA 0xf6d927c0
+[1 refs] addFlowData__24CfcMapConfigurationProxyP28CfcTypeMapTrafficInformation
+    e.g. caller VA 0xf6d93a2c
+[1 refs] copyListenerToAspect__9RouteImpl
+    e.g. caller VA 0xf6db1444
+[1 refs] __dl__22SongTaggingServiceImplPv
+    e.g. caller VA 0xf6dbe194
+[1 refs] setResult__33CfcMediaMediaMoq
+    e.g. caller VA 0xf6ddcfec
+[1 refs] getRep__15CfcRegExpEnginei
+    e.g. caller VA 0xf6dde1c0
+[1 refs] cancelDatabaseInstallation__16DatabaseListImplG9CfcString
+    e.g. caller VA 0xf6ddf3b4
+[1 refs] SetMarkedasDestroyed__23PredefinedStatementImpl
+    e.g. caller VA 0xf6ddf484
+[1 refs] decode__25CfcMdlMsgModelBeginUpdateR19CfcIoCodecInterfaceR13CfcUtilBuffer
+    e.g. caller VA 0xf6ddf4a8
+[1 refs] __dl__43CfcWaypointWaypointGeneratorInterfaceFuturePv
+    e.g. caller VA 0xf6ddf680
+[1 refs] write__C8CfcGListR13CfcDataS 
+    e.g. caller VA 0xf6de7370
+[1 refs] getMetaData__8MapCacheRC12MapParcelKey
+    e.g. caller VA 0xf6dea410
+[1 refs] _$_39CfcPositioningDiagnosisDataUpdateAspect
+    e.g. caller VA 0xf6dea51c
+[1 refs] processGetCitiesReq__C27CfcPhonemeDataRetrieverStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf6e04360
+[1 refs] EntityDeclHandler__17CfcXmlExpatParserPvPCciT2iT2N32
+    e.g. caller VA 0xf6e0438c
+[1 refs] __vd__31CfcGuidanceRouteInterfaceFuturePv
+    e.g. caller VA 0xf6e046b8
+[1 refs] DeleteChilds__9JR_ClientP12JR_Component
+    e.g. caller VA 0xf6e3d5a8
+[1 refs] setStatementStatus__23PredefinedStatementImplQ217CfcTypeStmtStatus11StmtStatus_
+    e.g. caller VA 0xf6e6de0c
+[1 refs] IsSpeedUnitMPH__15EHDatagramGraph
+    e.g. caller VA 0xf6e97bbc
+[1 refs] _vt$21CfcMsgNetworkEndPoint
+    e.g. caller VA 0xf6ea93a0
+[1 refs] _vt$16CfcUtilSemaphore
+    e.g. caller VA 0xf6eaa898
+[1 refs] remove__10CfcGVectorUi
+    e.g. caller VA 0xf6eaee38
+[1 refs] si_check_drift__FP13sensor_vector
+    e.g. caller VA 0xf6eb8094
+[1 refs] __dl__24CfcRequestFinishedAspectPv
+    e.g. caller VA 0xf6eb9a58
+[1 refs] __vn__36¤
+    e.g. caller VA 0xf6ed9224
+[1 refs] __vd__28TrafficAssessmentManagerImplPvUi
+    e.g. caller VA 0xf6ed9b50
+[1 refs] getStatusRoadClassStatistic__12RouteSection
+    e.g. caller VA 0xf6ed9d98
+[1 refs] __nw
+    e.g. caller VA 0xf6edb774
+[1 refs] setParcelId__21CfcTypeCorridorParceli
+    e.g. caller VA 0xf6edf1f0
+[1 refs] __vd__22CfcTypeNavMediaVersionPvUi
+    e.g. caller VA 0xf6ee4be8
+[1 refs] getParent__C17CfcMdlModelObject
+    e.g. caller VA 0xf6eeb738
+[1 refs] setNum__10CfcCStringUs
+    e.g. caller VA 0xf6eedf18
+[1 refs] oslib_filesize_handle
+    e.g. caller VA 0xf6ef0ff8
+[1 refs] setSpeedUnit__25CfcTypeMapMatchingSegmentQ216CfcTypeSpeedUnit10SpeedUnit_
+    e.g. caller VA 0xf6ef11ac
+[1 refs] __vn__39CfcRouteRoadClassStatisticSummaryFutureUi
+    e.g. caller VA 0xf6ef1308
+[1 refs] getNavMediaVersion__24CfcTypeNavMediaDBVersion
+    e.g. caller VA 0xf6ef22c4
+[1 refs] setBlockedLocations__26CfcTypeBlockedLocationListPt17CfcUtilFixedArray1ZP15CfcTypeLocation
+    e.g. caller VA 0xf6ef35cc
+[1 refs] __dl__12MapLabelCityPv
+    e.g. caller VA 0xf6ef7354
+[1 refs] GetMaxClipRect__C11MapGraphics
+    e.g. caller VA 0xf6ef7508
+[1 refs] calculateMapAngleDifference__7MapMathii
+    e.g. caller VA 0xf6ef8ef8
+[1 refs] locList_isTmcSecondaryLocationIdx__FP17DYNA_locationDataUi
+    e.g. caller VA 0xf6efc4dc
+[1 refs] __dl__19CfcTypeWaypointListPvUi
+    e.g. caller VA 0xf6efcef8
+[1 refs] _26CL
+    e.g. caller VA 0xf6efdb48
+[1 refs] calculateThinoutMasks__Q315MapLoaderJobEDB28StormPositionDetailsReceiver27StormPositionThinoutMachineRC15LayerPropertiesPQ315MapLoaderJobEDB28StormPositionDetailsReceiver23
+    e.g. caller VA 0xf6f02384
+[1 refs] _36CfcAspectManeuverTriggerChangedEvent$ID
+    e.g. caller VA 0xf6f02fa4
+[1 refs] getClassId__C25CfcTypeTrafficInformation
+    e.g. caller VA 0xf6f05048
+[1 refs] __dl__32CfcAspectCorrStorageChangedEventPvUi
+    e.g. caller VA 0xf6f09bec
+[1 refs] createAddressF__23CfcLocationManagerProxyP17CfcTypeCoordinate
+    e.g. caller VA 0xf6f159b8
+[1 refs] getCorrdiorModus__22RouteCalculatorManager
+    e.g. caller VA 0xf6f15c38
+[1 refs] vpat_check_hidden_MapFeat__FP14possible_pathsG15vpat_TotalIndexT1G13vpat_ErrModel
+    e.g. caller VA 0xf6f15ce0
+[1 refs] _vt$24CArr_DataServiceCopyTask
+    e.g. caller VA 0xf6f230cc
+[1 refs] insertVertexList__Q213SDARSVWDATASV27GraphicalWeatherPersistDataG9CfcEntity
+    e.g. caller VA 0xf6f596f8
+[1 refs] _vt$21CfcGuidanceModelProxy
+    e.g. caller VA 0xf6f59768
+[1 refs] __as__11CfcBitArrayRC11CfcBitArray
+    e.g. caller VA 0xf6f5e494
+[1 refs] vpat_ListBuf_Init__FP12vpat_ListBuf
+    e.g. caller VA 0xf6f5fbb0
+[1 refs] __dl__37CfcTypeCancelSynchronisationObjectKeyPvUi
+    e.g. caller VA 0xf6f6da80
+[1 refs] __vn__17CfcSvcManagerTaskUi
+    e.g. caller VA 0xf6f70798
+[1 refs] destroy__26CfcReflGlobalObjectFactory
+    e.g. caller VA 0xf6f7c014
+[1 refs] _19WaypointManagerImpl$FIXED_HANDLE
+    e.g. caller VA 0xf6f7c068
+[1 refs] _$_Q226CfcCorridorServicePortType22ResponseMessageFactory
+    e.g. caller VA 0xf6f80768
+[1 refs] getDistanceOnRoadToLastNode__24CfcTypeManeuverListEntry
+    e.g. caller VA 0xf6f80ec8
+[1 refs] createMessage__CQ226CfcCorridorServicePortType21RequestMessageFactoryi
+    e.g. caller VA 0xf6f81574
+[1 refs] _$_36CfcJourneyRouteSentenceChangedAspect
+    e.g. caller VA 0xf6f83d00
+[1 refs] addToHashtable__16MDCacheTIStorageP12MDCacheTIJam
+    e.g. caller VA 0xf6f84778
+[1 refs] __vd__26CfcP_
+    e.g. caller VA 0xf6f871d0
+[1 refs] extendedOnRouteDestReached__19GuidanceManagerImpllQ219CfcTypeLocationType13LocationType_P15CfcTypeLocationP16vehicle_location
+    e.g. caller VA 0xf6f87884
+[1 refs] __tf32CfcMapFlymodeStatusListenerProxy
+    e.g. caller VA 0xf6f88404
+[1 refs] __vd__34CfcMdlMsgModelRegisterForAspectRspPv
+    e.g. caller VA 0xf6f88414
+[1 refs] flowRcDeleteStore__12CFlowRcStore
+    e.g. caller VA 0xf6f8a4ac
+[1 refs] _vt$32DefaultDownloadSchedulerObserver
+    e.g. caller VA 0xf6f8d5e8
+[1 refs] mv_check_cmplx_suppress__FiPb
+    e.g. caller VA 0xf6f927d0
+[1 refs] create_sqlite_statement__Q24edal13CScriptRunnerPCcb
+    e.g. caller VA 0xf6f929fc
+[1 refs] getPixelData__24CfcTypePOIIconDescriptor
+    e.g. caller VA 0xf6f92b38
+[1 refs] registerSubFactory__26CfcReflGlobalObjectFactoryP21CfcObjectCreatorEntryi
+    e.g. caller VA 0xf6f93648
+[1 refs] _vt$34CfcDatabaseListStatusListenerProxy
+    e.g. caller VA 0xf6f9b17c
+[1 refs] NotStandaloneHandler__17CfcXmlExpatParserPv
+    e.g. caller VA 0xf6fc2aa0
+[1 refs] __vd__10FileReaderPv
+    e.g. caller VA 0xf6fe2e34
+[1 refs] __nw__34CfcMdlAspModelObjectChangedMessageUi
+    e.g. caller VA 0xf6ff1200
+[1 refs] __nw__17IMDEntityReceiverUi
+    e.g. caller VA 0xf6ff551c
+[1 refs] getReason__34CfcAspectJourneyRoutesChangedEvent
+    e.g. caller VA 0xf6ff6ebc
+[1 refs] create_ServConfigTeamGrpEntity__Q213SDARSVWDATASV9AUDecoderP15CfcEntityWriterPv
+    e.g. caller VA 0xf6ff96b0
+[1 refs] RoutePath_setInvalid__FP9RoutePathPc
+    e.g. caller VA 0xf6ff9fc0
+[1 refs] createEventMessage__C43CfcJourneyModelJourneysChangedListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecInterface
+    e.g. caller VA 0xf7002ea4
+[1 refs] __28WaypointGeneratorEventResume
+
+    e.g. caller VA 0xf7004d28
+[1 refs] penalty_cost__16RouteCalculationP6RCNodebPbd
+    e.g. caller VA 0xf70055d8
+[1 refs] __dl__29CfcJourneyRoutesChangedAspectPv
+    e.g. caller VA 0xf70067b0
+[1 refs] _$_22CArr_WaypointGenerator
+    e.g. caller VA 0xf70068b0
+[1 refs] evaluateIntersectionDestination__21DestinationEvaluationUlR6VACityUlUlR5vroadUlR17CfcTypeCoordinateQ222CfcTypeTranslationType16TranslationType_
+    e.g. caller VA 0xf7006940
+[1 refs] PSD_Ges_Wechselverkehrszeichen__C12PSD_Database
+    e.g. caller VA 0xf7006b4c
+[1 refs] __17CfcXmlExpatParserPCcT1
+    e.g. caller VA 0xf7006c30
+[1 refs] __vn__37CfcTypeRouteCriteriaViolationsSummaryUi
+    e.g. caller VA 0xf7007170
+[1 refs] setIconID__23CfcTypeMapVIPDescriptorQ218CfcTypeMapVIPIcons12MapVIPIcons_
+    e.g. caller VA 0xf7007320
+[1 refs] __22PositioningManagerImpli
+    e.g. caller VA 0xf70078ac
+[1 refs] _22CfcTypePlaceDescriptor$OBJECT_ID
+    e.g. caller VA 0xf70079c4
+[1 refs] __Q215MapLoaderJobEDB28StormPositionDetailsReceiverRC9CfcStringPQ215MapLoaderJobEDB25WeatherShapesParcelMatrixRC15LayerProperties
+    e.g. caller VA 0xf7007a44
+[1 refs] _$_37CfcTypeCancelSynchronisationObjectKey
+    e.g. caller VA 0xf7007ad0
+[1 refs] append__8CfcGListPv
+    e.g. caller VA 0xf7007ddc
+[1 refs] __as__10CfcCStringPCc
+    e.g. caller VA 0xf7007e78
+[1 refs] writeError__22CArr_RouteGuidanceMainG9CfcString
+    e.g. caller VA 0xf7007f20
+[1 refs] __tf34Cf 
+    e.g. caller VA 0xf7007fa0
+[1 refs] Add__16MapLabelUsedAreaRC7MapRecti
+    e.g. caller VA 0xf7008190
+[1 refs] __vd__21CfcTypeNavMediaDBInfoPv
+    e.g. caller VA 0xf7008228
+[1 refs] __vd__20MDCacheWeatherShapesPv
+    e.g. caller VA 0xf70082e4
+[1 refs] __vn__39CfcPositioningDiagnosisDataUpdateAspectUi
+    e.g. caller VA 0xf7008c14
+[1 refs] WeatherSkiUpdateProcessedBuffer
+    e.g. caller VA 0xf7009070
+[1 refs] setPlace__23DestinationInputSessionQ216CfcTypePlaceType10PlaceType_G9CfcStringQ222CfcTypeTra
+    e.g. caller VA 0xf700912c
+[1 refs] UpdateTurnProbability__10EHTreeNodeb
+    e.g. caller VA 0xf7009310
+[1 refs] perform__25MapOverviewZoomHysteresisRC17MapViewPropertiesR25MapOverviewZoomProperties
+    e.g. caller VA 0xf700960c
+[1 refs] writeLong__16CfcIoBinaryCodecR13CfcUtilBufferx
+    e.g. caller VA 0xf7009784
+[1 refs] __dl__21CfcMsgEndPointFactoryPv
+    e.g. caller VA 0xf7009f90
+[1 refs] registerModelObjectStub__15CfcMdlModelTaskP30CfcMdlModelObjectStubInterfacei
+    e.g. caller VA 0xf7009ffc
+[1 refs] createMessage__CQ226CfcCorridorServicePortType21RequestMessageFactoryii
+    e.g. caller VA 0xf700a53c
+[1 refs] _$_14CfcTypeGpsTime
+    e.g. caller VA 0xf700a714
+[1 refs] getDrivingSideForRoad__Q223MapLoaderJobTrafficView17DrivingSideBufferUlR15DrivingSideType
+    e.g. caller VA 0xf700ac50
+[1 refs] __nw__24CfcTypeListDatabaseNamesUi
+    e.g. caller VA 0xf700acc8
+[1 refs] __vn__t12PrimeNumbers1ZUsUi
+    e.g. caller VA 0xf700b07c
+[1 refs] isVisibleF__15CfcMapViewProxy
+    e.g. caller VA 0xf700b380
+[1 refs] __33CfcLocationValidationResultF@
+    e.g. caller VA 0xf700b3e8
+[1 refs] setStatusRoutePath__34CfcTypeRouteSectionDetourStatusSetQ222CfcTypeS
+    e.g. caller VA 0xf700b480
+[1 refs] setRouteSectionId__21CfcTypeJourneyRouteIdi
+    e.g. caller VA 0xf700b534
+[1 refs] __nw__20CfcTypeAddressResultUi
+    e.g. caller VA 0xf700b78c
+[1 refs] getState__C24CfcMsgDirectServicePoint
+    e.g. caller VA 0xf700b83c
+[1 refs] __8RCConfig
+    e.g. caller VA 0xf700b8a8
+[1 refs] setLastRouteOperationMode__14CArr_DYNA_MainPc
+    e.g. caller VA 0xf700ba50
+[1 refs] _vt$45CfcAspectWaypointGeneratorCancelWaypointEvent
+    e.g. caller VA 0xf700bbbc
+[1 refs] findDirectionToStage__19GuidanceManagerImplP8positionP12CfcTypeStage
+    e.g. caller VA 0xf700bdec
+[1 refs] generateStreetList__10StreetListP9RoutePathiiiiPiN36
+    e.g. caller VA 0xf700bf8c
+[1 refs] setPreIANonUrbanStreetCatTable__19GuidanceVoiceConfigUi
+    e.g. caller VA 0xf700c6f4
+[1 refs] __14Mv_Info_StructRC14Mv_Info_Structv
+    e.g. caller VA 0xf700c900
+[1 refs] decode__13LanguageTableR19CfcIoCodecInterfaceR13CfcUtilBuffer
+    e.g. caller VA 0xf700d16c
+[1 refs] __vd__18CfcConnectionProxyPvUi
+    e.g. caller VA 0xf700d19c
+[1 refs] _33CfcUnitOfMeasurementChangedAspect$ID
+    e.g. caller VA 0xf700d1dc
+[1 refs] stop__10VpSimTimer
+    e.g. caller VA 0xf700d274
+[1 refs] setReachableMask__24CfcTypePoiAlongRouteDatai
+    e.g. caller VA 0xf700d300
+[1 refs] setTexture__14MapGraphicsUGLP8MapImage
+    e.g. caller VA 0xf700d88c
+[1 refs] compareItems__8CfcGListPvT1
+    e.g. caller VA 0xf700e240
+[1 refs] unmapEndPointFromTask__25CfcSvcModelEndPointMapperR23CfcMsgEndPointInterfaceR19CfcSvcTaskInterface
+    e.g. caller VA 0xf700e2c8
+[1 refs] destroy__18CfcUtilPreferences
+    e.g. caller VA 0xf700e320
+[1 refs] __vn__27CfcCorridorARR_RESULTFutureUi
+    e.g. caller VA 0xf700e69c
+[1 refs] PackNavGPS1Datagram__9AdasToolsP8NAV_GPS1PUcUc
+    e.g. caller VA 0xf700e88c
+[1 refs] __dl__Q25POIAR16StatementFactoryPvUiX
+    e.g. caller VA 0xf700e964
+[1 refs] setMessage__23CfcTypeCalculationErrorG9CfcStringB
+    e.g. caller VA 0xf700e99c
+[1 refs] deflateTune
+    e.g. caller VA 0xf700eab4
+[1 refs] __dl__34CfcMapMatchingSegmentListenerProxyPvUi
+    e.g. caller VA 0xf700efe8
+[1 refs] StoreCorridorF__16CfcCorridorProxy
+    e.g. caller VA 0xf700fa90
+[1 refs] clearCache__14MapIconManagerPP8MapImagei
+    e.g. caller VA 0xf70101ac
+[1 refs] getInterfaceVersion__C33CfcDownloadManagerServicePortType
+    e.g. caller VA 0xf7010238
+[1 refs] __vd__18CfcMdlListenerTaskPv
+    e.g. caller VA 0xf7010290
+[1 refs] gzgetc
+    e.g. caller VA 0xf70105f0
+[1 refs] getWidth__17MapImageUGLCoralP
+    e.g. caller VA 0xf70107e0
+[1 refs] calculateHitAccuracy__25MapObjectPickerRenderIconRC7MapRectT1
+    e.g. caller VA 0xf70108b8
+[1 refs] GetBoundingRect__20MapCTHorizontalLabel
+    e.g. caller VA 0xf70108f0
+[1 refs] storeHeadlines__Q213SDARSVWDATASV23SportsScoresPersistDataG9CfcEntity
+    e.g. caller VA 0xf7010b64
+[1 refs] __vd__43CfcAspectRoadwayBlockingModelExceptionEventPvUi
+    e.g. caller VA 0xf7011560
+[1 refs] __nw__28CfcPositioningSimulationStubUi
+    e.g. caller VA 0xf7011590
+[1 refs] setMsgTraceProcessTime__14CArrMsgHandlerb
+    e.g. caller VA 0xf7011654
+[1 refs] __dl__31CfcAspectRequestMediaEjectEventPvUi
+    e.g. caller VA 0xf70116dc
+[1 refs] endReceivingSegments__23MapLoaderJobTrafficView10ARR_RESULT
+    e.g. caller VA 0xf701187c
+[1 refs] __34CfcMdlAspModelObjectChangedMessage
+    e.g. caller VA 0xf70120f4
+[1 refs] endTable__22CArr_RouteGuidanceMain
+    e.g. caller VA 0xf7012478
+[1 refs] __34CfcTypeGuidanceSentenceDescriptionRC34CfcTypeGuidanceSentenceDescription
+    e.g. caller VA 0xf7012668
+[1 refs] AU_Preprocessing_Create_Cache_Table__FPcæ
+    e.g. caller VA 0xf7012740
+[1 refs] _$_14CArr_TIMExTask
+    e.g. caller VA 0xf7012778
+[1 refs] SetUTCDay__14NavigationInfoUc
+    e.g. caller VA 0xf7012890
+[1 refs] setStreetListError__9RouteImpliQ224CfcTypeJourneyRouteError18JourneyRouteError_
+    e.g. caller VA 0xf701393c
+[1 refs] createEvent__C38CfcGuidanceSentenceChangedListenerStubRC17CfcMsgBaseMessage
+    e.g. caller VA 0xf7013bbc
+[1 refs] __apl__16CfcGListIteratorUi
+    e.g. caller VA 0xf7013c4c
+[1 refs] set_column_of_entity_into_variable__Q24edal13CScriptRunnerlPQ24edal16CVariableStoragellRC9CfcEntity
+    e.g. caller VA 0xf7013ca4
+[1 refs] __14VpSimTrackRoadUlUlUlQ214
+    e.g. caller VA 0xf7014020
+[1 refs] getCurrentPID__22CArr_RouteGuidanceMain
+    e.g. caller VA 0xf7014210
+[1 refs] GetViewPort__13MapCTLabelingP8MapPoint
+    e.g. caller VA 0xf70142e8
+[1 refs] getResult__C21CfcMapMapWindowFuture
+    e.g. caller VA 0xf7014320
+[1 refs] getCatalogPhonemeOffset__16CfcTypeNavDBInfo
+    e.g. caller VA 0xf7014438
+[1 refs] __nw__22CfcMdlModelObjectProxyUi
+    e.g. caller VA 0xf701462c
+[1 refs] CalcSplitRectangle__Q24edal18CZValuesCalculatorRCQ24edal10CZIntervaliRlN33
+    e.g. caller VA 0xf70146a8
+[1 refs] _$_17RCProgressCounter
+    e.g. caller VA 0xf7014728
+[1 refs] __tf17CfcTypeStreetList
+    e.g. caller VA 0xf7014918
+[1 refs] setInstance__19CfcXmlParserFactoryP28CfcXmlParserFactory
+    e.g. caller VA 0xf7014b5c
+[1 refs] __22CfcAspectMapDrawnEvent
+    e.g. caller VA 0xf7014b8c
+[1 refs] findParcelWeatherShapes__C8MapCacheRC12MapParcelKey
+    e.g. caller VA 0xf701523c
+[1 refs] changeRegisteredSid__26SongTaggingDataHandlerImpliRQ226S
+    e.g. caller VA 0xf70157cc
+[1 refs] _$_Q23EDM18DestructionCommand
+    e.g. caller VA 0xf70158f8
+[1 refs] entity_put_uint64__FRPUcUx
+    e.g. caller VA 0xf7017814
+[1 refs] GetValueAsString__CQ29MapConfig18ConfigIntegerArray
+    e.g. caller VA 0xf7017a30
+[1 refs] __nw__32CfcGuidanceSentenceChangedAspect
+    e.g. caller VA 0xf7017ef0
+[1 refs] __dl__34CfcAspectVoiceLanguageChangedEventPv
+    e.g. caller VA 0xf7018d54
+[1 refs] __nw__27CfcSvcMessageHandlerFactoryUi
+    e.g. caller VA 0xf7018fb4
+[1 refs] commitCopyDatabase__19NavMediaManagerImpl
+    e.g. caller VA 0xf7019044
+[1 refs] setLocationType__15CfcTypeLocationQ219CfcTypeLocationType13L
+    e.g. caller VA 0xf701909c
+[1 refs] createEvent__C33CfcMapMatchingSegmentListenerStubRC17CfcMsgBaseMessage
+    e.g. caller VA 0xf701941c
+[1 refs] getSpecialityType__26CfcTypeSpecialityListEntry
+    e.g. caller VA 0xf701960c
+[1 refs] Process__12MapRenderTMCP18IMapObjectConsumerþ
+    e.g. caller VA 0xf70196e4
+[1 refs] __dl__49CfcPositioningDeadReckoningDetailedPositionFuturePvUi
+    e.g. caller VA 0xf701971c
+[1 refs] __43CfcAspectRoadwayBlockingModelExceptionEvent
+    e.g. caller VA 0xf7019834
+[1 refs] __vd__25CfcSvcModelEndPointMapperPvUi
+    e.g. caller VA 0xf7019bfc
+[1 refs] setRoadClassStatisticEntries__25CfcTypeR
+    e.g. caller VA 0xf7019d10
+[1 refs] loadRouteShapes__8MapRoutei
+    e.g. caller VA 0xf7019d38
+[1 refs] _vt$17CfcMdlModelObject
+    e.g. caller VA 0xf7019ea4
+[1 refs] startDebuggerConnectionIfNeeded__Q24edal18PredStDebuggerImpl
+    e.g. caller VA 0xf7019fa0
+[1 refs] SetInstruction__13LanguageTablePt9NodeListT1ZP18NodeVoiceTokenList
+    e.g. caller VA 0xf701a18c
+[1 refs] setListId__39CfcAspectDatabaseListStatusChangedEventi
+    e.g. caller VA 0xf701a210
+[1 refs] _vt$37CfcAspectGuidanceSentenceChangedEvent
+    e.g. caller VA 0xf701a268
+[1 refs] __19CfcPositioningProxyiP20CfcMdlModelInterfacei
+    e.g. caller VA 0xf701a5dc
+[1 refs] __vn__21CfcMapMapWindowFutureUi
+    e.g. caller VA 0xf701a7c4
+[1 refs] App_AddHandler
+    e.g. caller VA 0xf701a89c
+[1 refs] processCancelReq__C26CfcPredefinedStatementStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf701a8d4
+[1 refs] __vd__34CfcMapMapViewCharacteristicsFuturePvUi
+    e.g. caller VA 0xf701a9ec
+[1 refs] __as__42CfcTypeManeuverDescriptionFrontierCrossingRC42CfcTypeManeuverDescriptionFrontierCrossing
+    e.g. caller VA 0xf701abc4
+[1 refs] grow__9CfcStringUi
+    e.g. caller VA 0xf701afb8
+[1 refs] MostGenNav_Notification
+    e.g. caller VA 0xf701bff4
+[1 refs] getTypeDescriptor__C21CfcTypeSpecialityList
+    e.g. caller VA 0xf701c24c
+[1 refs] getDistanceFromHighwayExit__37CfcTypePoiAlongRouteSearchDescription
+    e.g. caller VA 0xf701c2dc
+[1 refs] createSurfaceEntity__Q213SDARSVWDATASV9AUDecoderP15CfcEntityWriterPvÄ
+    e.g. caller VA 0xf701c334
+[1 refs] setCumulationFlag__9MapLoaderb
+    e.g. caller VA 0xf701c6b8
+[1 refs] __tfQ24edal18PredStDebuggerImpl
+    e.g. caller VA 0xf701c8a8
+[1 refs] _34CfcTypeDestinationMemoryDescriptor$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf701c980
+[1 refs] prepareResult__45CfcRoadwayblockingRoadwayBlockingStatusFuture
+    e.g. caller VA 0xf701c9b8
+[1 refs] __vn__24CfcMapMapScaleUnitFuture
+    e.g. caller VA 0xf701cad0
+[1 refs] processRemoveFlowDataBulkReq__C23CfcMapConfigurationStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf701cb78
+[1 refs] __vd__26CfcPositioningManagerProxyPv
+    e.g. caller VA 0xf701cc9c
+[1 refs] getClassId__C19CfcTypeManeuverName
+    e.g. caller VA 0xf701ccb8
+[1 refs] GetFirst__10RingBuffer
+    e.g. caller VA 0xf701ccf4
+[1 refs] __ge__FRC9CfcStringT0
+    e.g. caller VA 0xf701d0b4
+[1 refs] __7MapUtil
+    e.g. caller VA 0xf701d0ec
+[1 refs] __nw__22CfcTypePositionOnRouteUi
+    e.g. caller VA 0xf701d170
+[1 refs] vl_pgl_line
+    e.g. caller VA 0xf701d9f8
+[1 refs] deleteJobs__11MapJobQueueUs
+    e.g. caller VA 0xf701da78
+[1 refs] _$_13RBP_JR_Client
+    e.g. caller VA 0xf701e2e8
+[1 refs] __vd__14ConnectionImplPvUi
+    e.g. caller VA 0xf701e548
+[1 refs] __nw__25CfcTypeTiEventDescriptionUi
+    e.g. caller VA 0xf701e570
+[1 refs] skippedEntity__17CfcXmlExpatParserPCci
+    e.g. caller VA 0xf701e5e8
+[1 refs] getStatusResumeGuidance__33CfcConfigurationServiceMoø
+    e.g. caller VA 0xf701e78c
+[1 refs] Nb__C18NodeVoiceTokenList
+    e.g. caller VA 0xf701e8ac
+[1 refs] initializeVariables__27CArr_VehiclePositioningMain
+    e.g. caller VA 0xf701e8ec
+[1 refs] __23MapObjectConsumerStormsRC7MapRectiT1RC12MapTransformRC14MapIconManager
+    e.g. caller VA 0xf701e998
+[1 refs] addHighlight__8MapRouteiiiPCiN34PC8MapPoint
+    e.g. caller VA 0xf701f558
+[1 refs] __vd__28CfcRequestCopyDatabaseAspectPv
+    e.g. caller VA 0xf701f638
+[1 refs] Deinit__11MapRenderer
+    e.g. caller VA 0xf701fe1c
+[1 refs] remove__9CfcStringRC9CfcRegExp
+    e.g. caller VA 0xf702004c
+[1 refs] __dl__31CfcTypeBuildSentenceDescriptionPvUi
+    e.g. caller VA 0xf7020710
+[1 refs] setStorageHandle__32CfcAspectCorrStorage
+    e.g. caller VA 0xf7020998
+[1 refs] getDatabaseListIndex__13ObjectFactoryP15CfcTypeLocationQ216CfcTypePlaceType10PlaceType_
+    e.g. caller VA 0xf7020a28
+[1 refs] zoom__6MapAPIP14CfcTypePolygonb
+    e.g. caller VA 0xf7020a80
+[1 refs] setConnection__Q34edal18PredStDebuggerImpl17ConnectionDataRecPQ24edal11CConnection
+    e.g. caller VA 0xf7020e04
+[1 refs] startInputF__15CfcSpellerProxyP15CfcTypeLocaª
+    e.g. caller VA 0xf7020ff4
+[1 refs] __vd__Q215MDPOIController29CurrentDateTimeEntityReceiverPvUi
+    e.g. caller VA 0xf70210cc
+[1 refs] __nw__19
+    e.g. caller VA 0xf7021104
+[1 refs] mv_check_complex_t_intersection__FiP8Mv_VnodePb
+    e.g. caller VA 0xf702121c
+[1 refs] __18NodeVoiceTokenList
+    e.g. caller VA 0xf70213f4
+[1 refs] __34CfcTypeRequestFinishedNotification
+    e.g. caller VA 0xf70217e8
+[1 refs] createEventMessage__C34CfcRouteSØ
+    e.g. caller VA 0xf7021be4
+[1 refs] __dl__30CfcTypeRouteCriteriaViolationsPvUi
+    e.g. caller VA 0xf7021c50
+[1 refs] __16CfcMdlModelProxyiP23CfcMsgEndPointInterface
+    e.g. caller VA 0xf7021cc8
+[1 refs] getLastRoutePathIndex__19GuidanceManagerImpl
+    e.g. caller VA 0xf7021d68
+[1 refs] getClassId__C20CfcTypeLocationState
+    e.g. caller VA 0xf70222c0
+[1 refs] __dl__19WaypointManagerImplPv
+    e.g. caller VA 0xf7022b30
+[1 refs] getStatusResumeGuidance__29CÅ
+    e.g. caller VA 0xf7022ba0
+[1 refs] getLastNodeIndex__21CfcTypeS
+    e.g. caller VA 0xf7022c18
+[1 refs] getInstance__29ExtensionsDatabaseServiceImpl
+    e.g. caller VA 0xf7022cc4
+[1 refs] getBufferHigh__18CfcMsgMessageQueue
+    e.g. caller VA 0xf7022f64
+[1 refs] deregisterModelObjectProxy__16CfcMdlModelProxyi
+    e.g. caller VA 0xf7022f80
+[1 refs] __20MapLoaderJobMP0RoadsiiRC15LayerProperties
+    e.g. caller VA 0xf7022fd0
+[1 refs] __vd__16DownloadResponsePvUi
+    e.g. caller VA 0xf7023090
+[1 refs] create_SportsScoresPastH2HEntity__Q213SDARSVWDATASV9AUDecoderP15CfcEntityWriterPv
+    e.g. caller VA 0xf70233bc
+[1 refs] _34CfcExtensionsDatabaseModelPortType$FUNCTIONAL_VERSION
+    e.g. caller VA 0xf7023554
+[1 refs] __vd__30CfcMsgExceptionOccurredMessagePv
+    e.g. caller VA 0xf7023578
+[1 refs] setReadyStatus__37CfcAspectDatabaseListReadyStatusEventQ230CfcTypeDatabaseListReadyStatus24D
+    e.g. caller VA 0xf70237bc
+[1 refs] listDatabaseNames__16DatabaseListImplii
+    e.g. caller VA 0xf7023f78
+[1 refs] processAddMapRoadBlockingReq__C23CfcMapConfigurationStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf7024180
+[1 refs] _$_28CfcStreetAddressListenerStub
+    e.g. caller VA 0xf7024208
+[1 refs] __vd__22CfcTypeMapWaypointTourPvUi
+    e.g. caller VA 0xf7024260
+[1 refs] setCertainty_pattern_status__23CfcTypePossibleLocationQ231CfcTypePatternMatcherStatusType25PatternMatcherStatusType_
+    e.g. caller VA 0xf702458c
+[1 refs] NavigationInfo_PSD_Data_Sts__FP12DispMqStruct
+    e.g. caller VA 0xf702477c
+[1 refs] _vt$23CfcNetBaseSelectorGroup
+    e.g. caller VA 0xf7024854
+[1 refs] setType__34CfcAspectConfigurationChangedEventQ232CfcTypeû
+    e.g. caller VA 0xf702488c
+[1 refs] countSpeedLimit__C12PSD_
+    e.g. caller VA 0xf70249a4
+[1 refs] setDistanceToMan
+    e.g. caller VA 0xf7024b7c
+[1 refs] Replace__18NodeVoiceTokenListUiRC14N
+    e.g. caller VA 0xf7024f70
+[1 refs] vd_update__FP10master_rec
+    e.g. caller VA 0xf70251fc
+[1 refs] __tf45CfcRoañ
+    e.g. caller VA 0xf7025548
+[1 refs] __dl__21CfcTypeRouteStatusSetPvUi
+    e.g. caller VA 0xf70255cc
+[1 refs] _34CfcTypeNavMediaRequestCopyDatabase$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf70257a0
+[1 refs] getAllShapePoints__18TIMEx_FlowExplorerUlP8positionbX
+    e.g. caller VA 0xf7025dd4
+[1 refs] _vt$16MapHTMLGenerator
+    e.g. caller VA 0xf7025f54
+[1 refs] getCountOfMessages__CQ219CfcMediaMdlPortType22ResponseMessageFactory
+    e.g. caller VA 0xf7025f7c
+[1 refs] prepareResult__41CfcMediaNavMediaRequestCopyDatabaseFuture
+    e.g. caller VA 0xf7026000
+[1 refs] RenderMisc__15MapObjectPickerPC10MapFeature
+    e.g. caller VA 0xf702642c
+[1 refs] setStatusRoadClassStatistic__12RouteSectionQ231CfcTypeStatusRoadClassStatistic25StatusRoadClassStatistic_
+    e.g. caller VA 0xf70264bc
+[1 refs] __vn__31CfcAspectRequestMediaEjectEventUi
+    e.g. caller VA 0xf7026514
+[1 refs] __as__25Ô
+    e.g. caller VA 0xf7026894
+[1 refs] isLocationHistoryRequested__C13CArr_TaskBase
+    e.g. caller VA 0xf7026a84
+[1 refs] __tf17NaDbgOutputBuffer
+    e.g. caller VA 0xf7026b5c
+[1 refs] convertRulesExitSlotsIntoRaFormat__Fi
+    e.g. caller VA 0xf7026b94
+[1 refs] consume__20MapObjectConsumerVIPPC20IMapObjectConsumable
+    e.g. caller VA 0xf7026cac
+[1 refs] getFunctionalVersion__C21CfcNavServicePortType
+    e.g. caller VA 0xf7026e84
+[1 refs] __as__21
+    e.g. caller VA 0xf7027278
+[1 refs] getCities__28CfcPhonemeDataRetrieverProxyQ225CfcTypeImplementationType19
+    e.g. caller VA 0xf70274b0
+[1 refs] MemorySpaceManager_allocate
+    e.g. caller VA 0xf7027608
+[1 refs] processGetCurrentMediaTypeReq__C17CfcMediaModelStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf702785c
+[1 refs] __33CfcMapMatchingSegmentListenerStubP30CfcUtilAspectListenerInterfaceP16CfcMdlModelProxy
+    e.g. caller VA 0xf7027884
+[1 refs] Sdars_GetSongTaggingProduct
+    e.g. caller VA 0xf7027954
+[1 refs] setAlternativeNumber__34CfcAspectAlternativeAvailableEvents
+    e.g. caller VA 0xf7027f10
+[1 refs] cleanUpMemory__26StreetListGeneratorManager
+    e.g. caller VA 0xf70285a8
+[1 refs] __21CfcTypePlaceAttribute
+    e.g. caller VA 0xf702936c
+[1 refs] setIconSetAvailable__13MDPOIDatabaseb
+    e.g. caller VA 0xf70293c0
+[1 refs] __tf13VpRouteGetter
+    e.g. caller VA 0xf7029490
+[1 refs] _26C
+    e.g. caller VA 0xf7029584
+[1 refs] _25CfcTypeJourneyDescription$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf7029634
+[1 refs] _22CfcTypeVAdasSpeedLimit$TYPE_DESCRIPTOR
+    e.g. caller VA 0xf702999c
+[1 refs] __dl
+    e.g. caller VA 0xf70299f4
+[1 refs] PointsToScreen__C12MapTransformPC14MapParcelPointUlPii
+    e.g. caller VA 0xf7029d78
+[1 refs] getCountry__25CfcTypeRoadClassStatistic
+    e.g. caller VA 0xf7029f68
+[1 refs] processMessage__C21CfcCtrlControllerStubRC17CfcMsgBaseMessage
+    e.g. caller VA 0xf702a040
+[1 refs] GetFontDriver__C14MapGraphicsUGL
+    e.g. caller VA 0xf702a078
+[1 refs] __ls__FR13CfcDataStreamRC10CfcCString
+    e.g. caller VA 0xf702a18c
+[1 refs] __37CfcAspectConnectionStatusCha
+    e.g. caller VA 0xf702a364
+[1 refs] setCalibrationPoint__11MapViewImpliP26CfcTypeMapScreenCoordinate
+    e.g. caller VA 0xf702a758
+[1 refs] prepend__8CfcGListPv
+    e.g. caller VA 0xf702a968
+[1 refs] vp_dump_patt__FP10VpDumpSinkP11pattern_rec
+    e.g. caller VA 0xf702a9e0
+[1 refs] norm_bearing__Fi
+    e.g. caller VA 0xf702aa6c
+[1 refs] removeScaleChangedObserver__13MapControllerUi
+    e.g. caller VA 0xf702ab8c
+[1 refs] __dl__25CfcTypeMapModeOverviewMapPvUi
+    e.g. caller VA 0xf702ae5c
+[1 refs] setResult__39CfcRouteRoadClassStatisticSummaryFutureP32CfcTypeRoadClassStatisticSummary
+    e.g. caller VA 0xf702ae84
+[1 refs] IsPointOnBorder__22MapLoaderJobMP0NamesCTRC14MapParcelPoint
+    e.g. caller VA 0xf702b5d4
+[1 refs] __eq__C22COCO_RoutePathObjectIdRC22COCO_RoutePathObjectId
+    e.g. caller VA 0xf702b650
+[1 refs] processCreateLocationCoordinateWithEntryPointsReq__C22CfcLocationManagerStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf702b6e8
+[1 refs] GetLastSyncCount__20Adas_Sync_Controller
+    e.g. caller VA 0xf702b8cc
+[1 refs] getSize__15DYNA_segListTmc
+    e.g. caller VA 0xf702c068
+[1 refs] isBiDirectional__28CfcTypeTiLocationDescription
+    e.g. caller VA 0xf702c780
+[1 refs] _vt$48CfcPoiAlongRouteSearch
+    e.g. caller VA 0xf702cb74
+[1 refs] setOrientationBarNumberOfTurnDirection__30CfcTypeManeuverDescriptionTurni
+    e.g. caller VA 0xf702cc3c
+[1 refs] NavigationInfoSink_ShutDown__Fv
+    e.g. caller VA 0xf702cda4
+[1 refs] __tf49CfcPositioningDeadReckoningDetailedPositionFuture
+    e.g. caller VA 0xf702ce20
+[1 refs] __nw__21CfcIoFileOutputStreamUi
+    e.g. caller VA 0xf702cefc
+[1 refs] mv_getStreetNames__FUlR13CfcStringListRiPcRbT4
+    e.g. caller VA 0xf702d14c
+[1 refs] createMessage__CQ219CfcMediaMdlPortType22ResponseMessageFactoryii
+    e.g. caller VA 0xf702d17c
+[1 refs] getTypeDescriptor__C16CfcTypeMapWindow
+    e.g. caller VA 0xf702e0fc
+[1 refs] __vd
+    e.g. caller VA 0xf702e210
+[1 refs] setSentenceDescriptionType__33CfcTypeAnnouncementCommandReserveQ230CfcTypeSentenceDescriptionType24S
+    e.g. caller VA 0xf702e48c
+[1 refs] __vn__14CfcTypePolygonUi
+    e.g. caller VA 0xf702e67c
+[1 refs] _26CfcCorridorServicePortType$INTERFACE_VERSION
+    e.g. caller VA 0xf702e754
+[1 refs] __tf15CfcTypeWaypoint
+    e.g. caller VA 0xf702e78c
+[1 refs] __dl__26CfcSongTaggingServiceProxyPv
+    e.g. caller VA 0xf702e8c8
+[1 refs] __20CfcLocationIntFutureP20CfcMdlModelInterface
+    e.g. caller VA 0xf702eba4
+[1 refs] setSpeedBumps__25CfcTypeMapMatchingSegmentb
+    e.g. caller VA 0xf702ef94
+[1 refs] createLocation__23CfcLocationManagerProxyP17CfcTypeCoordinateG9Cù
+    e.g. caller VA 0xf702f358
+[1 refs] _vt$27CfcLocationPlaceStateF¼
+    e.g. caller VA 0xf702f374
+[1 refs] opt__Q215CfcRegExpEngine3Box
+    e.g. caller VA 0xf702fccc
+[1 refs] removeRedundantSegment__16DYNA_SegmentList
+    e.g. caller VA 0xf7031bcc
+[1 refs] navidbgoutHex
+    e.g. caller VA 0xf7034e44
+[1 refs] addJourney__14CArr_DYNA_Main
+    e.g. caller VA 0xf70361e8
+[1 refs] __dl__38CfcW
+    e.g. caller VA 0xf70372a0
+[1 refs] getPossibleCharactersF__15CfcSpellerProxyQ216CfcTypePlaceType10PlaceType_G9CfcString
+    e.g. caller VA 0xf70373b4
+[1 refs] getExtractedMemory__23MapLoaderJobTrafficViewRC10FeaRequestiPCv
+    e.g. caller VA 0xf7038944
+[1 refs] update__11MapAutoZoomP17MapViewProperties
+    e.g. caller VA 0xf703fd88
+[1 refs] _37Cò
+    e.g. caller VA 0xf703fdd8
+[1 refs] __nw__20CfcIoBinaryUcs2CodecUi
+    e.g. caller VA 0xf703fdec
+[1 refs] __20CfcDatabaseListProxyiP20CfcMdlModelInterfacei
+    e.g. caller VA 0xf703fdfc
+[1 refs] isSiriusDatabaseInitialized__C15MDPOIController
+    e.g. caller VA 0xf703fe08
+[1 refs] __dl__27CfcAspectDatabaseErrorEventPv
+    e.g. caller VA 0xf703fe1c
+[1 refs] _37CfcAspect
+    e.g. caller VA 0xf703fe28
+[1 refs] __dl__24CfcTypeTiCostDescriptionPvUi
+    e.g. caller VA 0xf703fe38
+[1 refs] StackSdtpPacketsPVNv1
+    e.g. caller VA 0xf703fe5c
+[1 refs] _vt$16MapRectangleZoom
+    e.g. caller VA 0xf703fe7c
+[1 refs] handleEventVpAck__23VpLogPlayerStateMachineP16VpLogPlayerEvent
+    e.g. caller VA 0xf703fe8c
+[1 refs] vCbATAEvent__13cMediaWrapper14ataEventType_eG14ataEventData_u
+    e.g. caller VA 0xf703feb8
+[1 refs] clear__24MDRenderCacheTrafficView
+    e.g. caller VA 0xf703fee0
+[1 refs] runupFinished__13CArr_TaskBase
+    e.g. caller VA 0xf703fef8
+[1 refs] reset__9CfcEntity
+    e.g. caller VA 0xf703ff08
+[1 refs] getMapConfigurationF__18CfcMapManagerProxy
+    e.g. caller VA 0xf703ff18
+[1 refs] __17CfcTypePhonemeKeyRC17CfcTypePhonemeKey
+    e.g. caller VA 0xf703ff6c
+[1 refs] _$_39CfcMdlAspModelObjectChangedListenerStub
+    e.g. caller VA 0xf703ff88
+[1 refs] __dl__16CfcTypeRectanglePvUi
+    e.g. caller VA 0xf703ff98
+[1 refs] __nw__28CfcMapMatchingPositionAspectUi
+    e.g. caller VA 0xf703ffa8
+[1 refs] checkoutParcelWeatherShapes__C8MapCacheRC12MapParcelKey
+    e.g. caller VA 0xf703ffb0
+[1 refs] lockSyncSemaphore__16CArr_StartupBase
+    e.g. caller VA 0xf703ffd8
+[1 refs] getScaleUnit__C6MapAPI
+    e.g. caller VA 0xf703fff8
+[1 refs] __vn__13CArr_AdasMainUi
+    e.g. caller VA 0xf704001c
+[1 refs] setHeight__24CfcTypePOIIconDescriptori
+    e.g. caller VA 0xf7040028
+[1 refs] __dl__15CfcTypeLocationPv
+    e.g. caller VA 0xf7040048
+[1 refs] latin1__C9CfcString
+    e.g. caller VA 0xf7040058
+[1 refs] execute__Q23EDM20DisconnectionCommand
+    e.g. caller VA 0xf704007c
+[1 refs] CreateFile__13FileTypeTablePCcilRP4File
+    e.g. caller VA 0xf7040088
+[1 refs] init__8MapRoute
+    e.g. caller VA 0xf704009c
+[1 refs] SetRangesSFeet__13LanguageTablePt9NodeListT1ZP19NodeRangeEntityList
+    e.g. caller VA 0xf70400ac
+[1 refs] _$_16CfcTypeMapWindow
+    e.g. caller VA 0xf70400bc
+[1 refs] __vn__21CfcTypeRouteStatusSetUi
+    e.g. caller VA 0xf70400c0
+[1 refs] __vd__33CfcLocationValidationResultFuturePvUi
+    e.g. caller VA 0xf70400d8
+[1 refs] __nw__21CfcTypeNavMediaDBInfoUi
+    e.g. caller VA 0xf70400e8
+[1 refs] __vn__39CfcTrafficSituationChangedListenerProxyUò
+    e.g. caller VA 0xf70400f8
+[1 refs] __nw__15CfcMapViewPr
+    e.g. caller VA 0xf7040108
+[1 refs] getInitialWaypoint__19CfcTypeWaypointList
+    e.g. caller VA 0xf7040118
+[1 refs] drawArrays__21MDGraphics3DUGLCoralP17MDPrimitiveType3DPC8MapPointi
+    e.g. caller VA 0xf70401c4
+[1 refs] __vd__Q215MapLoaderJobEDB19ProductInfoReceiverPv
+    e.g. caller VA 0xf7040218
+[1 refs] _vt$23CfcLocationManagerProxy$29CfcSvcRunlevelCh
+    e.g. caller VA 0xf7040270
+[1 refs] __dl__17[
+    e.g. caller VA 0xf7040290
+[1 refs] _$_30CfcRouteJourneyStatusSetFuture
+    e.g. caller VA 0xf70402a4
+[1 refs] GetMutex__11MapRenderer
+    e.g. caller VA 0xf70402c4
+[1 refs] fireResultAvailable__32CfcRouteJourneyDescriptionFuture
+    e.g. caller VA 0xf70402e4
+[1 refs] __tf26CfcTypeMapScreenCoordinate
+    e.g. caller VA 0xf7040334
+[1 refs] __dl__25CfcTypeTrafficInformationPvUi
+    e.g. caller VA 0xf7040360
+[1 refs] _vt$12CFlowRcBlock
+    e.g. caller VA 0xf7040374
+[1 refs] __nw__33CfcConfigurationServiceModelProxyUi
+    e.g. caller VA 0xf70403b4
+[1 refs] take_ptr__8CfcGDictPv
+    e.g. caller VA 0xf70403b8
+[1 refs] mv_dump_mnvr__FP7__sFILEP14Mv_Data_Strucä
+    e.g. caller VA 0xf7040404
+[1 refs] _22CfcTypePlaceValueArray$OBJECT_ID
+    e.g. caller VA 0xf704040c
+[1 refs] GetExittypeToken__13LanguageTableUiUi
+    e.g. caller VA 0xf7040460
+[1 refs] __nw__37CfcTypeRouteCriteriaViolationsSummaryUi
+    e.g. caller VA 0xf7040470
+[1 refs] Register_Section__9JR_ClientP28JR_Component_RegInfo_Section
+    e.g. caller VA 0xf70404a0
+[1 refs] getClassId__C26CfcTypeSpecialityListEntry
+    e.g. caller VA 0xf70404b0
+[1 refs] _$_15MapArgEvaluator
+    e.g. caller VA 0xf70404c4
+[1 refs] _vt$45CfcRoadwayBlockingModelExceptionListenerProxy
+    e.g. caller VA 0xf70404d4
+[1 refs] PrepareTable__13FileTypeTablel
+    e.g. caller VA 0xf70404e0
+[1 refs] __dl__21CfcLocationVoidFuturePv
+    e.g. caller VA 0xf7040500
+[1 refs] MWWxHuffmanProcessor_Internal_performPixelMappings
+    e.g. caller VA 0xf7040510
+[1 refs] createVlist__Q213SDARSVWDATASV9AUDecoderG9CfcEntityT1
+    e.g. caller VA 0xf7040534
+[1 refs] name__C18CfcUtilPreferences
+    e.g. caller VA 0xf7040540
+[1 refs] __vd__19MapIntersectionZoomPvUi
+    e.g. caller VA 0xf7040554
+[1 refs] __vd__22CfcTypePlaceDescriptorPvUi
+    e.g. caller VA 0xf7040564
+[1 refs] __dl__20CArr_DataServiceFeedPvUi
+    e.g. caller VA 0xf7040570
+[1 refs] getRequestId__29CfcAspectDatabaseDeletedEvent
+    e.g. caller VA 0xf7040580
+[1 refs] __nw__20CfcMdlModelListenersUi
+    e.g. caller VA 0xf70405b0
+[1 refs] sendString__Q24edal18PredStDebuggerImplRC9CfcString
+    e.g. caller VA 0xf70405c0
+[1 refs] __vd__Q24edal12CSqlTemplatePv
+    e.g. caller VA 0xf70405d4
+[1 refs] __tf38CfcAspectGpsTrackingStatusChangedEvent
+    e.g. caller VA 0xf70405f4
+[1 refs] _vt$23CfcTypeJunctionViewInfo
+    e.g. caller VA 0xf70405f8
+[1 refs] __nw__30CfcMsgExceptionOccurredMessageUi(
+    e.g. caller VA 0xf7040648
+[1 refs] setAllParametersF__27CfcPredefinedStatementProxyG9CfcEntity
+    e.g. caller VA 0xf7040668
+[1 refs] getPoiPartitions__37CfcTypePoiAlongRouteSearchDescription
+    e.g. caller VA 0xf70406a0
+[1 refs] createEventMessage__C32CfcMapFlymodeStatusListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecInterface
+    e.g. caller VA 0xf70406b0
+[1 refs] getRegionsF__28CfcPhonemeDataRetrieverProxyQ225CfcTypeImplementationType19Im
+    e.g. caller VA 0xf70406c0
+[1 refs] __ne__FRC9CfcStringPCc
+    e.g. caller VA 0xf70406e4
+[1 refs] __vn__24MapAlphaTableInterpolate
+    e.g. caller VA 0xf70406f4
+[1 refs] toInt__C9CfcLocaleRC9CfcStringPb
+    e.g. caller VA 0xf7040700
+[1 refs] 3
+    e.g. caller VA 0xf7040714
+[1 refs] sqlite3_open
+    e.g. caller VA 0xf7040720
+[1 refs] setMaxSize__35CfcTypeMapSatelliteImagesCacheUsagei
+    e.g. caller VA 0xf7040730
+[1 refs] oslib_RemoveSubdirShell__FPCcT0PCbPvN83
+    e.g. caller VA 0xf7040754
+[1 refs] getPredefinedStatementVersion__20DatabaseVersionCheck
+    e.g. caller VA 0xf7040774
+[1 refs] flowMutexGet__14CArr_FLOW_Main
+    e.g. caller VA 0xf7040784
+[1 refs] __dl__Q29MapConfig16ConfigScaleRangeà
+    e.g. caller VA 0xf7040790
+[1 refs] IsValid__13MapColorTableT
+    e.g. caller VA 0xf70407a0
+[1 refs] NavigationInfo_NavData_01_Nty__FUcUsð
+    e.g. caller VA 0xf70407b0
+[1 refs] fireResultAvailable__15CfcEdbIntFuture
+    e.g. caller VA 0xf70407e0
+[1 refs] getRouteConstraint__18CfcTypeRouteOption
+    e.g. caller VA 0xf70407f4
+[1 refs] fromLatin1__9CfcStringPCci
+    e.g. caller VA 0xf70407f8
+[1 refs] takeFirst__8CfcGList
+    e.g. caller VA 0xf7040830
+[1 refs] __vn__Q215MapLoaderJobEDB19ProductInfoReceiverUi
+    e.g. caller VA 0xf7040868
+[1 refs] __nw__23CfcGuidanceManagerProxyUi
+    e.g. caller VA 0xf7040878
+[1 refs] __dl__19CfcDatabaseListStubPv
+    e.g. caller VA 0xf7040888
+[1 refs] __tf12CfcTypePlace
+    e.g. caller VA 0xf70408a0
+[1 refs] decode__12CfcTypObjectR16
+    e.g. caller VA 0xf70408b0
+[1 refs] Init__10FileAccessb
+    e.g. caller VA 0xf70408c0
+[1 refs] __tf13CfcSvcService
+    e.g. caller VA 0xf70408d0
+[1 refs] MWOutputDPUEncoder_Internal_startFrame
+    e.g. caller VA 0xf70408e0
+[1 refs] setCount__20CfcTypeEventInfoLists
+    e.g. caller VA 0xf70408f0
+[1 refs] _$_25CfcSongTaggingServiceStub
+    e.g. caller VA 0xf7040904
+[1 refs] __14CfcTypePoiData
+    e.g. caller VA 0xf7040920
+[1 refs] SetChildrenChecked__10EHTreeNoder
+    e.g. caller VA 0xf7040950
+[1 refs] oslib_opensocket
+    e.g. caller VA 0xf7040980
+[1 refs] _26CfcTypeLocationDescription$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf70409a4
+[1 refs] unlockRunSemaphore__16CArr_StartupBase
+    e.g. caller VA 0xf70409d0
+[1 refs] _t10TNullValue1Z9CfcString$null_value_differs_from_default_constructor
+    e.g. caller VA 0xf7040a00
+[1 refs] getStatusMessageReceived__18JourneyManagerImpl
+    e.g. caller VA 0xf7040a14
+[1 refs] __vd__16RCMViaPointTablePvUi
+    e.g. caller VA 0xf7040a18
+[1 refs] __dl__29CfcTypeMapViewCharacteristicsPvUi
+    e.g. caller VA 0xf7040a34
+[1 refs] sqlite3_stmt_status
+    e.g. caller VA 0xf7040a38
+[1 refs] _vt$39CfcBlockingSentenceChangedListenerProxy
+    e.g. caller VA 0xf7040a50
+[1 refs] _vt$Q29MapConfig18ConfigBooleanArray
+    e.g. caller VA 0xf7040a6c
+[1 refs] __24MapAlphaTableInterpolate
+    e.g. caller VA 0xf7040aa8
+[1 refs] _GLOBAL_$I$vd_firstposs_label
+    e.g. caller VA 0xf7040ad0
+[1 refs] clone__C25CfcMdlMsgModelGetChildren
+    e.g. caller VA 0xf7040ae0
+[1 refs] setGuidanceStatusManeuverChanged__24CfcTypeG
+    e.g. caller VA 0xf7040af0
+[1 refs] _vt$20CfcSpellerModelProxy
+    e.g. caller VA 0xf7040b00
+[1 refs] removeTrafficInformation__28TrafficAssessmentManagerImpli
+    e.g. caller VA 0xf7040b10
+[1 refs] getClassId__C11CfcTypeSlot
+    e.g. caller VA 0xf7040b24
+[1 refs] setTheme__15CfcMapViewProxyG9CfcString
+    e.g. caller VA 0xf7040b34
+[1 refs] _$_37Cfc
+    e.g. caller VA 0xf7040b54
+[1 refs] destroy__19CfcXmlParserFactory
+    e.g. caller VA 0xf7040b70
+[1 refs] MWTransmogrifier_Internal_unpackGenericProductHeader
+    e.g. caller VA 0xf7040b94
+[1 refs] __6Device
+    e.g. caller VA 0xf7040bb4
+[1 refs] rgSetNewMnvr__FlllP19road_class_distanceP12RouteSection
+    e.g. caller VA 0xf7040bd0
+[1 refs] isForced__26CfcTypeSentenceDescription
+    e.g. caller VA 0xf7040bf0
+[1 refs] __dl__27CfcMsgIntArrayResultMessagePvUi
+    e.g. caller VA 0xf7040c00
+[1 refs] CheckIndex__4Tree
+    e.g. caller VA 0xf7040c10
+[1 refs] __vd__10MapFontUGLPv
+    e.g. caller VA 0xf7040c20
+[1 refs] _vt$20BaseDownloadObserver
+    e.g. caller VA 0xf7040c54
+[1 refs] __dlð
+    e.g. caller VA 0xf7040c70
+[1 refs] write__C8CfcGListR13CfcDataStreamPv
+    e.g. caller VA 0xf7040c84
+[1 refs] GetDatabaseCoverRect__C6MapAPI
+    e.g. caller VA 0xf7040cb8
+[1 refs] SetColorTable__9MapBitmapP13MapColorTable
+    e.g. caller VA 0xf7040ce0
+[1 refs] Check__15MapCTUsedPointsRC9MapPointFê
+    e.g. caller VA 0xf7040d00
+[1 refs] __dl__11MapImageUGLPv
+    e.g. caller VA 0xf7040d10
+[1 refs] getPossibleScales__20MapConfigurationImpl
+    e.g. caller VA 0xf7040d20
+[1 refs] __tf20CfcMediaManagerProî
+    e.g. caller VA 0xf7040d44
+[1 refs] __dl__21CfcTypeMapModeFlymodePvUi
+    e.g. caller VA 0xf7040d54
+[1 refs] getTypeDescriptor__C34CfcTypeRouteSectionDetourStatusSet
+    e.g. caller VA 0xf7040d60
+[1 refs] __vd__36CfcAspectDisplayLanguageChangedEventPv
+    e.g. caller VA 0xf7040d74
+[1 refs] __nw__17CfcTypeStreetListUi
+    e.g. caller VA 0xf7040d80
+[1 refs] deinit__15MapArgEvaluator
+    e.g. caller VA 0xf7040e54
+[1 refs] vs_speed
+    e.g. caller VA 0xf7040e58
+[1 refs] init_rg_mnv_stat__Fv
+    e.g. caller VA 0xf7040f00
+[1 refs] getScaleUnit
+    e.g. caller VA 0xf7040f10
+[1 refs] __4FilePclQ24File13FILE_METATYPEP10DataSource
+    e.g. caller VA 0xf7040f20
+[1 refs] init__20VpSimTrackPositionerP9VpSimNodeP8position
+    e.g. caller VA 0xf7040f30
+[1 refs] __tf9CfcBuffer
+    e.g. caller VA 0xf7040f40
+[1 refs] getDistanceToPreviousManeuverDescription__26
+    e.g. caller VA 0xf7040f50
+[1 refs] __tf19CfcTypeManeuverList
+    e.g. caller VA 0xf7040f74
+[1 refs] __vd__17CfcUtilThreadPoolPvUi
+    e.g. caller VA 0xf7040f94
+[1 refs] _25CfcTypeMapModeOverviewMap$TYPE_DESCRIPTOR0
+    e.g. caller VA 0xf7040fa0
+[1 refs] _vt$26CfcVoiceGeneralManagerStubæ
+    e.g. caller VA 0xf7040fc0
+[1 refs] getPositionProperty__24CfcTypeStreetAddressType
+    e.g. caller VA 0xf7040ff4
+[1 refs] __25CfcTypeCorridorParcelList
+    e.g. caller VA 0xf7041040
+[1 refs] stack_dup__Q24edal13CScriptRunneri
+    e.g. caller VA 0xf7041074
+[1 refs] bindNull__Q237_GLOBAL_$N$maxTraceStringLength__FPCc12SqlStatementi
+    e.g. caller VA 0xf7041080
+[1 refs] invalidateRoutePath__12RouteSectionb
+    e.g. caller VA 0xf7041090
+[1 refs] __tf69CfcAspectJourneyModelCancelSynchronisationForJourneyRouteChangedEvent
+    e.g. caller VA 0xf70410c0
+[1 refs] __dl__8CFlowTmcPv
+    e.g. caller VA 0xf70410d0
+[1 refs] RemoveBlocks__10BlockCacheUlUli
+    e.g. caller VA 0xf70410d8
+[1 refs] getCertainty_restriction_value__23CfcTypePossibleLocation
+    e.g. caller VA 0xf70410f4
+[1 refs] __nw__25CfcMapLocationArrayFutureUi
+    e.g. caller VA 0xf70410f8
+[1 refs] clone__C22CfcMsgIntResultMes
+    e.g. caller VA 0xf7041114
+[1 refs] GetTravelTime__15EHDatagramGraph
+    e.g. caller VA 0xf7041120
+[1 refs] _$_11RCHashTable
+    e.g. caller VA 0xf7041134
+[1 refs] __dl__20ModNavEndPointMapperPvUi
+    e.g. caller VA 0xf7041168
+[1 refs] getClassId__C24CfcTypeListDatabaseNames
+    e.g. caller VA 0xf70436bc
+[1 refs] RequestRedraw__13MapControllerib
+    e.g. caller VA 0xf7044528
+[1 refs] __33
+    e.g. caller VA 0xf70446a8
+[1 refs] __vd__33CfcRouteRouteInterfaceArrayFuturePvUi
+    e.g. caller VA 0xf70446d0
+[1 refs] __setSentenceStatusF__23CfcGuidanceManagerProxyQ221CfcTypeSentenceStatus15Se
+    e.g. caller VA 0xf7045ecc
+[1 refs] __vd__38CfcAspectUnitOfMeasurementChangedEventPv
+    e.g. caller VA 0xf7046d2c
+[1 refs] __as__26CfcTypeMapMatchingPositionRC26CfcTypeMapMatchingPosition
+    e.g. caller VA 0xf7046d40
+[1 refs] IsValidMonth__13AdasSpeedTimeG13VAdasOpOrTimeG15TMPH_timeStruct
+    e.g. caller VA 0xf7049a60
+[1 refs] SetLongitudeMinFraction__14NavigationInfoUc
+    e.g. caller VA 0xf704b174
+[1 refs] setNavMediaVendor__24CfcTypeNavMediaDBVersionP21CfcTypeN
+    e.g. caller VA 0xf704b2bc
+[1 refs] _$_23CfcTypeJourneyStatusSet
+    e.g. caller VA 0xf704b704
+[1 refs] NavigationInfo_NavData_02_Nty__FUcUs
+    e.g. caller VA 0xf704b9d4
+[1 refs] li_itoa__FiPc
+    e.g. caller VA 0xf704c598
+[1 refs] putBool__18CfcUtilPreferencesRC9CfcStringb
+    e.g. caller VA 0xf704cd90
+[1 refs] processDeleteDatabaseReq__C19CfcDatabaseListStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf704e244
+[1 refs] __nw__33CfcManeuverProximityChangedAspectUi
+    e.g. caller VA 0xf704e738
+[1 refs] __vd__23CfcTypeValidationResultPvUi
+    e.g. caller VA 0xf704ebb8
+[1 refs] setPersonalPoiList__23DatabaseListImplDefaultP16DatabaseListImpl
+    e.g. caller VA 0xf704ed8c
+[1 refs] _GLOBAL_$I$_33CfcTypePredefinedStatementVersion$OBJECT_ID
+    e.g. caller VA 0xf7052dcc
+[1 refs] SetRoadLabel__20MapCTHorizontalLabelPC19MapRoadLabelFeature
+    e.g. caller VA 0xf7053d00
+[1 refs] __28CfcCtrlDestroyCompleteFutureP20CfcMdlModelInterfaceP22CfcMdlModelObjectProxy
+    e.g. caller VA 0xf7053df4
+[1 refs] __dl__29CfcPositioningSimulationProxyPvUi
+    e.g. caller VA 0xf7053ecc
+[1 refs] __tf17CfcTypeCoordinate
+    e.g. caller VA 0xf70541c0
+[1 refs] _vt$12CfcTypeShape
+    e.g. caller VA 0xf70541c4
+[1 refs] __vd__13CfcRouteProxyPv
+    e.g. caller VA 0xf705428c
+[1 refs] updateIndices__17RCProgressCounterii
+    e.g. caller VA 0xf7054294
+[1 refs] MWTSiriusFrameDecoder_Internal_initializeCRCTablÞ
+    e.g. caller VA 0xf7054324
+[1 refs] __33CfcTypeMapModeWaypointCalibrationRC33CfcTypeMapModeWaypointCalibration
+    e.g. caller VA 0xf7054328
+[1 refs] __vd__37CfcAspectRequestForCloseDatabaseEventPv
+    e.g. caller VA 0xf70556dc
+[1 refs] readShort__16CfcIoBinaryCodecR13CfcUtilBuffer
+    e.g. caller VA 0xf7055784
+[1 refs] __vd__45
+    e.g. caller VA 0xf70560b8
+[1 refs] __nw__13RBP_JR_ClientUi
+    e.g. caller VA 0xf7056114
+[1 refs] readString__16CfcIoBinaryCodecR13CfcUtilBuffer
+    e.g. caller VA 0xf70564dc
+[1 refs] CalculateViewPort__13MapCTLabelingRC8MapPointiP8MapPoint
+    e.g. caller VA 0xf7059b38
+[1 refs] CheckIndex__8TreeNode
+    e.g. caller VA 0xf7059fd4
+[1 refs] freePOIBuffer__11MDPOIBuffer
+    e.g. caller VA 0xf705ba58
+[1 refs] __dl__23CfcWaypointManagerProxyPvUi
+    e.g. caller VA 0xf705cce4
+[1 refs] __tf23MapLoaderJobTrafficView
+    e.g. caller VA 0xf705cd9c
+[1 refs] _$_12CFlowTmcDbal
+    e.g. caller VA 0xf705cfb0
+[1 refs] getLocations__28CfcTypeMapTrafficInformation
+    e.g. caller VA 0xf705d078
+[1 refs] __vd__Q29MapConfig18ConfigIntegerArrayPvUi
+    e.g. caller VA 0xf705d8a0
+[1 refs] createMessage__CQ231CfcPhonemeDataRetrieverPortType22ResponseMessageFactoryi
+    e.g. caller VA 0xf705e1c4
+[1 refs] __nw__24CfcTypeVAdasTimeDurationUi
+    e.g. caller VA 0xf705e228
+[1 refs] _GLOBAL_$D$__24ManeuverGeneratorManager
+    e.g. caller VA 0xf705e694
+[1 refs] isPrint__C7CfcChar
+    e.g. caller VA 0xf7061b1c
+[1 refs] __45CfcAspectWaypointGeneratorCancelWaypointEvent
+    e.g. caller VA 0xf7064388
+[1 refs] rg_cap_can_skip_road_AA_
+    e.g. caller VA 0xf70655dc
+[1 refs] _23CfcTypePossibleLocation$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf70695bc
+[1 refs] qSort__27MDCacheQSortForRtreeTIIconsPP13MDCacheTIIconi
+    e.g. caller VA 0xf706a85c
+[1 refs] BuildWeatherAU
+    e.g. caller VA 0xf706b454
+[1 refs] s_getBuffer__20MapRendererInterfacePPcPi
+    e.g. caller VA 0xf706d030
+[1 refs] _$_26CfcPredefinedStatementStub
+    e.g. caller VA 0xf706e7a0
+[1 refs] __vd__24CfcTypeManeuverProximityPvUi
+    e.g. caller VA 0xf706e824
+[1 refs] addEntity__15CfcEntityWriterRC9CfcEntity
+    e.g. caller VA 0xf706e9dc
+[1 refs] StopHttpServer__17OslibHttpServer_c
+    e.g. caller VA 0xf706ee94
+[1 refs] __vd__22CfcMapCoordinateFuturePvn
+    e.g. caller VA 0xf706f5cc
+[1 refs] __nw__28
+    e.g. caller VA 0xf706fc94
+[1 refs] processGetCountriesReq__C27CfcPhonemeDataRetrieverStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf707123c
+[1 refs] __vd__11MapRendererPv
+    e.g. caller VA 0xf7071278
+[1 refs] __Q215MapLoaderJobEDB18VertexListReceiverPQ2
+    e.g. caller VA 0xf70714c0
+[1 refs] __vn__21CfcGuidanceModelProxyUi
+    e.g. caller VA 0xf7074670
+[1 refs] __10BlockCacheiiii
+    e.g. caller VA 0xf7074ba4
+[1 refs] loadFromFile__17MapImageUGLCoralPPCcQ28MapImage12MapImageTypeb
+    e.g. caller VA 0xf707545c
+[1 refs] _$_8CfcGList
+    e.g. caller VA 0xf7076be4
+[1 refs] setLastRouteOperationDetourId__14CArr_FLOW_Mainl
+    e.g. caller VA 0xf7076bf8
+[1 refs] __vd__35CfcAspectGuidanceActiveChangedEventPv
+    e.g. caller VA 0xf7078800
+[1 refs] getTypeDescriptor__C23CfcTypeTrafficSituation
+    e.g. caller VA 0xf7078988
+[1 refs] getDist_vnode__23CfcTypePossibleLocation
+    e.g. caller VA 0xf707a16c
+[1 refs] __vd__24CfcCtrlHandleArrayFuturePvUi
+    e.g. caller VA 0xf707af34
+[1 refs] rg_deinit__Fv
+    e.g. caller VA 0xf707af6c
+[1 refs] getInvalidLinkItemsSlotId__Ct23RoutePathCoordHashTable2Z22RoutePathCoordHashItemZUs
+    e.g. caller VA 0xf707afa0
+[1 refs] XML_SetExternalEntityRefHandler
+    e.g. caller VA 0xf707bb9c
+[1 refs] __vd__33CfcAspectBlockingDescriptionEventPvUi
+    e.g. caller VA 0xf707c3ec
+[1 refs] destroyInstance__Q24edal18CConnectionFactory
+    e.g. caller VA 0xf707dff8
+[1 refs] __vd__19CfcCtrlHandleFuturePvUi
+    e.g. caller VA 0xf707e090
+[1 refs] calcSegmentList__14SegmentBlockerUiUiP9RoutePathiRt10CfcPtrList1Z16DYNA_SegmentData
+    e.g. caller VA 0xf70804ec
+[1 refs] __ls__13CfcDataStreamUs
+    e.g. caller VA 0xf7080604
+[1 refs] getTypeDescriptor__C30CfcTypeTrafficSituationDetails
+    e.g. caller VA 0xf7080668
+[1 refs] setStatusRouteCriteriaViolationChanged__21CfcTypeRouteStatusSetb
+    e.g. caller VA 0xf7081060
+[1 refs] getStreetPhonemeOffset__16CfcTypeNavDBInfo
+    e.g. caller VA 0xf7084d2c
+[1 refs] Reset__10EHTreeNode
+    e.g. caller VA 0xf7086924
+[1 refs] __vd__39CfcGuidanceSentenceChangedListenerProxyPvUi
+    e.g. caller VA 0xf7088288
+[1 refs] _$_8StubSegs
+    e.g. caller VA 0xf7089ce8
+[1 refs] _20CfcTypeAddressResult$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf708a2a8
+[1 refs] _$_24CfcStatementStatusAspect
+    e.g. caller VA 0xf7091990
+[1 refs] createSpeller__19LocationManagerImplG9CfcStringQ222CfcTypeTranslationType16TranslationType_T2
+    e.g. caller VA 0xf7091994
+[1 refs] setTrafficSituationReason__37CfcAspectTrafficSituationChangedEventQ231CfcTypeTrafficInformationReason25TrafficInformationReason_
+    e.g. caller VA 0xf7091cec
+[1 refs] getPOIIconBounds__C14MapIconManageriiRC8MapPointbR7MapRect
+    e.g. caller VA 0xf7091f7c
+[1 refs] __vd__33CfcMdlAspModelObjectChangedAspectPvUi
+    e.g. caller VA 0xf70933f8
+[1 refs] __nw__26CfcPhonemeResultCodeFutureUi
+    e.g. caller VA 0xf70964e4
+[1 refs] __44CfcAspectPositioningDiagnosisDataUpdateEventRC44
+    e.g. caller VA 0xf7096c74
+[1 refs] __tf23CfcMsgBoolResultMessage
+    e.g. caller VA 0xf7097b20
+[1 refs] __16CfcTypeRoutePathRC16
+    e.g. caller VA 0xf7097c68
+[1 refs] setResult__37CfcGuidanceStatusResumeGuidanceFutureQ227CfcTypeStatusResumeGuidance21StatusResumeGuidance_
+    e.g. caller VA 0xf7097d70
+[1 refs] prepareResult__49CfcPositioningPositioningDiagnosisInterfaceFuture
+    e.g. caller VA 0xf70996dc
+[1 refs] createConnection__20CArr_DataServiceTask`
+    e.g. caller VA 0xf7099f08
+[1 refs] __vd__30CfcDownloadManagerServiceProxyPvUi
+    e.g. caller VA 0xf709ea2c
+[1 refs] setDatabaseListDefault__22DatabaseListImplSiriusP16DatabaseListImpl
+    e.g. caller VA 0xf709fb54
+[1 refs] setAltitude__26CfcTypeGpsDetailedPositionf
+    e.g. caller VA 0xf70a0004
+[1 refs] getGuidedRoute__17GuidanceModelImpl
+    e.g. caller VA 0xf70a05a4
+[1 refs] __dl__Q220DatabaseListImplPpoi22InstallDatabaseCommandPvUi
+    e.g. caller VA 0xf70a1598
+[1 refs] createLocation__19LocationManagerImplP17CfcTypeCoordinateG9CfcStringT2
+    e.g. caller VA 0xf70a1e68
+[1 refs] prepareResult__24CfcMapMapScaleUnitFuture
+    e.g. caller VA 0xf70a1eb0
+[1 refs] setShowToOffroadDest__19GuidanceManagerImplb
+    e.g. caller VA 0xf70a37b8
+[1 refs] __vn__16RoutePathOverlapUi
+    e.g. caller VA 0xf70a3bec
+[1 refs] GetType__CQ29MapConfig18ConfigBooleanArray
+    e.g. caller VA 0xf70a45f8
+[1 refs] write__12CfcNetSocketPCUci
+    e.g. caller VA 0xf70a4c4c
+[1 refs] __20GuidanceVoiceManager
+    e.g. caller VA 0xf70a4d28
+[1 refs] getAspectId__C33CfcMdlMsgModelDeregisterForAspect
+    e.g. caller VA 0xf70a57b4
+[1 refs] getWaitCondition__C13CArr_TaskBase
+    e.g. caller VA 0xf70a66e4
+[1 refs] setTask__17C
+    e.g. caller VA 0xf70a6d38
+[1 refs] __tf37CfcAspectTrafficSituationChangedEvent
+    e.g. caller VA 0xf70a7e8c
+[1 refs] end__CQ34edal13CScriptRunner16CommandIndexList
+    e.g. caller VA 0xf70aa948
+[1 refs] __vd__20CfcIoFileInputStreamh
+    e.g. caller VA 0xf70aab90
+[1 refs] __nw__39CfcMdlAspModelObjectChangedListenerStubUi
+    e.g. caller VA 0xf70aabc4
+[1 refs] Set_Current_SportStatus_Entry
+    e.g. caller VA 0xf70aadb0
+[1 refs] clearAllPOIData__8MapCache
+    e.g. caller VA 0xf70aaddc
+[1 refs] _vt$31CArr_VehiclePositioningSimInput
+    e.g. caller VA 0xf70aae24
+[1 refs] processCorrResetCorridorReq__C15CfcCorridorStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf70aae38
+[1 refs] __vn__35CfcAspectGuidanceActiveChangedEventUi
+    e.g. caller VA 0xf70aaecc
+[1 refs] _vt$24DatabaseListImplStandard$26CfcMdlModelObjectInterface
+    e.g. caller VA 0xf70aafb4
+[1 refs] initHouseNumberRanges__27DestinationInputHouseNumberiiQ222CfcTypeTranslationType16TranslationType_
+    e.g. caller VA 0xf70ab08c
+[1 refs] _$_15EHDatagramGraph
+    e.g. caller VA 0xf70ab194
+[1 refs] __dl
+    e.g. caller VA 0xf70ab2a0
+[1 refs] SetTimeSetting__14NavigationInfoQ214NavigationInfo20DATETIME_TIMESETTING
+    e.g. caller VA 0xf70ab2ac
+[1 refs] __vd__28CfcRouteSectionChangedAspect
+    e.g. caller VA 0xf70ab390
+[1 refs] prev__25MDCacheCoordinateIterator
+    e.g. caller VA 0xf70ab478
+[1 refs] checkinParcelWeatherShapes__20MDCacheWeatherShapesP21MDP
+    e.g. caller VA 0xf70ab4cc
+[1 refs] processStopPoiAlongRouteSearchReq__C12CfcRouteStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf70ab584
+[1 refs] PLgetc__8ScanProg
+    e.g. caller VA 0xf70ab628
+[1 refs] processBlockOnRouteReq__C29CfcRoadwayBlockingManagerStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf70ab704
+[1 refs] __vd__46CfcAspectPoiå
+    e.g. caller VA 0xf70ab904
+[1 refs] getResult__C49CfcTrafficassessmentTrafficAssessmentResultFuture
+    e.g. caller VA 0xf70b3f04
+[1 refs] __dl__21CfcWaypointVoidFuturePvUi
+    e.g. caller VA 0xf70b3f38
+[1 refs] __vd__34CfcC
+    e.g. caller VA 0xf70b3f3c
+[1 refs] name__38CfcMsgBidirectionalSharedMemoryFactoryi
+    e.g. caller VA 0xf70b4374
+[1 refs] __20CfcSvcServiceFactoryð
+    e.g. caller VA 0xf70b437c
+[1 refs] getRouteSectionStatusSet__13CfcRouteProxyi
+    e.g. caller VA 0xf70b4384
+[1 refs] setNavMediaDBVersion__19¾
+    e.g. caller VA 0xf70b44c0
+[1 refs] dscp_task__Fiiiiiiiiii
+    e.g. caller VA 0xf70b4940
+[1 refs] deleteRouteManeuverOnFirstManeuver__12RouteSection
+    e.g. caller VA 0xf70b49b4
+[1 refs] __vd__15MDPOIControllerPv
+    e.g. caller VA 0xf70b4ab0
+[1 refs] __vd__35CfcEdbDatabaseListReadyStatusFuturePvUi
+    e.g. caller VA 0xf70b56bc
+[1 refs] __dl__26CfcMsgSystemMessageFactoryPv
+    e.g. caller VA 0xf70b5ad0
+[1 refs] decode__t9NodeListT1ZP10NodeCreateR19CfcIoCodecInterfaceR13CfcUtilBuffer
+    e.g. caller VA 0xf70b5ad4
+[1 refs] __vn__34CfcRouteStatusChangedListenerProxyUi
+    e.g. caller VA 0xf70b6480
+[1 refs] _vt$32CfcRouteRouteInfoInterfaceFuture
+    e.g. caller VA 0xf70b6f04
+[1 refs] deleteImages__Q213SDARSVWDATASV21ChannelArtPersistDataG9CfcEntity
+    e.g. caller VA 0xf70b8fc4
+[1 refs] __vd__49É
+    e.g. caller VA 0xf70b9e3c
+[1 refs] __34CfcTypeNavMediaRequestCopyDatabaseRC34CfcTypeNavMediaRequestCopyDatabase
+    e.g. caller VA 0xf70ba1e0
+[1 refs] getRoadclass__24CfcTypeMapMatchingResult0
+    e.g. caller VA 0xf70ba1e4
+[1 refs] __vn__41CfcA
+    e.g. caller VA 0xf70babd8
+[1 refs] createEvent__C30CfcISO2CountryCodeListenerStubRC17CfcMsgBaseMessage
+    e.g. caller VA 0xf70bb714
+[1 refs] setData__16PSD_Message_02_0R12PSD_Database
+    e.g. caller VA 0xf70bbb18
+[1 refs] __dl__27CfcLocationPlaceStateFuturePv
+    e.g. caller VA 0xf70bc894
+[1 refs] __vn__12CFlowRcBlockUi
+    e.g. caller VA 0xf70bd6b4
+[1 refs] setResult__21CfcRoutePolygonFutureP14CfcTypePolygon
+    e.g. caller VA 0xf70bdb8c
+[1 refs] PostSend__12MOSTDatagramv
+    e.g. caller VA 0xf70bdc30
+[1 refs] setIndexToShapePoint__22
+    e.g. caller VA 0xf70bf48c
+[1 refs] __vd__24CfcLocationBooleanFutureJ
+    e.g. caller VA 0xf70c0ccc
+[1 refs] handleListvarsAll__Q24edal18PredStDebuggerImplR9CfcString
+    e.g. caller VA 0xf70c0e9c
+[1 refs] Add__Q29MapConfig13ConfigBooleanPCcT1iPbi
+    e.g. caller VA 0xf70c166c
+[1 refs] getClassId__C24CfcTypeStreetAddressType
+    e.g. caller VA 0xf70c1670
+[1 refs] createEventMessage__C45CfcRoadwayBlockingModelExceptionLÍ
+    e.g. caller VA 0xf70c4814
+[1 refs] __vd__16RoutePathOverlapPv
+    e.g. caller VA 0xf70c4ea8
+[1 refs] getClassId__C31CfcTypeGuidanceJunctionViewInfo
+    e.g. caller VA 0xf70c4f34
+[1 refs] processGetRouteIdReq__C12CfcRouteStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf70c5040
+[1 refs] FilterShortLists__22
+    e.g. caller VA 0xf70c51c8
+[1 refs] make_new_alt__FP10master_recP16alternate_tracksP5VNodeP4vsegilP13tree_root_recP8positioni
+    e.g. caller VA 0xf70c6d08
+[1 refs] createLocation__19LocationManagerImplP17CfcTypeCoordinateG9CfcStringQ222CfcTypeTranslationType16TranslationType_T3
+    e.g. caller VA 0xf70c815c
+[1 refs] __dl__11MapViewImplPv
+    e.g. caller VA 0xf70c8720
+[1 refs] InitializeNaviTrace
+    e.g. caller VA 0xf70c9b40
+[1 refs] setStormFeature__Q320MDCacheWeatherShapes18StormFeatureVector22StormFeatureDescriptorP12ParcelToShowP33MDFeatureWeatherSurfaceStormTrack
+    e.g. caller VA 0xf70cc388
+[1 refs] __vn__27CfcDownloadmanagerIntFutureUi
+    e.g. caller VA 0xf70d1458
+[1 refs] destroyRoutes__15CfcJourneyProxyPt17CfcUtilFixedArray1ZP17CfcRouteInterface
+    e.g. caller VA 0xf70d2758
+[1 refs] setResult__29CfcEdbListDatabaseNamesFutureP24CfcTypeListDatabaseNames
+    e.g. caller VA 0xf70d2b34
+[1 refs] _25CfcTypeMapMatchingSegment$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf70d420c
+[1 refs] __tf40CfcGpsTrackingStatusChangedListenerProxy
+    e.g. caller VA 0xf70d55c4
+[1 refs] getMapFunctions__11MapViewImpl
+    e.g. caller VA 0xf70d5ab8
+[1 refs] CloneStormTrackLineData__Q220MDCacheWeatherShapes16ParcelReplicatorP21MDParcelWeatherShapesPC10MapFeatureP10MapFeature
+    e.g. caller VA 0xf70d5ac0
+[1 refs] __10StreetList
+    e.g. caller VA 0xf70d6b60
+[1 refs] __9CfcStringRCt11CfcMemArray1Zc
+    e.g. caller VA 0xf70d7594
+[1 refs] __nw__18CfcMapManagerProxyUi
+    e.g. caller VA 0xf70d7fbc
+[1 refs] __tf31StreetListGeneratorManagerProxy
+    e.g. caller VA 0xf70d8bd4
+[1 refs] __tf22CfcMapViewStatusAspect
+    e.g. caller VA 0xf70d8bd8
+[1 refs] accuracy2ScaleValue__8MapCacheUl¤
+    e.g. caller VA 0xf70d9510
+[1 refs] __vd__16CfcMediaMdlProxyPvUi
+    e.g. caller VA 0xf70d95a4
+[1 refs] PreCache__13MapController
+    e.g. caller VA 0xf70da6c0
+[1 refs] CompareSame__C12
+    e.g. caller VA 0xf70dba24
+[1 refs] _vt$Q213SDARSVWDATASV21FuelPricesPersistData
+    e.g. caller VA 0xf70dbc28
+[1 refs] getDistanceToNode__22CfcTypePositionOnRoute
+    e.g. caller VA 0xf70dc1dc
+[1 refs] vpat_check_secondsensfeat__FP14possible_pathsG15vpat_TotalIndexT1iiG13vpat_ErrModel
+    e.g. caller VA 0xf70dc1e4
+[1 refs] send200Ok__Q24edal18PredStDebuggerImplPCc
+    e.g. caller VA 0xf70dd29c
+[1 refs] _vt$23CfcTypeMapVIPDescriptor
+    e.g. caller VA 0xf70decc8
+[1 refs] loadProductTiles__15W
+    e.g. caller VA 0xf70df578
+[1 refs] element__17CfcXmlExpatParserPCcP6XML_cp
+    e.g. caller VA 0xf70df940
+[1 refs] createListenerMessagingProxy__C32CfcMapManagerConfigurationAspectP15CfcMdlModelTaskii
+    e.g. caller VA 0xf70dfadc
+[1 refs] __vd__21CfcMdlModelObjectStubPvUi
+    e.g. caller VA 0xf70e0b48
+[1 refs] get_sql_statement_variable__Q24edal13CScriptRunnerPCQ24edal16CVariableStoragel
+    e.g. caller VA 0xf70e0e1c
+[1 refs] GetDistSMeterToken__13LanguageTableUiUi
+    e.g. caller VA 0xf70e252c
+[1 refs] GetTransmissionMode__20Adas_Most_Dispatcher
+    e.g. caller VA 0xf70e3648
+[1 refs] getCountOfMessages__CQ223CfcMediaManagerPortType21RequestMessageFactory
+    e.g. caller VA 0xf70e51f4
+[1 refs] processGetIntersectionRecordsReq__C27CfcPhonemeDataRetriever
+    e.g. caller VA 0xf70e53b0
+[1 refs] NavigationInfoSink_ReceiveDatagram__FP12DispMqStruct
+    e.g. caller VA 0xf70e6bac
+[1 refs] calculateDetourF__13CfcRouteProxyb
+    e.g. caller VA 0xf70eba4c
+[1 refs] initializeFullDatabase__22IPCLifeCycleController
+    e.g. caller VA 0xf70ebbe4
+[1 refs] cleanupFullDatabase__20CArr_DataServiceTask
+    e.g. caller VA 0xf70ec9c8
+[1 refs] getSession__C11SpellerImpl
+    e.g. caller VA 0xf70ed8b8
+[1 refs] resetErrorCode__Q24edal24CBasePredefinedStatement
+    e.g. caller VA 0xf70ee074
+[1 refs] oslib_CopyFileShell__FPCcT0PCbPvN83
+    e.g. caller VA 0xf70efa94
+[1 refs] _25CfcTypeRoadClassStatistic$MEMBER_DESCRIPTOR
+    e.g. caller VA 0xf70f1748
+[1 refs] removePoiSearchResult__12RouteSectioni
+    e.g. caller VA 0xf70f2060
+[1 refs] vNavPerformRunupFinishedRunDown
+    e.g. caller VA 0xf70f2984
+[1 refs] pop_variable_from_stack__Q24edal13CScriptRunnerPQ24edal16CVariableStoragell
+    e.g. caller VA 0xf70f2d4c
+[1 refs] InternalCopy__16MapColorTableUGLRC16
+    e.g. caller VA 0xf70f2e5c
+[1 refs] __vd__31CfcAspectMapFlymodeStartedEventPvUi
+    e.g. caller VA 0xf70f4a7c
+[1 refs] createEventMessage__C29CfcMapPOIRequestListenerProxyRC27CfcUtilAspectEventInterfaceR19CfcIoCodecInterface
+    e.g. caller VA 0xf70f66b4
+[1 refs] __7Segment
+    e.g. caller VA 0xf70f68a8
+[1 refs] _32CfcTrafficSituationChangedAspect$ID
+    e.g. caller VA 0xf70f6ccc
+[1 refs] __dl__16MDSiriusDatabaseú
+    e.g. caller VA 0xf70f7cb0
+[1 refs] __vn__43CfcAspectRoadwayBlockingModelExceptionEventUi
+    e.g. caller VA 0xf70f86b8
+[1 refs] close__Q24edal11CConnection
+    e.g. caller VA 0xf70f8d9c
+[1 refs] getRouteNewOrDeleted__37CfcAspectTrafficSituationChangedEvent
+    e.g. caller VA 0xf70f90a4
+[1 refs] _vt$9MapBitmap
+    e.g. caller VA 0xf70fa2a4
+[1 refs] PrintMemorySummary__13FileTypeTablei
+    e.g. caller VA 0xf70fc250
+[1 refs] getCoordY__26CfcTypeMapScreenCoordinate
+    e.g. caller VA 0xf70fd990
+[1 refs] __vd__44CfcAspectPositioningDiagnosisDataUpdateEventPv
+    e.g. caller VA 0xf70fdf5c
+[1 refs] _$_24PositioningDiagnosisImpl
+    e.g. caller VA 0xf7104b68
+[1 refs] __vd__30CfcR
+    e.g. caller VA 0xf7104f60
+[1 refs] __tf46CfcAspectPositioningSimulationStopRequestEvent
+    e.g. caller VA 0xf7105104
+[1 refs] __22CfcTypeDisplayLanguage
+    e.g. caller VA 0xf71059ec
+[1 refs] setHeaderLength__18HttpResponseHeaderi
+    e.g. caller VA 0xf7105f34
+[1 refs] processCorrStoreCorridorReq__C15CfcCorridorStubRC20CfcMsgGenericMessage
+    e.g. caller VA 0xf7106dac
+[1 refs] getJunctionType__30CfcTypeManeuverDescriptionTurn
+    e.g. caller VA 0xf710732c
+[1 refs] ConvertTmcEventIntoSeverity__14CFlowTmcWorkerUc
+    e.g. caller VA 0xf7107568
+[1 refs] matrixScale_^
+    e.g. caller VA 0xf7107c38
+[1 refs] __vd__32CfcTypeMapPOICategoryDescriptionPv
+    e.g. caller VA 0xf7107f18
+[1 refs] __25CfcMsgStringResultMessageRC25CfcMsgStringResultMessage
+    e.g. caller VA 0xf7108868
+[1 refs] PrintMemorySummary__12BufferServeri
+    e.g. caller VA 0xf71089b4
+[1 refs] Draw__3TMCP14MapIconManagerbP13MapAlphaTableT2
+    e.g. caller VA 0xf71093f8
+[1 refs] expand__16RouteCalculation
+    e.g. caller VA 0xf7109574
+[1 refs] createDestinationInfo__23DestinationInputSessionR20DbpGatheredPlaceDataR6VACityR5vroadb12DBP_DATATYPEQ222CfcTypeTranslationType16TranslationType_
+    e.g. caller VA 0xf7109a80
+[1 refs] __vd
+    e.g. caller VA 0xf710a738
+[1 refs] mv_roundabout_calc_exit_slot__FP14Mv_Info_Structs
+    e.g. caller VA 0xf710b780
+[1 refs] _$_23CfcTypeJunctionViewInfov
+    e.g. caller VA 0xf710c43c
+[1 refs] CalculateBestLabelPosition__16MapCTCurvedLabelP18MapCTPointIterator
+    e.g. caller VA 0xf7110038
+[1 refs] FindChild__10EHTreeNodeUlUl
+    e.g. caller VA 0xf71161b8
+[1 refs] getTMCLocationName__C19DYNA_segmentMatcherPcUcUc
+    e.g. caller VA 0xf7119b08
+[1 refs] beginUpdate__9MDCacheTIb¸
+    e.g. caller VA 0xf711b99c
+[1 refs] vs_pause
+    e.g. caller VA 0xf711c2b0
+[1 refs] __37CfcTypeRouteCriteriaViolationsSummaryRC37CfcTypeRouteCriteriaViolationsSummary
+    e.g. caller VA 0xf711cfec
+[1 refs] setIndexToNode__22CfcTypePositionOnRoutei
+    e.g. caller VA 0xf711d9cc
+[1 refs] setSectionId__22CfcTypePositionOnRoutei
+    e.g. caller VA 0xf711d9d4
+[1 refs] __29CfcRoadwayBlockingManagerStubP15CfcMdlModelTaskP34CfcRoadwayBlockingManagerInterfacei
+    e.g. caller VA 0xf711ded4
+[1 refs] setWaypointType__37CfcTypeManeuverDescriptionDestinationQ219CfcTypeWaypointType13WaypointType_
+    e.g. caller VA 0xf711f7e0

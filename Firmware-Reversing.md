@@ -1345,6 +1345,17 @@ real, newly-identified architecture (a service dispatcher spanning
 names found in the same table) — but not a solution to this page's own
 open `readNodeMP0`/R-tree questions.
 
+## A whole-file reloc-confirmed name catalog — 1,573 names, 3 new subsystems
+
+Applying this page's own `lis`/`addi` reloc-confirmation technique
+exhaustively across the whole 24MB region (rather than one call site
+at a time) surfaced three entire previously-undocumented real
+subsystems — SDARS satellite radio data services (sports scores, song
+tagging, fuel prices), real RDS-TMC traffic processing, and satellite
+weather radar overlay — plus extensive SQLite/zlib confirmation. Full
+writeup, method, and the archived 1,573-entry catalog:
+[Firmware Reloc-Confirmed Names](Firmware-Reloc-Confirmed-Names).
+
 ## Reproducing this work
 
 ```python
