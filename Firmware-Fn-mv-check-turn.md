@@ -151,3 +151,33 @@ least) 6 cases, consistent with the function's own name end to end.
 
 The switch statement's own 6 case targets and the loop body back to
 `0x587150` were not individually traced — a real, scoped-out next step.
+
+## UPDATE: real Hex-Rays decompilation independently confirms this
+## analysis and adds 3 new real details
+
+With whole-file function recovery in place (see
+[Firmware Reversing](Firmware-Reversing)), `0x586f3c`/VA `0xf6e14c30`
+now decompiles directly — and it's the SAME function already documented
+above (confirmed by matching content), giving a genuine independent
+cross-check rather than new guesswork:
+
+- **The 3 turn-type codes match exactly**: Hex-Rays shows the
+  bit-extraction classifying into decimal `50`/`58`/`42`, which are
+  exactly `0x32`/`0x3a`/`0x2a` — the same 3 codes already documented
+  above from manual disassembly. Independent confirmation, via a
+  completely different tool/method, that this trace is correct.
+- **New**: immediately after the classification, a real 2D bounding-box
+  / geofence check — `x >= this[0x400] && y >= this[0x404] && x <=
+  this[0x408] && y <= this[0x40c]` — applied to coordinate pairs copied
+  out of the query-result stream in the loop already documented above.
+  Not previously captured at this level of detail.
+- **New call target**: `unk_F7178080(2883633, v6, v5 >> 2)` — called
+  once, early, with a large constant ID (`2883633` = `0x2C0031`) a
+  pointer, and a shifted count. Not yet characterized; worth checking
+  against other call sites of the same address in a future session.
+- **Caveat**: later in the decompiled output, a computed call through
+  `(v3 - 11496)` appears where `v3` is never visibly assigned — this is
+  almost certainly a decompilation artifact of the forced function
+  boundary (see [Firmware Reversing](Firmware-Reversing)'s "JUMPOUT"
+  discussion) rather than a literal computed jump in the real program;
+  not to be read as real behavior without further checking.
