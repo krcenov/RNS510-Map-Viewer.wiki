@@ -815,22 +815,44 @@ respectively). (One extraction false-positive avoided:
 `mv_generate_mnvr_name` already correctly documented its own true start
 — no correction needed there.)
 
-**A real, recurring diagnostic/logging call pattern.** The same call
-shape, `unk_F6F24CE8(id, &unk_F7886E04, line_number, ...)`, appears in
-both [`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr) and
-[`SetRouteObject`](Firmware-Fn-SetRouteObject) — and critically, **the
-second argument pointer is the exact same address in both**
-(`&unk_F7886E04`), despite the two call sites otherwise using different
-numeric IDs (`34`/`118`) and different line numbers (`1109`/`1194`/
-`1200`). A shared constant pointer across independent functions,
-combined with a varying small integer that behaves like a source line
-number, is a strong, specific signature for a `__FILE__`-style
-diagnostic/assert macro — `unk_F6F24CE8` is very likely a real
-diagnostic/trace/assert entry point taking (severity-or-module-id,
-filename-string-pointer, line-number, ...), and `unk_F7886E04` is very
-likely a shared per-source-file filename string constant. Not yet
-independently confirmed (the string itself wasn't read in this pass),
-but a concrete, testable hypothesis for a future session.
+**A real, recurring call pattern — UPDATE: checked, and it's not a
+diagnostic logger, it's almost certainly real EH/throw runtime
+machinery.** The same call shape, `unk_F6F24CE8(id, &unk_F7886E04,
+number, ...)`, appears in both
+[`mv_convert_slot_nr`](Firmware-Fn-mv-convert-slot-nr) and
+[`SetRouteObject`](Firmware-Fn-SetRouteObject), with the exact same
+second-argument pointer (`&unk_F7886E04`) at both call sites. The
+original hypothesis here was a `__FILE__`-style diagnostic/assert
+macro. **Checked directly by reading the real bytes at
+`unk_F7886E04`, and that hypothesis is wrong — it's not a string at
+all.** The raw bytes there (`002c0099 00000008`, `002c0059 00000008`,
+`002c0019 00000010`, `002c0031 00000008`, ...) are unmistakably MORE
+`.frame_info`-shaped records — the same `8n+1` low-halfword pattern
+plus a small size field, identical in shape to the per-function EH
+records documented earlier on this page. This is very likely a direct
+pointer into the real, concatenated, **searchable `.frame_info`
+table** itself (per the compiler manual's own description — "the
+linker concatenates these into a searchable table"), not a filename.
+Being the exact same address across two unrelated functions fits this
+reading well: a single, stable, shared table/table-entry reference,
+not a per-function string.
+
+This reframes `unk_F6F24CE8` itself: a function taking
+`(small-int-id, pointer-into-the-.frame_info-table, size/offset, ...)`
+is a much better match for a **real exception-throw / EH-runtime
+registration helper** (the compiled form of a C++ `throw` expression,
+in the spirit of `__cxa_throw`) than a user-level logger. Consistent
+with this, the one call `unk_F6F24CE8` makes before its own decompiled
+output is cut off by `JUMPOUT` — `unk_F6E3A100()` — is the **same tail
+call** seen at the end of [`getSegProperty`](Firmware-Fn-getSegProperty),
+suggesting `unk_F6E3A100` is a shared, low-level runtime primitive
+(plausibly the actual raise/unwind-begin routine) called from multiple
+different throw-sites. Not fully proven — the real argument list behind
+the `JUMPOUT` wasn't recovered in this pass — but a substantially
+better-supported model than the original diagnostic-logger guess, and
+a concrete lead for identifying more of this codebase's real EH
+runtime entry points by searching for other callers of `unk_F6F24CE8`
+and `unk_F6E3A100`.
 
 **A real, recurring vtable-dispatch idiom.** The exact same compiled
 shape — `(*(vtable + N))(this + *(int16*)(vtable + N-4))` — appears in
