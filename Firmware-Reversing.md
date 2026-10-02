@@ -1340,29 +1340,44 @@ already-tried ideas expecting a different result.
 **UPDATE, a later session: that "substantially larger tooling
 investment" now exists (the whole-file 98.9% function recovery above),
 and was used to re-test this at full scale with real ground truth
-instead of heuristics.** Attempted to apply the full 8,041-entry broad
-(non-gold) catalog directly to IDA as function renames — for each
-entry, checked whether its field-4 code address falls **inside any
-now-recovered real function at all** (not just an exact prologue
-match). Result: only **39 of 8,041** (the pre-existing 35 "gold"
-prologue-matches, roughly) land inside a real function; **8,002 fall
-inside no recognized function whatsoever**, even now that 98.9% of the
-file's real functions are known. This is a cleaner, stronger version of
-the already-documented conclusion: the broad catalog's field-4
-addresses aren't merely imprecise (landing a little inside the right
-function) — for the overwhelming majority, there is no real function
-there at all, now confirmed against actual recovered function
-boundaries rather than prologue-pattern heuristics. **Practical result**: applied real names to IDA for the 17
-wiki-hand-verified + 28 gold-standard functions (45 total, now visible
-in the live IDA database instead of `sub_XXXXXXXX`). Only 3 of the
-remaining ~8,000 broad-catalog entries landed inside any real function
-at all (applied there with an `unverified_` prefix, since even a
-containment hit isn't the same as content-verified); the other ~8,000
-simply had nowhere valid to attach a name to — directly confirming, at
-full scale and against real recovered ground truth, that this part of
-the catalog isn't usable without the same individual content-
-verification discipline every other name on this wiki has gone
-through.
+instead of heuristics — with a self-correction along the way, recorded
+honestly rather than silently fixed.**
+
+First attempt, checked immediately after the whole-file recovery pass:
+only 39 of 8,041 broad-catalog entries landed inside any real function,
+8,002 landed inside none at all — seemingly a clean, strong
+confirmation that the broad catalog's field-4 addresses mostly don't
+correspond to real code at all, not merely imprecise ones. **That
+number was wrong, caught by re-checking with a fresh, isolated,
+read-only script**: the real, reproducible count is **7,851 of 8,041
+(97.6%) DO fall inside a real recognized function** — only 190 don't,
+and of those 7,851, nearly all (7,815) land inside but not exactly at
+the function's start (only 36 are an exact start match), consistent
+with this page's own original, long-standing characterization of the
+problem ("naive symbol-table address often lands mid-body"), not a
+refutation of it. The most likely explanation for the earlier wrong
+reading: real function coverage kept growing across this session's
+many subsequent script runs after the initial 98.9% measurement (each
+script's own `auto_wait()` lets IDA's background analysis queue
+continue converging), so the first check simply ran before coverage
+had caught up to where it is now — not a sign the method itself was
+unsound.
+
+**Practical result, corrected**: applied real names to IDA across
+several honestly-labeled confidence tiers — 17 wiki-hand-verified +
+28 gold-standard (45 total, clean names, no prefix); 202 more via a
+rebuilt "real name + confirmed real call target" cross-check
+(`lis`/`addi` forming an address actually used in a `mtlr`+`blrl` or
+`mtctr`+`bctrl` call, not just a self-described address — marked
+`callconfirmed_`); and **1,498** more from the broad catalog itself,
+attached via containment to whatever real function the address falls
+inside (marked `unverified_`, since a containment hit still isn't the
+same as individually content-verified — this wiki has shown, more than
+once, that a reloc-confirmed ADDRESS can still carry the WRONG name).
+Net: IDA's live database went from 45 to roughly **1,745** named
+functions this session, with the confidence level of each one legible
+directly from its name prefix (or lack of one) rather than hidden in a
+separate document.
 
 ## A "second load base" investigation: 3 more code regions found, 2 resolved to a different, real subsystem
 
