@@ -55,11 +55,24 @@ character of names that look truncated/odd.
 
 ### 1. SDARS satellite radio data services (`SDARSVWDATASV` namespace)
 
-Confirms and massively expands on the single
-`createStatement__Q213SDARSVWDATASV26PredefinedStatementFactory...`
-hit found earlier this session. SDARS is the real automotive-industry
-term for satellite digital audio radio (XM/Sirius). Real, confirmed
-sub-features:
+**Correction: not a new subsystem discovery — this is the compiled
+CODE side of an already-fully-documented real subsystem.**
+[Sirius TravelLink and the North America Discs](Sirius-TravelLink-and-North-America-Discs)
+already cracked the real Sirius TravelLink SQLite database
+(`SIRIUS.DB3`) from a real NAR disc, and already directly proved the
+shared-codebase-across-markets model — `"Sirius"`/`"SDARS"` debug
+strings were found in the EU build too, gated at runtime by a
+`SetCoding` byte-7 enum, not a separate per-market binary. What's new
+here is the actual compiled class/method names implementing that
+already-known schema, which map onto it almost one-to-one:
+`SportsScoresPersistData`/`SportsScoresPresentH2HEntity` ↔ that page's
+`Sports`/`Teams`/`HeadToHeadSportTable`; `FuelPricesPersistData` ↔
+`FuelPrice`/`FuelBrand`/`FuelRegions`; `GraphicalWeatherPersistData`/
+`MDCacheWeatherShapes` (section 3 below) ↔ `WeatherMessages`/
+`StormAttributes`/`SkiMessages`; `ChannelArtPersistData` ↔ the real
+`CHARTS/ChannelArtsCache/` image cache that page fully decoded. SDARS
+is the real automotive-industry term for satellite digital audio radio
+(XM/Sirius). Real, confirmed sub-features found on the code side:
 
 - **Sports scores**: `SportsScoresPersistData`,
   `create_SportsScoresPresentH2HEntity` / `create_SportsScoresPastH2HEntity`
@@ -78,7 +91,18 @@ sub-features:
 
 ### 2. Real-time TMC traffic processing (`MDCacheTI*` family)
 
-An entire, previously undocumented traffic-information pipeline:
+**Related existing work**: [`eeu.tmc`](eeu-tmc-TMC-Traffic-Data) already
+cracked the on-disc TMC file format itself (header, 44-table directory,
+per-location byte-offset index) and already found real firmware-side
+accessor names (`db_tmc_all_headers_V003`, `db_tmc_seg_V003`) for
+reading it — a different, lower layer (the raw on-disc data reader)
+than the `MDCacheTI*` family below, which looks like the in-memory
+spatial cache/rendering layer that consumes parsed TMC data once
+loaded, not the file-format reader itself. Likely adjacent/connected
+pieces of the same overall pipeline, not independently confirmed to be
+directly connected.
+
+An entire, previously undocumented (at this layer — see above) traffic-information pipeline:
 spatial R-tree caching (`MDCacheTIRTree`/`MDCacheTIRTreeNode`,
 `MDCacheTIIconRTree`), simplification ("thinout") machines
 (`MDCacheTIThinoutMachine`, `MDCacheTIThinoutMachineJamNative`,

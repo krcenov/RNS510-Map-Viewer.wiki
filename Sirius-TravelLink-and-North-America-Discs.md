@@ -9,6 +9,17 @@ channel-art image format. See
 for the shared disc/boot-chain format these build on. Reader/analysis
 code: `research/swl_5238_reader.py`, `research/poi_db_reader.py`.
 
+**UPDATE, a later session**: the compiled firmware's own CODE side of
+this subsystem — real class/method names implementing this page's
+already-cracked `SIRIUS.DB3` schema almost one-to-one
+(`SportsScoresPersistData`, `FuelPricesPersistData`,
+`GraphicalWeatherPersistData`/`MDCacheWeatherShapes` storm-tracking,
+`ChannelArtPersistData`) — found via a whole-file reloc-confirmed name
+scan of `FHDD6.FLI`. See
+[Firmware Reloc-Confirmed Names](Firmware-Reloc-Confirmed-Names) for
+the full writeup; this page remains the authoritative source for the
+actual on-disc database/image formats.
+
 ## The 2 real North America discs
 
 Both confirmed real via the same `Version.txt`/`BlScript.cfg` format
