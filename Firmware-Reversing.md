@@ -896,8 +896,42 @@ table** — a potentially more reliable cross-reference source for
 validating/discovering table entries than the already-known-unreliable
 "position-4 resolution" heuristic this project has relied on
 elsewhere, since each one is a live, executing reference rather than a
-cold catalog lookup. Not yet exploited at scale — a concrete lead for
-a future session.
+cold catalog lookup.
+
+**Tried this immediately, same session, using the project's own
+`research/swl_5238_reader.py` marker-scan logic directly against the
+real `FHDD6.FLI` bytes** (not Hex-Rays' text output): built the full
+26,320-record table (by byte range, not the 9MB-limited "field-4
+code address" resolution this project uses elsewhere), then checked
+every distinct call-site address recovered from the Hex-Rays sample
+against it. Only a small sample was available to check this pass (69
+distinct addresses — the earlier classification script only kept up to
+3 examples per ID bucket, not the full 486), and only 3 landed inside a
+real record's byte range — but all 3 are solid, call-site-confirmed,
+previously-uncatalogued real names:
+
+- `__dl__Q220MDCacheWeatherShapes19ProductInfoReceiverPv` — a real
+  `operator delete` for a brand-new class, **`MDCacheWeatherShapes::
+  ProductInfoReceiver`** — a previously-undocumented weather-data-
+  caching subsystem. Confirmed as the literal argument to the ID-`118`
+  throw-site in `sub_F6C484C4`, the same one that fires right after a
+  failed `malloc`-shaped call — consistent with `118` meaning something
+  like an allocation-failure category.
+- `getMapRenderer2D__C16MapRendererProxy` — confirms a new real class,
+  **`MapRendererProxy`**, with a `getMapRenderer2D()` method.
+- `__23CfcLocationManagerProxyiP23CfcMsgEndPointInterface` — a
+  constructor for a new real class, **`CfcLocationManagerProxy(int,
+  CfcMsgEndPointInterface*)`**, tying back to the already-documented
+  `LocationManagerImpl` family.
+
+This directly confirms the cross-reference mechanism works (argument 2
+really does resolve to real table entries when checked against actual
+file bytes, not just Hex-Rays' guesses) and yields 3 solid new real
+names in the first, small, incomplete sample. **Concrete next step for
+a future session**: re-run the classification pass keeping EVERY
+call-site address (not just 3 examples per ID bucket) and check all
+~486 against the table the same way — likely to yield many more real
+names given this sample's hit quality.
 
 **A real, recurring vtable-dispatch idiom.** The exact same compiled
 shape — `(*(vtable + N))(this + *(int16*)(vtable + N-4))` — appears in
