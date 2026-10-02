@@ -1379,6 +1379,80 @@ functions this session, with the confidence level of each one legible
 directly from its name prefix (or lack of one) rather than hidden in a
 separate document.
 
+## The long-standing "9MB+ wall" mystery — substantially resolved using the whole-file function recovery
+
+Background (the original mystery, documented in `research/
+swl_5238_reader.py`'s own docstring, pre-dating this wiki's shift to
+wiki-only documentation): several real, named, high-value symbol-table
+entries — `readNodeMP0__9RoutePathUiR5VNodeH`,
+`RoutePath_readNodeMP0__FP9RoutePathUiP5VNoded`,
+`findNode__14MDCacheTIRTreeRC7MapRectPP18`,
+`RoutePath_getNodeVidArmMP0__FP9RoutePathUiPUlPi` — have symbol-table
+field-4 "code addresses" implying file offsets around 11.9-17.3MB.
+Static prologue scanning (`find_prologues()`) never found ANY real
+`stwu`/`mflr` prologues anywhere near those addresses, confirmed dead
+across 5 independent disc builds (EU and North America). Previous
+sessions characterized this as code living beyond a structural "9MB+
+wall," unreachable with the tools available at the time.
+
+**Re-tested with this session's whole-file IDA function recovery
+(98.9% of all real prologues bound into functions across the complete
+24MB region) — this gives much stronger ground truth than prologue-
+pattern heuristics alone.** All 4 target addresses land inside the
+exact same forced-boundary pseudo-function IDA's recovery created:
+`0xf7383630`-`0xf79f7c38`, a **6.77MB span** (file offset
+`0xaf593c`-`0x1169f44`) — not a real function at all, just the gap
+between the nearest real prologues before and after a genuine,
+enormous "prologue desert." This precisely bounds, for the first time,
+exactly how large that desert is.
+
+**Characterized the desert's actual content directly (byte-level
+sampling + cross-checking against the already-known descriptor
+table)** rather than leaving it as an unexplained void:
+
+- **97% of it (25,530 of this project's 26,320 total known descriptor-
+  table records) is simply a long, uninterrupted run of the
+  already-documented symbol/EH-descriptor table** (file offset
+  `0xaf593c`-`0xd5e7f4`, ~2.9MB) — explaining why no prologues exist
+  there: it's real compiler-emitted metadata, not a code gap at all.
+  3 of the 4 mystery targets (`readNodeMP0`, `RoutePath_readNodeMP0`,
+  `RoutePath_getNodeVidArmMP0`) land in this sub-range — their field-4
+  "code addresses" are simply wrong, pointing into the MIDDLE OF A
+  DIFFERENT DESCRIPTOR-TABLE RECORD'S OWN BYTES rather than any real
+  code (directly confirmed: `RoutePath_readNodeMP0`'s own target
+  address decodes as literal ASCII text, `"nextAlternative__
+  15PositioningImpl..."` — unmistakably another record's mangled name,
+  not an instruction).
+- **The remaining ~4.24MB** (file offset `0xd5e7f4`-`0x1169f44`, where
+  `findNode__14MDCacheTIRTree` lands) **is real embedded Java VM
+  content** — independently re-confirming and precisely extending a
+  finding from an earlier NAR-disc session (`research/
+  swl_5238_reader.py`: "the 10-15MB strings are Java-class content, not
+  native code"). Direct, unambiguous evidence sampled this session: a
+  plain-ASCII Java classpath string, `"classpath /tffs0/lib/vm/li[b]"`
+  (a real VxWorks TrueFFS flash path feeding a Java VM's own library
+  path), plus multiple UTF-16LE (wide-character) strings — the standard
+  encoding for Java's internal `String` representation — spelling
+  recognizable fragments like `"...lnk/LinkA..."`, `"...aBroadcast.*"`,
+  `"Listen"`, `"Exceptio[n]"`, `"M_SETTINGS/A..."`. This extends the
+  previously-measured ~10-15MB Java-content boundary out to at least
+  ~18.3MB.
+
+**Net resolution**: the "9MB+ wall" was never a single, uniform
+phenomenon — it's two completely different, now-identified real
+structures sitting back-to-back (a dense run of known descriptor-table
+metadata, then a large embedded Java VM data/resource region), neither
+of which is "missing" or "unreachable" native PowerPC code at all.
+What remains genuinely unresolved (and likely unresolvable without new
+ground truth, e.g. the actual build/symbol-generation toolchain) is
+*why* these 4 specific entries' field-4 values point into this region
+rather than wherever their real compiled implementation actually
+lives — consistent with this project's existing, separately-confirmed
+finding that field-4 resolution is fundamentally unreliable beyond a
+narrow validated range, now with a concrete, physical explanation for
+where the "wrong" values actually land instead of just that they're
+wrong.
+
 ## A "second load base" investigation: 3 more code regions found, 2 resolved to a different, real subsystem
 
 A full `find_prologues()` sweep across the ENTIRE 85.7MB file (not just

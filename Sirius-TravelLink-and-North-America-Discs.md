@@ -214,7 +214,11 @@ confirmed dead for the EU build, raising real hope a different
 market's build might have LIVE code there. Checked directly with
 `find_prologues()`: prologue density is 1000+/MB from 2-9MB, then ZERO
 from 10MB on — the identical shape already documented for EU. The
-10-15MB strings are Java-class content, not native code.
+10-15MB strings are Java-class content, not native code. **UPDATE, a
+later session**: this Java-content region and its real boundaries are
+now precisely characterized, directly resolving most of the
+long-standing "9MB+ wall" mystery (`readNodeMP0` and friends) — see
+[Firmware Reversing](Firmware-Reversing)'s dedicated section.
 
 **The SAME `FHDD6_LOAD_BASE` (`0xf688dcf4`) resolves a real, sensible
 symbol table on this completely different-sized build** —
