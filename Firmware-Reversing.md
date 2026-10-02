@@ -857,25 +857,47 @@ returned/passed in 2 of the other new samples, consistent with it being
 a specific error/category code (plausibly "allocation failure" or
 "null pointer").
 
-**Net honest position**: both pieces of evidence are real and
-independently verified — `unk_F6F24CE8` genuinely receives plain,
-legible diagnostic-looking strings at several call sites (strong
-evidence for the original assert/diagnostic-logger hypothesis), AND the
-`mv_convert_slot_nr`/`SetRouteObject` call sites genuinely pass a
-pointer to real `.frame_info`-shaped binary data, not a string (equally
-directly verified, by reading raw bytes, not by trusting Hex-Rays' own
-type inference). The two readings aren't necessarily contradictory: a
-single diagnostic/assert entry point could plausibly take different
-argument shapes keyed by its leading ID/category argument (id `34` in
-the original 2 call sites vs. `118`/`91`/`92` here) — e.g. a generic
-"report something" function whose later arguments are interpreted
-differently (string vs. table-pointer) depending on that category. Not
-proven either way yet, but the balance of evidence across 486 real call
-sites now favors **"real diagnostic/assert/trace entry point, with at
-least one category that also accepts a `.frame_info`-table pointer"**
-over "pure EH-throw helper" as this project's working model. A concrete
-next step: group the 486 callers by their first-argument ID value and
-check whether argument shape correlates cleanly with it.
+**RESOLVED: did the concrete next step (grouped all 486 callers by
+their first-argument ID, 344 successfully decompiled) — both pieces of
+evidence are explained by the SAME single mechanism, not two competing
+ones.** Across every ID bucket, the overwhelming majority of
+second-argument values are non-string pointers (`&unk_XXXXXXXX`); real
+"strings" are a small minority, and critically, **every single one of
+those "strings" is a garbled mid-record fragment, not a real message**
+— e.g. `"ngsationing"` (plainly the tail of something like
+`...PositioningDiagnosisImpl`) recurs byte-identically across 5
+unrelated call sites, and `"ilFixedArray1ZP17CfcTypeCoordinate"` /
+`"...P8VpTurtle"` are mangled-name tails, not English sentences a
+programmer would write for a log message.
+
+**These are not diagnostic strings at all — they are
+[the symbol/EH-descriptor table](#the-symboleh-descriptor-table) this
+wiki already extensively documented**: a 26,541-record table where
+each record is `[3-byte marker][NUL-terminated mangled C++
+name][header fields][ordinal][5 trailing fields]`. Hex-Rays' string
+auto-detector fires on whatever readable ASCII run it finds starting
+near the given address — which is almost never record-aligned, hence
+the "garbled fragment" appearance — while the `.frame_info`-shaped
+non-string pointers seen at most other call sites are simply addresses
+elsewhere within the *same* broader table structure (consistent with
+one compiler-generated table serving both EH range data and RTTI/name
+data, exactly as the Wind River compiler manual documents table-driven
+mechanisms for both).
+
+**Conclusion**: `unk_F6F24CE8(category_id, &descriptor_table_entry,
+number, ...)` is almost certainly the real, single, compiled
+implementation of this codebase's C++ **throw / exception-dispatch
+runtime entry point** — its second argument is a pointer *into this
+project's own already-documented descriptor table*, used (plausibly)
+to identify the thrown type for RTTI-based `catch` matching. This also
+opens a genuinely valuable new methodology: these 486 call sites are
+**real, compiler-emitted, direct references into the descriptor
+table** — a potentially more reliable cross-reference source for
+validating/discovering table entries than the already-known-unreliable
+"position-4 resolution" heuristic this project has relied on
+elsewhere, since each one is a live, executing reference rather than a
+cold catalog lookup. Not yet exploited at scale — a concrete lead for
+a future session.
 
 **A real, recurring vtable-dispatch idiom.** The exact same compiled
 shape — `(*(vtable + N))(this + *(int16*)(vtable + N-4))` — appears in
