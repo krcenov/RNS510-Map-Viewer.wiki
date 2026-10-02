@@ -837,22 +837,45 @@ Being the exact same address across two unrelated functions fits this
 reading well: a single, stable, shared table/table-entry reference,
 not a per-function string.
 
-This reframes `unk_F6F24CE8` itself: a function taking
-`(small-int-id, pointer-into-the-.frame_info-table, size/offset, ...)`
-is a much better match for a **real exception-throw / EH-runtime
-registration helper** (the compiled form of a C++ `throw` expression,
-in the spirit of `__cxa_throw`) than a user-level logger. Consistent
-with this, the one call `unk_F6F24CE8` makes before its own decompiled
-output is cut off by `JUMPOUT` — `unk_F6E3A100()` — is the **same tail
-call** seen at the end of [`getSegProperty`](Firmware-Fn-getSegProperty),
-suggesting `unk_F6E3A100` is a shared, low-level runtime primitive
-(plausibly the actual raise/unwind-begin routine) called from multiple
-different throw-sites. Not fully proven — the real argument list behind
-the `JUMPOUT` wasn't recovered in this pass — but a substantially
-better-supported model than the original diagnostic-logger guess, and
-a concrete lead for identifying more of this codebase's real EH
-runtime entry points by searching for other callers of `unk_F6F24CE8`
-and `unk_F6E3A100`.
+This reframed `unk_F6F24CE8` as likely EH/throw runtime machinery
+rather than a logger. **UPDATE, same session, immediately following:
+that reframing was too hasty — checked 486 total callers (found via
+`DataRefsTo`, since every call site loads the address indirectly via
+`lis`/`addi` rather than a direct branch, which is why an earlier xref
+search using only `CodeRefsTo` found zero) and decompiled a fresh,
+unrelated sample of them.** Several show `unk_F6F24CE8` receiving
+**real, legible C strings** as arguments — including two more
+RTTI-shaped class-name fragments, confirming 2 more real,
+previously-uncatalogued classes: `"...ZP17CfcTypeCoordinate"`
+(`17CfcTypeCoordinate` → **`CfcTypeCoordinate`**) and
+`"...erP8VpTurtle"` (`P8VpTurtle` → **`VpTurtle`**, joining
+`VpSimEventSetPosition` as a second confirmed `Vp`-prefixed class — a
+real naming convention in this codebase, not a one-off). One call site
+(`sub_F6C484C4`) fires right after a null-check on a `malloc`-shaped
+call, with first argument `118` — the same `118` value also seen
+returned/passed in 2 of the other new samples, consistent with it being
+a specific error/category code (plausibly "allocation failure" or
+"null pointer").
+
+**Net honest position**: both pieces of evidence are real and
+independently verified — `unk_F6F24CE8` genuinely receives plain,
+legible diagnostic-looking strings at several call sites (strong
+evidence for the original assert/diagnostic-logger hypothesis), AND the
+`mv_convert_slot_nr`/`SetRouteObject` call sites genuinely pass a
+pointer to real `.frame_info`-shaped binary data, not a string (equally
+directly verified, by reading raw bytes, not by trusting Hex-Rays' own
+type inference). The two readings aren't necessarily contradictory: a
+single diagnostic/assert entry point could plausibly take different
+argument shapes keyed by its leading ID/category argument (id `34` in
+the original 2 call sites vs. `118`/`91`/`92` here) — e.g. a generic
+"report something" function whose later arguments are interpreted
+differently (string vs. table-pointer) depending on that category. Not
+proven either way yet, but the balance of evidence across 486 real call
+sites now favors **"real diagnostic/assert/trace entry point, with at
+least one category that also accepts a `.frame_info`-table pointer"**
+over "pure EH-throw helper" as this project's working model. A concrete
+next step: group the 486 callers by their first-argument ID value and
+check whether argument shape correlates cleanly with it.
 
 **A real, recurring vtable-dispatch idiom.** The exact same compiled
 shape — `(*(vtable + N))(this + *(int16*)(vtable + N-4))` — appears in
