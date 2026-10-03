@@ -783,6 +783,20 @@ classes declared directly at the same level (as `icdmgr/std` does
 above — 2 sub-packages, 16 direct classes) — the first version of the
 drill-down only ever showed one or the other.
 
+**Opens directly from a firmware ISO, no extraction**: `File > Open
+Firmware` now accepts a firmware ISO directly (alongside a raw `.FLI`
+file) — the main apps image (`FHDD*.FLI`) is located and read straight
+out of the ISO's own byte range via `rns510_iso.py`'s existing
+`find_file()`/`open_file_ref()`, the same no-extraction, direct-from
+-ISO pattern already used elsewhere in this project (`research/
+swl_5238_reader.py`'s `find_screen_resolution()`). Nothing is ever
+written to a separate extracted file on disk. Verified byte-for-byte
+(sha256 match, in ~0.3s) against a separately-extracted copy, and the
+full viewer — status bar, class/image counts, Simulator — works
+correctly end to end when opened this way:
+
+![Simulator populated directly from a firmware ISO, no extraction step](images/firmware-java-simulator-from-iso.png)
+
 ## Reproducing this work
 
 ```python
