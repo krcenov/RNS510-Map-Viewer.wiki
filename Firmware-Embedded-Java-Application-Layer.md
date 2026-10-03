@@ -236,11 +236,38 @@ constant-pool tags that don't exist in the real JVM spec). All 17
 decompile cleanly — see the earlier section above for real examples
 (`FBlockObserver`, `BTAudioPlayer`, `MapPerspective`, etc.). Of image
 signatures tried, GIF (6-byte magic, no real false-positive risk) found
-**11 real 800×480/100×50 images**, of which **4 decode successfully**
-with Pillow — real per-brand "Software update" splash screens (SEAT,
-Škoda) confirming the exact real screen resolution visually, not just
-from widget-bounds strings. The other 7 GIFs are real but use an
-LZW/interlacing variant this pass doesn't handle — not yet fixed.
+**11 real 800×480/100×50 images**, of which **8 now decode
+successfully** with Pillow — real per-brand "Software update" splash
+screens (SEAT, Škoda, and others) confirming the exact real screen
+resolution visually, not just from widget-bounds strings.
+
+Getting from 4 to 8 took a real fix, not a bigger window: several of
+these GIFs declare a wrong global-color-table-size bit in their
+Logical Screen Descriptor header — the declared size claims more
+color-table bytes than are actually present, so the real image
+descriptor sits earlier than the header says to look (an off-by-one
+or two-bit error in one specific header field — e.g. `0xf7` where
+`0xf5` would give the correct, much smaller table; a single flipped
+bit). This is the same general *class* of localized, few-byte/few-bit
+corruption documented in detail for the streamed Java classes below,
+just showing up in a different file format and a header field instead
+of string content. The fix: locate the real image descriptor by
+*content* instead of trusting the declared size — every real example
+here is a single full-screen frame starting `left=0,top=0,w=800,h=480`
+(or the signature's own declared logical width/height), so the first
+plausible match after the signature is almost certainly real — then
+rebuild a corrected header with the right color-table length before
+re-decoding. Wired into `find_embedded_images()` as a generic fallback
+(`_recover_gif_with_corrected_gct`), not a one-off patch for specific
+offsets, so it applies to any firmware file.
+
+The remaining 3 full-screen GIFs have a deeper corruption in the
+*compressed LZW data itself*, not just the header (same "corruption
+survives decompression" pattern as the Java classes — recovering
+these would need a more forgiving, resynchronizing LZW decoder, not
+attempted here), and 2 small 100×50 icon-shaped hits remain
+unrecovered (a different, still-unexplained corruption pattern in
+their local color table / LZW setup).
 
 **Confirmed and ruled out**: the file's already-known 24-85.6MB "Java/
 VxWorks-kernel" region does contain real class-path strings (spanning
