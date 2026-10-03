@@ -638,6 +638,30 @@ remains open is only the fine-grained internal layout of the record
 itself (which fields are which within the 8-24 bytes) — a smaller,
 well-scoped follow-up, not a fundamental unknown anymore.
 
+**Attempted, a later session: 2 leading hypotheses for the record's
+"word2" field (the small, 8-1576-ish value following the `8n+1`-coded
+first word) — both refuted at scale.** Scanned every function in the
+whole-file-recovered database (8,164 checked, 7,169 containing at least
+one internal blob) and directly compared each blob's word2 against (a)
+the containing function's own total byte size, and (b) the blob's own
+byte offset from the function's start — the two most natural
+candidates for a small per-function integer in an EH record. Result:
+word2 matches the function's size in only **4 of 7,169** cases, and
+the offset-from-start in only **61 of 7,169** — both consistent with
+coincidental small-integer collisions (plenty of functions and offsets
+are small numbers already), not a real systematic relationship. No
+simple ratio or other relationship was visible by eye across the raw
+samples either. **Both hypotheses are refuted, not just unconfirmed**
+— recorded so a future session doesn't re-attempt the same two ideas
+expecting a different result. Word2's real meaning is more likely a
+small count/index into some other structure (a catch-type count, an
+action-table slot, etc.) than anything directly computable from this
+function's own size or layout. Closing this further would most likely
+need either the real Diab/Wind River compiler's own runtime headers
+(not obtained this project — see the compiler-identification work
+elsewhere on this page) or a fundamentally different analytical angle,
+not another guess at the same two candidates.
+
 ## Turning the `.frame_info` discovery into whole-file function recovery (9.4% → 98.9%)
 
 Knowing exactly what the blobs are (and that the linker interleaves
