@@ -1398,6 +1398,26 @@ attached via containment to whatever real function the address falls
 inside (marked `unverified_`, since a containment hit still isn't the
 same as individually content-verified — this wiki has shown, more than
 once, that a reloc-confirmed ADDRESS can still carry the WRONG name).
+
+**UPDATE, a later session: the `callconfirmed_` tier is weaker than its
+name suggests — downgrade it mentally to the same trust level as
+`unverified_`.** Deep-tracing `GetFirstSegment__10EHTreeNode` and
+`Advance__10EHTreeNodeP10EHTreeNodeRP10EHTreeNode` — both genuinely in
+the validated call-target set, not the raw broad catalog — found both
+resolve to completely unrelated real functions
+(`setErrorCode__23PredefinedStatementImpl...` and
+`updateWeatherLocation__Q213SDARSVWDATASV...` respectively), the same
+wrong-name pattern already documented many times elsewhere on this page
+for the UNVALIDATED catalog. Only a 3rd validated name checked the same
+way, `SetSlope__15EHDatagramGraph`, showed plausible content. **Proving
+some real caller references an address is not the same as proving the
+catalog's name for that address is correct** — both are real,
+independent facts, but they don't imply each other, and this session's
+own `callconfirmed_` IDA labels should be read with exactly the same
+skepticism as `unverified_` ones until individually checked, not
+treated as meaningfully more trustworthy just because the tier name
+sounds stronger.
+
 Net: IDA's live database went from 45 to roughly **1,745** named
 functions this session, with the confidence level of each one legible
 directly from its name prefix (or lack of one) rather than hidden in a
