@@ -263,31 +263,66 @@ data pairs** — general-purpose bit flag 3 set, meaning sizes/CRC32 are
 deferred to a trailing data descriptor rather than declared up front.
 
 Same false-positive lesson as every other magic-number search this
-project has done: of 123 raw `PK\x03\x04` hits, only **7 validate as
-real** (plausible filename bytes + successful immediate DEFLATE
-decompression) — but these 7 are a richer catch than the 17 standalone
-classes: real **implementation** classes, not just tiny interfaces/
-enums — `vdo/rns/app/icdent/impl/toolkit/DefaultBTAudioPlayer.class`
-(890 bytes), `vdo/rns/app/icdent/impl/std/
+project has done: of 123 raw `PK\x03\x04` hits, only a minority
+validate against a strict filter (plausible filename bytes +
+successful immediate DEFLATE decompression) — **loosening the filter
+(longer names, larger extra fields, bigger decompression window)
+didn't find more exact matches (still 7), but checking the NAMES of
+the 30 candidates that fail to decompress at all found they are ALSO
+unmistakably real class names** (`ClimateControlAdapter.class`,
+`DvdPlayer.class`, `JunctionType.class`, even a brand-specific
+`ICDDisplayDeviceStateMachineMonochrom.class` for Audi) — meaning at
+least 37 real classes sit in this one narrow region alone, not just 7,
+all blocked by the same underlying decompression problem. These are a
+much richer catch than the 17 standalone classes: real
+**implementation** classes, not just tiny interfaces/enums —
+`vdo/rns/app/icdent/impl/toolkit/DefaultBTAudioPlayer.class` (890
+bytes), `vdo/rns/app/icdent/impl/std/
 DefaultEntertainmentServiceBuilder$4.class` (7,098 bytes — the largest
 real class body recovered from this firmware so far).
 
-**Only 1 of 7 currently decompiles cleanly** (`DiagnosysService$1`, a
-trivial empty anonymous class). The other 6 all reach a structurally
-valid DEFLATE end-of-stream (`eof=True`, ruling out simple truncation)
-but produce a class file CFR can't parse (corrupted-looking constant
-pool — e.g. "Constant pool has 6 entries — attempted to access entry
-#25964"). Tested and ruled out: multi-frame concatenation (the
-leftover bytes after the first frame don't decompress as a 2nd
-standalone DEFLATE stream). **Best-supported remaining hypothesis**: a
-shared **preset DEFLATE dictionary** — a real, standard zlib feature
-for compressing many small, similar files (exactly what a set of
-`.class` files full of shared package prefixes and common type
-signatures would be) — that this project hasn't reconstructed. A
-concrete next step: build a candidate dictionary from the
-already-recovered common strings (the 2,806 class-path strings, common
-`Ljava/lang/...;` signatures, etc.) and retry decompression with
-`zlib.decompressobj(-15, zdict=candidate)`.
+**Only 1 of 7 "exact match" entries currently decompiles cleanly**
+(`DiagnosysService$1`, a trivial empty anonymous class). The other 6
+all reach a structurally valid DEFLATE end-of-stream (`eof=True`,
+ruling out simple truncation) but produce a class file CFR can't parse
+(corrupted-looking constant pool). **Rigorously narrowed down, ruling
+out 3 hypotheses in turn**:
+
+1. *Multi-frame concatenation* — ruled out: the leftover bytes after
+   the first frame don't decompress as a 2nd standalone DEFLATE stream.
+2. *Shared preset DEFLATE dictionary* — ruled out directly: tried
+   decompressing with several real candidate dictionaries (the one
+   working class, a standalone class, all 17 concatenated, even
+   reversed) via `zlib.decompressobj(-15, zdict=...)` — **the output is
+   byte-identical regardless of dictionary, including with none at
+   all**, meaning the stream never actually references one.
+3. *Wrong format/decoder bug* — ruled out: tried standard zlib-wrapped
+   mode (`wbits=15`/`31`/`47`, all fail outright — only raw deflate at
+   the exact computed offset works at all) and cross-checked Python's
+   `zlib` against Java's own `java.util.zip.Inflater` (the real,
+   original JVM family this firmware's JVM descends from) on the exact
+   same compressed bytes — **byte-for-byte identical 890-byte output**,
+   ruling out a decoder implementation quirk.
+
+**Best-supported remaining hypothesis**: looking at the actual
+decompressed bytes directly (not just CFR's error message) shows a
+long, completely correct run of real constant-pool content (real field
+names like `m_item`, real type signatures like
+`Lvdo/rns/uii/icdent/BTAudioItem;`, real method descriptors) before
+corruption begins at one specific point, after which the content
+degrades into short, self-similar repeating fragments — the classic
+signature of an LZ77 back-reference reading from the wrong position
+once decoding continues past where the real data should have stopped.
+Combined with `eof=True` firing cleanly and hundreds of thousands of
+real bytes left unconsumed afterward, this is most consistent with a
+**premature `BFINAL` (final-block) bit** in the original ~2000s-era
+packaging tool's own DEFLATE encoder — a real, documented class of
+encoder bugs from that era — ending the block early and leaving the
+rest of this entry's real compressed data unread, not a dictionary or
+decoding problem. **Concrete next step for a future session**: write a
+bit-level DEFLATE block parser, locate the spurious `BFINAL=1` bit at
+the point where valid content stops, clear it, and continue decoding
+with the same window state into the remaining bytes.
 
 **Reusable tooling**: `research/firmware_java_reader.py`'s
 `find_streamed_zip_classes()` implements the validated extraction
