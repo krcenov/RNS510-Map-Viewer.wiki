@@ -584,22 +584,50 @@ attribute boundaries), but confirms partial/bounded class loading was
 a known, deliberately-designed feature area for VMs in this lineage,
 not just an accident.
 
-**Concrete next step for a future session**: since the cutoff is fixed
-per class and perfectly reproducible, it should be possible to
-estimate or derive it directly (e.g. relating it to the class's field/
-method *count* or constant-pool size rather than its byte length) --
-if a formula connecting cutoff-in-bytes to some structural property
-visible even in the truncated prefix can be found and confirmed across
-several more classes, that would both explain the mechanism and let
-future tooling know in advance exactly how much of any given class is
-real.
+### Finding the formula: the cutoff scales with each class's own constant pool
+
+Acting on that next step directly: this repo holds `FHDD6.FLI` from 21
+different firmware builds, which turned out to cover **156 distinct
+real streamed-class names** in total (not just the original 7 found on
+one reference build) — 30 of them with 3+ independent build samples,
+enough to measure a reliable cutoff for each. Correlating each class's
+cutoff against several structural properties measurable from its own
+(always-intact) constant pool:
+
+| feature | correlation with cutoff |
+|---|---|
+| constant-pool byte length (`cp_end`) | **r = 0.985** |
+| total UTF8 bytes in the pool | r = 0.972 |
+| constant-pool entry count | r = 0.899 |
+| UTF8 entry count | r = 0.916 |
+
+`cp_end` wins clearly. A linear fit across 16 classes gives
+**`cutoff ≈ cp_end + 44`** (slope 0.998, i.e. almost exactly 1-to-1),
+with real classes scattered roughly ±25-50 bytes around that line —
+genuinely strong (r² ≈ 0.97) but not perfect: `Mp3ActionEvent`, cross
+-checked over all 20 of its builds specifically, has a *constant*
+`cp_end` of 430 in every single one, yet its own cutoff sits right
+around 432 — far closer to `cp_end + 0` than `cp_end + 44` for this
+one class. So the right way to read this: **the dominant factor by
+far is each class's own constant-pool length, not some unrelated fixed
+buffer size** — exactly what you'd expect if whatever process
+generates these entries correctly walks and copies the real constant
+pool in full (whatever its length), then reliably captures only a
+small, roughly-fixed amount of whatever comes after it.
 
 **Reusable tooling**: `research/firmware_java_reader.py`'s
 `find_streamed_zip_classes()` implements the validated extraction
 (real filename + decompressed bytes + whether it's `fully_valid`);
 wired into `rns510_firmware_viewer.py`'s class list alongside the
 standalone classes (partial/corrupted ones are clearly flagged, not
-hidden).
+hidden). Partial classes now also carry a
+`trustworthy_prefix_estimate` (via `_estimate_trustworthy_prefix()`),
+an honestly-caveated application of the formula above — e.g. it
+correctly says `BTPremiumItem.class`'s full 113 bytes are trustworthy
+(matching its 21-build-identical result), while knowingly overestimating
+for outliers like `Mp3ActionEvent.class`. Shown in the viewer's class
+list as "~N bytes trustworthy" for any streamed class that isn't fully
+valid.
 
 ## Reproducing this work
 
