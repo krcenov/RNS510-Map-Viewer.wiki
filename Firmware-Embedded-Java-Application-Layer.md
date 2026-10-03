@@ -797,6 +797,19 @@ correctly end to end when opened this way:
 
 ![Simulator populated directly from a firmware ISO, no extraction step](images/firmware-java-simulator-from-iso.png)
 
+**Swept across every firmware ISO in this repo** (27 distinct real
+discs, spanning this project's full range of eras/variants) as a
+follow-up check: every one resolved correctly, in 0.06-0.35s each, zero
+exceptions. Notably this included real cases `find_file()`'s own
+docstring specifically calls out but hadn't actually been exercised
+end-to-end before: North-America discs (`RNS510_4366.ISO`, `US_RNS
+-510_SW1140.iso`) correctly resolving the per-variant `NARBY/PROG/`
+path rather than the standard `RNSMIDEC/PROG/` one, and the older
+`FHDD.FLI` (no "6") naming on `SWL_CD_1020_1022.iso` and
+`firmware_900.iso`. The 2 non-firmware discs in the archive (`CD_8555
+.ISO`, the map disc; `VIM_Berto89.iso`) correctly reported "not found"
+rather than crashing.
+
 ## Reproducing this work
 
 ```python
