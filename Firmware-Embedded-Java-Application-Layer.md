@@ -403,33 +403,45 @@ Two further findings pin this down hard:
   never reproduce identically across independently-built firmware
   images — this is a deterministic artifact of the **original build
   toolchain**.
-- **The damage is small and localized, not systemic.** In
-  `Mp3ActionEvent.class`, the *entire* 30-entry constant pool (every
-  field name, type signature, and class-path string — `m_action`,
-  `m_cyclic`, `vdo/rns/app/icdent/impl/toolkit/BooleanStrategy`, etc.)
-  decodes perfectly; CFR's "attempted to access entry #15539" error
-  (a constant-pool with only 29-42 real entries, but methods/bytecode
-  referencing index values in the 15,000-30,000 range) traces to
-  *inside the method bytecode* that follows, not the constant pool —
-  most likely a corrupted 2-byte constant-pool-index operand embedded
-  in a single instruction. The suspiciously large, consistently
-  4-to-5-digit index values seen across different failing classes
-  (`#15539`, `#25964`, and the `'e'=0x65,0x00` byte pair itself reading
-  as a 16-bit value of ~25856) hint that these corrupted spots may not
-  be random noise at all, but leftover/misplaced references into
-  Jeode's much larger **shared, global romizer constant/string table**
-  — exactly the "pre-linked/romized" mechanism this page already
-  flags as the real, still-uncracked format underlying the bulk of the
-  ~2,800-class application. If so, recovering these fully would mean
-  understanding that shared table, not patching a DEFLATE bitstream.
+- **The damage is small and localized, not systemic — but its position
+  varies per class, which rules out a simpler theory than it first
+  looked like.** A full structural walk of all 6 failing entries (not
+  just reading CFR's one reported error) gives a clean 3-way split:
 
-**Concrete next step for a future session**: pick one of these 6 and
-manually walk its bytecode (not just the constant pool) byte-by-byte,
-treating each corrupted 2-byte span as a candidate index into some
-*other*, much larger table, and see if a consistent transformation
-(offset, byte-swap, or table-base) turns the nonsense indices in
-several different failing classes into something coherent — that would
-confirm the shared-romizer-table theory and point at how to resolve it.
+  | class | constant pool | class header (`access_flags`/`this_class`/`super_class`/`interfaces_count`) right after it | where it actually breaks |
+  |---|---|---|---|
+  | `TIPlayer$ActivationMode` | clean (22 entries) | **clean** (`0x0021`, `this_class=2`, `super_class=3`, 0 interfaces — all valid) | deeper inside a method's Code attribute (CFR: "malformed exception block") |
+  | `BTPremiumItem` | clean (7 entries) | **garbage** (`this_class=0`, `super_class=1799`, `interfaces_count=114`) | immediately at the cp/header boundary |
+  | `Mp3ActionEvent` | clean (30 entries — independently re-confirmed by parsing the pool *open-ended*, ignoring the declared count entirely; it naturally stops at the exact same byte, ruling out a corrupted `cp_count` as the cause) | **garbage** (`access_flags=0`, `this_class=25461`, `super_class=29703`, `interfaces_count=97`) | immediately at the cp/header boundary (**not** inside method bytecode as an earlier pass on this page guessed from CFR's error text alone — the real break is right here) |
+  | `DefaultBTAudioPlayer` | breaks mid-pool (the garbled UTF8 entry documented above) | — | inside the constant pool itself |
+  | `BTPremiumPlayerBuilder$3`, `DefaultEntertainmentServiceBuilder$4` | also break mid-pool | — | inside the constant pool itself |
+
+  So corruption isn't anchored to any single structural landmark (not
+  always "right after the pool", not always "deep in bytecode") — it
+  shows up at a different *relative* position in each class. Combined
+  with the earlier finding that it's byte-for-byte reproducible across
+  unrelated firmware builds, this is most consistent with a
+  reproducible bug in whatever **original tool carved each class's
+  bytes out of Jeode's one big romized blob** — e.g. miscomputing
+  *which* bytes to copy for a given class (not a random storage fault,
+  which wouldn't reproduce identically across builds, and not a clean
+  alternate format, since the garbage header values don't follow any
+  consistent new convention either). The large index-like numbers seen
+  in these header fields and in CFR's errors (`#15539`, `#25964`,
+  `this_class=25461`, `super_class=29703`) remain suggestively similar
+  in *magnitude* to each other, keeping the "leftover reference into
+  Jeode's larger shared romizer table" idea alive as a plausible
+  *reason* the extraction tool reads the wrong bytes, but no consistent
+  transformation between these numbers has been found yet, and it's no
+  longer the leading open question — *where* the tool goes wrong per
+  class is.
+
+**Concrete next step for a future session**: given corruption position
+varies per class, check whether it correlates with something about
+*each class's own position/size within the original romized blob*
+(e.g. offset modulo a flash erase-block or buffer size) rather than
+anything about the class-file format itself — that would confirm an
+extraction-tool bug and point at what triggers it.
 
 **Reusable tooling**: `research/firmware_java_reader.py`'s
 `find_streamed_zip_classes()` implements the validated extraction
