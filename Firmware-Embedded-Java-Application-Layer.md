@@ -716,6 +716,39 @@ ConstantPoolEntryClass`) — confirmed to add zero net-new real
 recoveries across all 156 class names when actually tested through
 CFR, not just checked for "did bytes come out."
 
+## First visual prototype: a boot → menu → select mockup
+
+With the Java-recovery avenue thoroughly mined for now (and the last
+two scaling attempts above both coming back negative), this session
+pivoted to the thing all this recovery work was ultimately in service
+of: `rns510_firmware_viewer.py` now has a **Simulator** tab that
+assembles what's actually been recovered into a real, clickable mockup
+rather than leaving it as separate inspector tabs.
+
+![Simulator: boot screen](images/firmware-java-simulator-splash.png)
+![Simulator: menu grid](images/firmware-java-simulator-menu.png)
+
+Everything shown is real and computed live from whatever firmware file
+is opened — nothing is hardcoded:
+
+- **Boot screen**: a real recovered 800×480 splash image (see the GIF
+  -recovery sections above).
+- **Menu grid**: the real top-level `vdo/rns/app/*` package names
+  (`nav`, `icdmgr`, `icdent`, `mda`, `rdo`, `commgr`, ...), sized by how
+  many real classes were actually found under each — real structural
+  information, not invented labels.
+- **CANCEL button**: the real recovered 100×50 button-icon asset,
+  used as an actual clickable widget.
+
+**What this is NOT**: real, verified menu logic. Selecting an entry
+only reports which real package it came from — there's no recovered
+navigation/dispatch bytecode behind it, since the bulk of the real
+application is still pre-linked into Jeode's romized format this page
+documents working on above. The tab says so directly on-screen, not
+just here. This is a first-pass visual skeleton — honest about what's
+real (the assets and names) versus placeholder (the navigation) —
+not a finished simulator.
+
 ## Reproducing this work
 
 ```python
