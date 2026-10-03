@@ -1439,6 +1439,33 @@ remains unrecovered — getting it would need the same slow, careful,
 per-function manual verification this wiki's ~20 fully-traced pages
 already use, not a catalog shortcut.
 
+**Follow-up, tried a 2nd class the same way, same session: `RouteCalculation`'s
+core search-algorithm methods** (`calculateRoute`, `successors`,
+`penalty_cost`, `prune` — the real shape of a graph-search routing
+engine: cost function, successor generation, search-space pruning).
+All 4 field-4 addresses land inside forced-boundary pseudo-functions,
+**2 of them (`penalty_cost`, `prune`) inside the exact same 6.77MB
+desert** already characterized above (descriptor-table-and-Java-content
+region) — and none of the 4 have any real caller found by this
+project's current reference-scanning method. This **extends** the
+9MB+-wall finding: it isn't limited to the handful of originally-named
+targets (`readNodeMP0` etc.) — real methods of a completely different,
+unrelated class are affected too, consistent with this being a
+systematic problem (plausibly affecting an entire translation unit's
+worth of symbol-table entries at once) rather than scattered
+per-symbol corruption.
+
+**Pattern across 3 consecutive attempts this session** (the original
+9MB-wall targets, `EHTreeNode`'s methods, now `RouteCalculation`'s):
+picking an exciting-sounding catalog name and trying to deep-trace it
+directly is a low-yield approach for this codebase — it either lands
+on wrong content or on no reachable content at all, consistently.
+Getting real algorithmic content for named classes reliably still
+means the same slow approach already used for this wiki's ~20
+fully-traced pages: start from a real, independently-confirmed call
+site or data structure and work outward, never trust a catalog address
+in isolation.
+
 Net: IDA's live database went from 45 to roughly **1,745** named
 functions this session, with the confidence level of each one legible
 directly from its name prefix (or lack of one) rather than hidden in a
