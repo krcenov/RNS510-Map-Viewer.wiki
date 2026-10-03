@@ -755,6 +755,29 @@ first-pass visual skeleton — honest about what's real (the assets and
 the package tree) versus placeholder (the navigation logic) — not a
 finished simulator.
 
+**Connected to real decompiled source**: `ClassFileInfo` (standalone
+classes) now carries the class's own real name too, resolved from
+`this_class` during the same constant-pool walk `find_class_files`
+already does — matching what `StreamedClassInfo` already exposed. When
+the Simulator's drill-down reaches real leaf class names, any that
+also happen to be one of this firmware's real decompilable classes
+(standalone or streamed) render as a clickable green button instead of
+a plain label; clicking jumps straight to the Decompiled Classes tab
+and shows the real source. This is genuinely narrow in practice — most
+of a package's real classes aren't independently recoverable as full
+class files, so most leaf names stay plain labels — but on the
+reference firmware it does work, e.g. drilling into
+`vdo/rns/app/icdmgr/std` surfaces `ICDNavigationVisibilityListener` as
+a real, clickable, fully-decompiled interface:
+
+![Simulator: a real leaf class linked to its real decompiled source](images/firmware-java-simulator-classjump.png)
+
+This also caught and fixed a real gap in the drill-down itself: a
+package can legitimately have both real sub-packages *and* real
+classes declared directly at the same level (as `icdmgr/std` does
+above — 2 sub-packages, 16 direct classes) — the first version of the
+drill-down only ever showed one or the other.
+
 ## Reproducing this work
 
 ```python
