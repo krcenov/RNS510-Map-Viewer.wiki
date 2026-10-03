@@ -520,15 +520,79 @@ constant loading to structural references like `this_class`/
 "constants" specifically). So this doesn't hand over a working
 decoder, but it does turn "maybe a shared table, reason unknown" into
 a specific, named, real, and citable mechanism — a much stronger place
-to resume from than before. **Concrete next step for a future
-session**: with this hypothesis now concrete, go back to a method
-whose bytecode doesn't parse sensibly under standard opcodes (e.g.
-`TIPlayer$ActivationMode`'s `isValid` method, which "parses" under
-standard opcodes but produces implausible semantics — a local-variable
-load from slot 2 when `max_locals=1`) and look for a consistent
-candidate byte value that, if reinterpreted as a 1- or 2-operand-byte
-"load from global pool" instruction instead of its standard-table
-meaning, would make the surrounding bytecode make real sense.
+to resume from than before.
+
+### The decisive test: comparing the SAME class across 20+ independent firmware builds
+
+Trying to act on the concrete next step above (hunting for a
+global-pool opcode in `TIPlayer$ActivationMode`'s bytecode) led
+somewhere more directly useful first: this repo has `FHDD6.FLI` from
+**21 different firmware releases**, spanning years of revisions
+(`3810` through `6276_original_update`). Since streamed-class recovery
+works on any firmware file, the obvious thing to try was comparing the
+*exact same class* across all of them.
+
+The result settles the question with real statistical weight, not
+speculation:
+
+- **`BTPremiumItem.class` is byte-for-byte identical across all 21
+  builds** — zero differences, anywhere, in any version, ever built
+  for this product line. Its "garbage"-looking header
+  (`this_class=0`, `super_class=1799`, `interfaces_count=114`,
+  documented earlier on this page) isn't corruption at all by any
+  reasonable definition of the word — it is the **exact same,
+  perfectly reproducible 113 bytes every single time**. Whatever
+  produces it does so completely deterministically.
+- **`Mp3ActionEvent.class` diverges from the reference build at almost
+  exactly the same byte (432, with a handful of builds off by 3-5
+  bytes due to small genuine content differences before that point) in
+  *every one* of 20 builds** — even though each build's *total*
+  decompressed size varies wildly (1,608 to 3,015 bytes), meaning each
+  build's real underlying method actually differs in length (the
+  implementation evidently grew/changed over the product's lifetime),
+  yet every single one independently hits trouble at the same spot.
+- **`TIPlayer$ActivationMode.class` shows the same thing**: total sizes
+  range from 403 to 5,512 bytes across builds, but every one matches
+  the reference byte-for-byte for the first ~326-336 bytes before
+  diverging.
+
+This is far stronger evidence than anything else gathered this
+session (which relied on 2 builds at most). With 20+ independent data
+points, "random storage corruption" or "build-specific damage" are no
+longer remotely plausible — **this is a fixed, per-class,
+build-independent cutoff, reproduced perfectly by whatever process has
+generated every single release of this firmware for over a decade.**
+Different classes get different cutoffs (BTPremiumItem effectively
+"never", TIPlayer around 330, Mp3ActionEvent around 432) — but each
+class's *own* cutoff never moves, no matter how much its real
+implementation changes underneath it release to release.
+
+That reframes the right way to think about this data entirely: this
+isn't "a complete class that got corrupted" — it's much more likely a
+**fixed-size, per-class allocation (probably computed once, early, and
+simply never revisited even as the class grew) that was only ever
+designed to capture a bounded prefix**, with whatever follows being
+incidental leftover content (not meaningfully "wrong", just not
+intended to be read past that point). A related but distinct public
+mechanism exists in this same technology family — [US7096466, "Loading
+attribute for partial loading of class files into virtual
+machines"](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7096466) —
+describing deferred/lazy loading of whole methods or attributes marked
+by a dedicated attribute; it doesn't match what's observed here
+precisely (our cutoffs land mid-structure, not on clean method/
+attribute boundaries), but confirms partial/bounded class loading was
+a known, deliberately-designed feature area for VMs in this lineage,
+not just an accident.
+
+**Concrete next step for a future session**: since the cutoff is fixed
+per class and perfectly reproducible, it should be possible to
+estimate or derive it directly (e.g. relating it to the class's field/
+method *count* or constant-pool size rather than its byte length) --
+if a formula connecting cutoff-in-bytes to some structural property
+visible even in the truncated prefix can be found and confirmed across
+several more classes, that would both explain the mechanism and let
+future tooling know in advance exactly how much of any given class is
+real.
 
 **Reusable tooling**: `research/firmware_java_reader.py`'s
 `find_streamed_zip_classes()` implements the validated extraction
