@@ -250,6 +250,52 @@ roughly 1MB-82MB, not confined to one narrow band), but the bulk of the
 format. That remains the real, still-open task (see the Jeode section
 below).
 
+## A 2nd, richer recovery path: real classes inside streamed ZIP/JAR entries
+
+Separately from the standalone `CAFEBABE` class files above, this
+firmware's real OSGi bundle packaging mechanism (`vdo/rio/impl/fwk/
+BundleManifest`/`Archive`, referencing a real `META-INF/MANIFEST.MF`
+and the standard OSGi manifest header vocabulary — `Bundle-Name`,
+`Export-Package`, `Bundle-ClassPath`, `Bundle-Activator`, etc. — all
+found as literal string constants inside that framework's own code)
+stores some class entries as **streamed ZIP local file header + DEFLATE
+data pairs** — general-purpose bit flag 3 set, meaning sizes/CRC32 are
+deferred to a trailing data descriptor rather than declared up front.
+
+Same false-positive lesson as every other magic-number search this
+project has done: of 123 raw `PK\x03\x04` hits, only **7 validate as
+real** (plausible filename bytes + successful immediate DEFLATE
+decompression) — but these 7 are a richer catch than the 17 standalone
+classes: real **implementation** classes, not just tiny interfaces/
+enums — `vdo/rns/app/icdent/impl/toolkit/DefaultBTAudioPlayer.class`
+(890 bytes), `vdo/rns/app/icdent/impl/std/
+DefaultEntertainmentServiceBuilder$4.class` (7,098 bytes — the largest
+real class body recovered from this firmware so far).
+
+**Only 1 of 7 currently decompiles cleanly** (`DiagnosysService$1`, a
+trivial empty anonymous class). The other 6 all reach a structurally
+valid DEFLATE end-of-stream (`eof=True`, ruling out simple truncation)
+but produce a class file CFR can't parse (corrupted-looking constant
+pool — e.g. "Constant pool has 6 entries — attempted to access entry
+#25964"). Tested and ruled out: multi-frame concatenation (the
+leftover bytes after the first frame don't decompress as a 2nd
+standalone DEFLATE stream). **Best-supported remaining hypothesis**: a
+shared **preset DEFLATE dictionary** — a real, standard zlib feature
+for compressing many small, similar files (exactly what a set of
+`.class` files full of shared package prefixes and common type
+signatures would be) — that this project hasn't reconstructed. A
+concrete next step: build a candidate dictionary from the
+already-recovered common strings (the 2,806 class-path strings, common
+`Ljava/lang/...;` signatures, etc.) and retry decompression with
+`zlib.decompressobj(-15, zdict=candidate)`.
+
+**Reusable tooling**: `research/firmware_java_reader.py`'s
+`find_streamed_zip_classes()` implements the validated extraction
+(real filename + decompressed bytes + whether it's `fully_valid`);
+wired into `rns510_firmware_viewer.py`'s class list alongside the
+standalone classes (partial/corrupted ones are clearly flagged, not
+hidden).
+
 ## Reproducing this work
 
 ```python
