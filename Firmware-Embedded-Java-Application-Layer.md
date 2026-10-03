@@ -236,38 +236,67 @@ constant-pool tags that don't exist in the real JVM spec). All 17
 decompile cleanly — see the earlier section above for real examples
 (`FBlockObserver`, `BTAudioPlayer`, `MapPerspective`, etc.). Of image
 signatures tried, GIF (6-byte magic, no real false-positive risk) found
-**11 real 800×480/100×50 images**, of which **8 now decode
-successfully** with Pillow — real per-brand "Software update" splash
-screens (SEAT, Škoda, and others) confirming the exact real screen
-resolution visually, not just from widget-bounds strings.
+**11 real 800×480/100×50 images**, of which **10 now decode** (8 fully,
+2 partially) — real per-brand "Software update" splash screens (SEAT,
+Škoda, VW, and others) confirming the exact real screen resolution
+visually, not just from widget-bounds strings, plus real UI widgets
+like an actual **"CANCEL" button icon**:
 
-Getting from 4 to 8 took a real fix, not a bigger window: several of
-these GIFs declare a wrong global-color-table-size bit in their
-Logical Screen Descriptor header — the declared size claims more
-color-table bytes than are actually present, so the real image
-descriptor sits earlier than the header says to look (an off-by-one
-or two-bit error in one specific header field — e.g. `0xf7` where
-`0xf5` would give the correct, much smaller table; a single flipped
-bit). This is the same general *class* of localized, few-byte/few-bit
-corruption documented in detail for the streamed Java classes below,
-just showing up in a different file format and a header field instead
-of string content. The fix: locate the real image descriptor by
-*content* instead of trusting the declared size — every real example
-here is a single full-screen frame starting `left=0,top=0,w=800,h=480`
-(or the signature's own declared logical width/height), so the first
-plausible match after the signature is almost certainly real — then
-rebuild a corrected header with the right color-table length before
-re-decoding. Wired into `find_embedded_images()` as a generic fallback
-(`_recover_gif_with_corrected_gct`), not a one-off patch for specific
-offsets, so it applies to any firmware file.
+![Recovered CANCEL button icon](images/firmware-java-gif-icon-cancel.png)
+![Recovered splash screen](images/firmware-java-gif-splash-recovered.png)
 
-The remaining 3 full-screen GIFs have a deeper corruption in the
-*compressed LZW data itself*, not just the header (same "corruption
-survives decompression" pattern as the Java classes — recovering
-these would need a more forgiving, resynchronizing LZW decoder, not
-attempted here), and 2 small 100×50 icon-shaped hits remain
-unrecovered (a different, still-unexplained corruption pattern in
-their local color table / LZW setup).
+Getting from 4 to 10 took 3 real, separate fixes, not just a bigger
+window — each targeting a different manifestation of the same
+underlying phenomenon this whole page keeps running into: small,
+localized, reproducible corruption scattered through this firmware
+dump, independent of file format.
+
+1. **A wrong color-table-size bit** (most of the full-screen splash
+   images): several GIFs declare a wrong global-color-table-size field
+   in their Logical Screen Descriptor header — the declared size
+   claims more color-table bytes than are actually present, so the
+   real image descriptor sits earlier than the header says to look
+   (e.g. `0xf7` where `0xf5` would give the correct, much smaller
+   table — a single flipped bit). Fix: locate the real image
+   descriptor by *content* instead of trusting the declared size —
+   every real example here is a single full-screen frame starting
+   `left=0,top=0,w=800,h=480` — then rebuild a corrected header with
+   the right color-table length. (`_recover_gif_with_corrected_gct`)
+   This alone took recovery from 4 to 8 of 11.
+2. **A falsely-claimed color table on small icons**: a real 100×50 UI
+   button icon's image descriptor claims a local color table that
+   doesn't actually exist. Fix: rebuild assuming no color table at all
+   (Pillow then falls back to a default grayscale palette — real
+   pixel *shape* is recovered even though the true button color isn't)
+   and brute-force the real LZW-data start position, validating each
+   candidate with an actual decode rather than guesswork.
+   (`_recover_gif_icon_without_table`) Recovered 2 real button icons
+   this way — the first non-splash-screen, actual UI widget assets
+   found in this firmware.
+3. **Genuine corruption inside the compressed LZW codes themselves**
+   (not just the header): for a few images, even a correctly-located
+   image descriptor and color table still won't decode — the damage is
+   inside the compressed data, the GIF counterpart to the streamed
+   Java classes' DEFLATE corruption. Standard LZW can't resynchronize
+   after one bad code (the code table is stateful), so there's no
+   clean "skip and continue." Built a from-scratch instrumented LZW
+   decoder that decodes as many genuinely-correct leading rows as
+   possible and stops at the first real corruption, returning only
+   that real partial image (`ImageInfo.partial=True`) rather than
+   nothing. Recovered 2 more this way — **59-60% of the image height**
+   decoded cleanly in both cases, enough to clearly identify a
+   previously-unseen Škoda (red bar) and Volkswagen (green bar) variant
+   screen, evidently a brand × status matrix of update screens:
+
+![Partial Škoda screen](images/firmware-java-gif-partial-skoda.png)
+![Partial VW screen](images/firmware-java-gif-partial-vw.png)
+
+All 3 fixes are wired into `find_embedded_images()` as generic,
+content-validated fallbacks (`_recover_gif_with_corrected_gct` →
+`_recover_gif_icon_without_table` → `_recover_gif_partial_rows`), not
+one-off patches for specific offsets, so they apply to any firmware
+file. The 1 remaining failure corrupts almost immediately (under 1% of
+rows recoverable) and isn't worth returning.
 
 **Confirmed and ruled out**: the file's already-known 24-85.6MB "Java/
 VxWorks-kernel" region does contain real class-path strings (spanning
