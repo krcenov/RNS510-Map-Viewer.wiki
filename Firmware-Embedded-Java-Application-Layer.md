@@ -166,6 +166,37 @@ attempted.
 Full CFR output for all 17: archived at
 [`references/java_decompiled_17classes.txt`](references/java_decompiled_17classes.txt).
 
+## The real JVM is identified: Wind River's Jeode EVM (licensed from Insignia Solutions)
+
+Direct, unambiguous string evidence: `"(c) Copyright Insignia Solutions plc,
+1998 - 2002"`, `jeode.boot.library.path`, `EVM_HOME`, `com.jeode.evm.version`,
+`java.vendor` → `"Wind Ri[ver]"`. Independently confirmed via public sources
+(Insignia licensed Jeode's Embedded Virtual Machine to Wind River for
+VxWorks/PowerPC; Jeode implements Sun's **PersonalJava 1.1.1** and
+**EmbeddedJava 1.0.3** specifications — real, standard, now-obsolete
+Java profiles from the late 1990s/early 2000s embedded-Java era).
+
+A real `preload/std/ClassPreloaderImpl` class is referenced directly
+(`getConfigurationURL` method name visible) — this is almost certainly
+the actual romizer/class-preloading mechanism responsible for why only
+17 of 2,806+ classes survive as standalone, standard `CAFEBABE` class
+files. **Checked whether `ClassPreloaderImpl` itself could be
+recovered the same way — it can't**: zero `CAFEBABE` markers exist
+anywhere within 200KB of its own string reference, confirming its own
+class body is embedded in the pre-linked/romized bulk, not a
+standalone survivor. **Fully cracking the romized container format is
+a separate, substantial task** — no technical specification is
+publicly available for it (only Insignia/Wind River marketing
+material), unlike the compiler-manual-driven win this project had
+earlier for `.frame_info`. A concrete starting point for a future
+session: the real on-disk/in-ROM container likely has its own
+recognizable header structure (distinct from standard `.class` files)
+immediately preceding the dense run of `Lvdo/...`/`Lwdg/...` name
+strings — not yet investigated byte-by-byte.
+
+Sources: [EE Times — Insignia's Jeode Available for Wind River's VxWorks on PowerPC](https://www.eetimes.com/insignias-jeode-available-for-wind-rivers-vxworks-on-powerpc/),
+[Wind River press release](https://www.windriver.com/news/press/news-443).
+
 ## What this means for the rest of this project
 
 The native PowerPC C++ code this wiki has spent this whole project
