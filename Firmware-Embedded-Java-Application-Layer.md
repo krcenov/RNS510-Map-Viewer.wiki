@@ -695,6 +695,27 @@ automatically whenever a normal decompile of a partial/corrupted
 streamed class fails outright, with a clear on-screen note that what
 follows is signatures-only.
 
+**Two further scaling attempts, tried and ruled out**: (1) the other
+firmware component images in this repo (`RADIO.FLI`, `DAB.FLI`,
+`GATEWAY.FLI`, `SWL.FLI`, `MPEGAPPS.FLI`, etc.) were checked for any
+embedded Java at all — zero class-path strings, zero `CAFEBABE` hits,
+zero streamed-ZIP headers in any of them; the Jeode layer lives
+exclusively in `FHDD6.FLI` (unsurprising — those other images are
+almost certainly native firmware for other ECUs in the car, e.g. the
+radio tuner and CAN gateway, not the Java-based nav/infotainment head
+unit). (2) Tolerating a constant pool that breaks partway through
+(salvaging whatever entries parsed validly *before* the break, instead
+of requiring the whole pool to parse cleanly) looked promising at
+first — it can still return plausible-looking synthesized bytes — but
+real decompile attempts show why `reconstruct_class_signatures()`
+deliberately requires a fully clean pool: once the pool's internal
+consistency breaks at one point, index *values* that still parse
+structurally can resolve to the *wrong entry type* elsewhere (CFR:
+`ClassCastException: ConstantPoolEntryUTF8 cannot be cast to
+ConstantPoolEntryClass`) — confirmed to add zero net-new real
+recoveries across all 156 class names when actually tested through
+CFR, not just checked for "did bytes come out."
+
 ## Reproducing this work
 
 ```python
