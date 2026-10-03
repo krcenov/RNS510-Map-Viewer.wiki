@@ -733,21 +733,27 @@ is opened — nothing is hardcoded:
 
 - **Boot screen**: a real recovered 800×480 splash image (see the GIF
   -recovery sections above).
-- **Menu grid**: the real top-level `vdo/rns/app/*` package names
-  (`nav`, `icdmgr`, `icdent`, `mda`, `rdo`, `commgr`, ...), sized by how
-  many real classes were actually found under each — real structural
-  information, not invented labels.
+- **Menu grid**: the real `vdo/rns/app/*` package tree — starting from
+  the top-level names (`nav`, `icdmgr`, `icdent`, `mda`, `rdo`,
+  `commgr`, ...), sized by how many real classes were actually found
+  under each. **Drillable**: each button descends one level further
+  into the real package structure (with a breadcrumb + Back button),
+  bottoming out at the real leaf class names once there's no more real
+  sub-package structure to descend into — real structural information
+  the whole way down, not invented labels at any level.
 - **CANCEL button**: the real recovered 100×50 button-icon asset,
   used as an actual clickable widget.
 
-**What this is NOT**: real, verified menu logic. Selecting an entry
-only reports which real package it came from — there's no recovered
-navigation/dispatch bytecode behind it, since the bulk of the real
-application is still pre-linked into Jeode's romized format this page
-documents working on above. The tab says so directly on-screen, not
-just here. This is a first-pass visual skeleton — honest about what's
-real (the assets and names) versus placeholder (the navigation) —
-not a finished simulator.
+![Simulator: drilled into vdo/rns/app/nav](images/firmware-java-simulator-drilldown.png)
+
+**What this is NOT**: real, verified menu logic. Drilling down just
+walks the real package tree — there's no recovered navigation/dispatch
+bytecode behind it, since the bulk of the real application is still
+pre-linked into Jeode's romized format this page documents working on
+above. The tab says so directly on-screen, not just here. This is a
+first-pass visual skeleton — honest about what's real (the assets and
+the package tree) versus placeholder (the navigation logic) — not a
+finished simulator.
 
 ## Reproducing this work
 
