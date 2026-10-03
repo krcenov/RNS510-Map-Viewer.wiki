@@ -410,7 +410,7 @@ Two further findings pin this down hard:
 
   | class | constant pool | class header (`access_flags`/`this_class`/`super_class`/`interfaces_count`) right after it | where it actually breaks |
   |---|---|---|---|
-  | `TIPlayer$ActivationMode` | clean (22 entries) | **clean** (`0x0021`, `this_class=2`, `super_class=3`, 0 interfaces — all valid) | deeper inside a method's Code attribute (CFR: "malformed exception block") |
+  | `TIPlayer$ActivationMode` | clean (22 entries) | **clean** (`0x0021`, `this_class=2`, `super_class=3`, 0 interfaces — all valid) | after 2 clean fields (real `ConstantValue` attributes) and one entire clean method (`isValid`, real descriptor `(I)Z`, a real, plausible `Code` attribute body: `max_stack=2 max_locals=1 code_length=16`) — breaks at the **2nd** method's own `access_flags`/name/descriptor |
   | `BTPremiumItem` | clean (7 entries) | **garbage** (`this_class=0`, `super_class=1799`, `interfaces_count=114`) | immediately at the cp/header boundary |
   | `Mp3ActionEvent` | clean (30 entries — independently re-confirmed by parsing the pool *open-ended*, ignoring the declared count entirely; it naturally stops at the exact same byte, ruling out a corrupted `cp_count` as the cause) | **garbage** (`access_flags=0`, `this_class=25461`, `super_class=29703`, `interfaces_count=97`) | immediately at the cp/header boundary (**not** inside method bytecode as an earlier pass on this page guessed from CFR's error text alone — the real break is right here) |
   | `DefaultBTAudioPlayer` | breaks mid-pool (the garbled UTF8 entry documented above) | — | inside the constant pool itself |
@@ -436,12 +436,54 @@ Two further findings pin this down hard:
   longer the leading open question — *where* the tool goes wrong per
   class is.
 
-**Concrete next step for a future session**: given corruption position
-varies per class, check whether it correlates with something about
-*each class's own position/size within the original romized blob*
-(e.g. offset modulo a flash erase-block or buffer size) rather than
-anything about the class-file format itself — that would confirm an
-extraction-tool bug and point at what triggers it.
+**Follow-up this session**: checked exactly that. Across all 6 failing
+classes, the real/good content always runs out somewhere in the first
+**~100–500 decompressed bytes** — *regardless of the class's total
+size* (a 7,098-byte class and a 3,015-byte class both break well
+under 500 bytes in; a 160-byte class, the only one with nothing beyond
+that range, decodes 100% clean). That alone rules out anything tied to
+total class size. Checked firmware offset (`idx`, `data_start`) modulo
+every plausible block size from 128 bytes to 64KB (flash sector/erase
+-block granularities) against each class's break offset — **no
+correlation at any of them**, so it isn't simple physical-address
+alignment either.
+
+What *does* show a pattern: the garbage past the break point isn't
+random noise. In `Mp3ActionEvent.class`, a 13-byte fragment of the
+class's own real text (`toolkit/Enter`, part of the real class-path
+string `vdo/rns/app/icdent/impl/toolkit/EntertainmentEvent`, itself
+decoded cleanly earlier in the very same file) reappears in the
+"corrupted" region 127 bytes later, amid runs of `0x00` padding and
+other scrambled single-byte fragments; `DefaultEntertainmentServiceBuilder$4`
+shows the same shape of damage — real substrings (`ChangeSlotStrategy`)
+dissolving into short scrambled echoes and heavy zero-padding. This is
+the same repeating-fragment signature noted in earlier passes on this
+page — but this session independently proved, three different ways,
+that *our own* ZIP/DEFLATE decoding is provably lossless and complete
+end-to-end (the from-scratch bit-level decoder, and Python zlib vs.
+Java's own `Inflater` producing byte-identical output). A real LZ77
+-style decoding artifact appearing in bytes our own decoder reproduces
+faithfully means that artifact must already have existed in the
+*plaintext fed into our compressor* — i.e. it's inherited from an
+**earlier, upstream reconstruction step**, not introduced by the ZIP
+packaging this page has been analyzing.
+
+**Best-supported conclusion for now**: the real fault lies further
+upstream than anything this page's tooling can see — most plausibly
+in Jeode's own ROM-compaction/compression scheme (itself apparently
+some kind of LZ-style dictionary format, given the repeating-fragment
+artifacts) failing or being imperfectly reconstructed by whatever tool
+pulled individual class bodies back out of the romized image, reliably
+recovering only each class's first ~100–500 bytes before the
+reconstruction goes wrong. This is close to the practical limit of
+what's recoverable without actual documentation or source for Jeode's
+romizer internals. **Concrete next step for a future session**, if
+pursued further: this would need reverse-engineering Jeode's ROM
+-compaction format itself (a different, deeper target than the ZIP
+-level work on this page) — look for its signature in the firmware
+near where the romized application image begins, rather than
+continuing to probe these already-extracted, already-downstream
+streamed-ZIP bytes.
 
 **Reusable tooling**: `research/firmware_java_reader.py`'s
 `find_streamed_zip_classes()` implements the validated extraction
