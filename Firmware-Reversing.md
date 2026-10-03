@@ -1418,6 +1418,27 @@ skepticism as `unverified_` ones until individually checked, not
 treated as meaningfully more trustworthy just because the tier name
 sounds stronger.
 
+**Follow-up, same session**: found `GetFirstSegment`'s real callers
+directly (5 distinct ones) to see if the address's actual BEHAVIOR,
+independent of any catalog name, supports the "EHTreeNode" theme. It
+does, modestly: all 5 call it the identical way —
+`(&byte_F70E1C70[144])()`, zero arguments, return value immediately
+used as a context/handle for a following call — a consistent,
+independently-corroborated behavioral signature across unrelated
+functions. One caller's real logic (itself mislabeled, same
+unreliability) shows a classic spatial-grid pattern: walk a linked
+list (`v6 = *v6`), check each node's bounding coordinates against a
+query range, store matches into a grid-indexed lookup array —
+thematically consistent with tree/segment data, though not proof of
+the specific name. `Advance__10EHTreeNode...`'s target address had
+**zero** callers found by this same method — inconclusive (the scan
+has known blind spots, e.g. r2/r13-relative addressing), not evidence
+it doesn't exist. **Net for this specific sub-thread**: the real
+`EHTreeNode::GetFirstSegment`/`Advance` tree-traversal algorithm
+remains unrecovered — getting it would need the same slow, careful,
+per-function manual verification this wiki's ~20 fully-traced pages
+already use, not a catalog shortcut.
+
 Net: IDA's live database went from 45 to roughly **1,745** named
 functions this session, with the confidence level of each one legible
 directly from its name prefix (or lack of one) rather than hidden in a
