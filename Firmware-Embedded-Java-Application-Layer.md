@@ -286,7 +286,10 @@ real class body recovered from this firmware so far).
 all reach a structurally valid DEFLATE end-of-stream (`eof=True`,
 ruling out simple truncation) but produce a class file CFR can't parse
 (corrupted-looking constant pool). **Rigorously narrowed down, ruling
-out 3 hypotheses in turn**:
+out 4 hypotheses in turn** (the 4th — a premature `BFINAL` bit — was
+this project's own earlier working theory, written up in a previous
+session; a from-scratch instrumented decoder built to go fix it instead
+disproved it):
 
 1. *Multi-frame concatenation* — ruled out: the leftover bytes after
    the first frame don't decompress as a 2nd standalone DEFLATE stream.
@@ -303,26 +306,74 @@ out 3 hypotheses in turn**:
    original JVM family this firmware's JVM descends from) on the exact
    same compressed bytes — **byte-for-byte identical 890-byte output**,
    ruling out a decoder implementation quirk.
+4. *A premature `BFINAL` bit* (the leading theory from the previous
+   session) — **also ruled out**, by building a from-scratch,
+   instrumented, bit-level raw-DEFLATE decoder (independent of
+   `zlib`/`Inflater`) that logs every block header and every decoded
+   LZ77 symbol. Run with `BFINAL` deliberately ignored (so it would keep
+   decoding past it looking for a hidden 2nd block), every one of these
+   7 entries turns out to be **exactly one single DEFLATE block**, with
+   `BFINAL=1` set correctly and legitimately in the very first 3 bits of
+   the stream — there is no 2nd block hiding afterward, and nothing
+   about the block boundary is premature. (Each class really was
+   compressed on its own, as a single short, complete, correctly-framed
+   DEFLATE stream — unsurprising in hindsight.)
 
-**Best-supported remaining hypothesis**: looking at the actual
-decompressed bytes directly (not just CFR's error message) shows a
-long, completely correct run of real constant-pool content (real field
-names like `m_item`, real type signatures like
-`Lvdo/rns/uii/icdent/BTAudioItem;`, real method descriptors) before
-corruption begins at one specific point, after which the content
-degrades into short, self-similar repeating fragments — the classic
-signature of an LZ77 back-reference reading from the wrong position
-once decoding continues past where the real data should have stopped.
-Combined with `eof=True` firing cleanly and hundreds of thousands of
-real bytes left unconsumed afterward, this is most consistent with a
-**premature `BFINAL` (final-block) bit** in the original ~2000s-era
-packaging tool's own DEFLATE encoder — a real, documented class of
-encoder bugs from that era — ending the block early and leaving the
-rest of this entry's real compressed data unread, not a dictionary or
-decoding problem. **Concrete next step for a future session**: write a
-bit-level DEFLATE block parser, locate the spurious `BFINAL=1` bit at
-the point where valid content stops, clear it, and continue decoding
-with the same window state into the remaining bytes.
+**What's actually happening, now precisely isolated**: the DEFLATE
+decoding itself is 100% clean, for every byte, in every case — every
+Huffman code and every LZ77 length/distance back-reference decodes
+validly and in-bounds, all the way to a legitimate end-of-block symbol.
+The corruption is already present *inside the correctly-decompressed
+bytes themselves* — e.g. in `DefaultBTAudioPlayer.class`, a 50-byte
+UTF8 constant-pool entry starts out perfectly (`vdo/rns/app/icdent/`,
+reusing two genuine earlier back-references to identical text 43 bytes
+back — completely normal LZ77 behavior) and then, mid-string, decodes
+two literal bytes `'e', 0x00` where real path text should be — bytes
+that a correctly-functioning compressor could only have emitted if they
+were genuinely present in its *input*, since the Huffman/LZ77 decode
+around them is provably lossless. **This rules out a decompression bug
+entirely: the corruption predates compression.**
+
+Two further findings pin this down hard:
+
+- **It's reproducible byte-for-byte across unrelated firmware builds.**
+  The exact same `DefaultBTAudioPlayer.class` entry, pulled from two
+  completely different release trains (`5238_MOD_C3_C4` /
+  `5238_update_original` on one hand, and the much older `3890` build
+  on the other), decodes to the *exact same* corrupted byte sequence
+  (`...icdent/e\x00e\x00...`) at the exact same offset, before the two
+  diverge further on (consistent with the rest of each build's constant
+  pool differing). Storage bit-rot or a one-off extraction glitch would
+  never reproduce identically across independently-built firmware
+  images — this is a deterministic artifact of the **original build
+  toolchain**.
+- **The damage is small and localized, not systemic.** In
+  `Mp3ActionEvent.class`, the *entire* 30-entry constant pool (every
+  field name, type signature, and class-path string — `m_action`,
+  `m_cyclic`, `vdo/rns/app/icdent/impl/toolkit/BooleanStrategy`, etc.)
+  decodes perfectly; CFR's "attempted to access entry #15539" error
+  (a constant-pool with only 29-42 real entries, but methods/bytecode
+  referencing index values in the 15,000-30,000 range) traces to
+  *inside the method bytecode* that follows, not the constant pool —
+  most likely a corrupted 2-byte constant-pool-index operand embedded
+  in a single instruction. The suspiciously large, consistently
+  4-to-5-digit index values seen across different failing classes
+  (`#15539`, `#25964`, and the `'e'=0x65,0x00` byte pair itself reading
+  as a 16-bit value of ~25856) hint that these corrupted spots may not
+  be random noise at all, but leftover/misplaced references into
+  Jeode's much larger **shared, global romizer constant/string table**
+  — exactly the "pre-linked/romized" mechanism this page already
+  flags as the real, still-uncracked format underlying the bulk of the
+  ~2,800-class application. If so, recovering these fully would mean
+  understanding that shared table, not patching a DEFLATE bitstream.
+
+**Concrete next step for a future session**: pick one of these 6 and
+manually walk its bytecode (not just the constant pool) byte-by-byte,
+treating each corrupted 2-byte span as a candidate index into some
+*other*, much larger table, and see if a consistent transformation
+(offset, byte-swap, or table-base) turns the nonsense indices in
+several different failing classes into something coherent — that would
+confirm the shared-romizer-table theory and point at how to resolve it.
 
 **Reusable tooling**: `research/firmware_java_reader.py`'s
 `find_streamed_zip_classes()` implements the validated extraction
