@@ -1,0 +1,306 @@
+=== classes/class_0x1f9352c.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.nav.cfc.util.enums.EnumDescription
+ */
+package vdo.nav.api.map.types.map;
+
+import vdo.nav.cfc.util.enums.EnumDescription;
+
+public class MapPerspective
+extends EnumDescription {
+    public static final long serialVersionUID = 3993558254L;
+    public static final MapPerspective MAP_PERSPECTIVE_2D = new MapPerspective(0, "MAP_PERSPECTIVE_2D");
+    public static final MapPerspective MAP_PERSPECTIVE_2_5D = new MapPerspective(1, "MAP_PERSPECTIVE_2_5D");
+    public static final MapPerspective MAP_PERSPECTIVE_3D = new MapPerspective(2, "MAP_PERSPECTIVE_3D");
+
+    private MapPerspective(int id, String description) {
+        super(id, description);
+    }
+
+    public long getClassId() {
+        return 3993558254L;
+    }
+}
+
+=== classes/class_0x1fa4e30.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.bsl.i18n.ResourceBundleLoader
+ */
+package vdo.bsl.i18n;
+
+import vdo.bsl.i18n.ResourceBundleLoader;
+
+public interface ResourceBundleService {
+    public ResourceBundleLoader getGlobalLoader();
+}
+
+=== classes/class_0x312dca4.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.app.nav.utils.ConfigurableExitStreetNameResolver
+ */
+package vdo.rns.app.nav.utils;
+
+import vdo.rns.app.nav.utils.ConfigurableExitStreetNameResolver;
+
+public class ExitStreetNameResolver
+extends ConfigurableExitStreetNameResolver {
+}
+
+=== classes/class_0x312f3b4.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.app.nav.utils.ConfigurableStreetNameResolver
+ */
+package vdo.rns.app.nav.utils;
+
+import vdo.rns.app.nav.utils.ConfigurableStreetNameResolver;
+
+public class StreetNameResolver
+extends ConfigurableStreetNameResolver {
+}
+
+=== classes/class_0x375dc0c.class ===
+/*
+ * Decompiled with CFR 0.152.
+ */
+package vdo.uis.dds.std;
+
+public abstract class DDSControl {
+    private int m_id;
+
+    public DDSControl(int n) {
+        this.m_id = n;
+    }
+
+    public int getID() {
+        return this.m_id;
+    }
+}
+
+=== classes/class_0x43e9d00.class ===
+/*
+ * Decompiled with CFR 0.152.
+ */
+package vdo.rns.uii.icdent;
+
+public static final class MediaPlayer.State {
+    public static final int STOPPED = 0;
+    public static final int PLAYING = 1;
+    public static final int PAUSED = 2;
+    public static final int ERROR = 3;
+    public static final int NO_MEDIA = 4;
+
+    public static boolean isValid(int n) {
+        return n >= 0 && n <= 4;
+    }
+
+    private MediaPlayer.State() {
+    }
+}
+
+=== classes/class_0x43e9f18.class ===
+/*
+ * Decompiled with CFR 0.152.
+ */
+package vdo.rns.uii.icdent;
+
+public static final class MediaPlayer.State {
+    public static final int STOPPED = 0;
+    public static final int PLAYING = 1;
+    public static final int PAUSED = 2;
+    public static final int ERROR = 3;
+    public static final int NO_MEDIA = 4;
+
+    public static boolean isValid(int n) {
+        return n >= 0 && n <= 4;
+    }
+
+    private MediaPlayer.State() {
+    }
+}
+
+=== classes/class_0x4679f94.class ===
+/*
+ * Decompiled with CFR 0.152.
+ */
+package vdo.most.comm;
+
+public interface FBlockObserver {
+    public static final short FBLOCK_REGISTERED = 257;
+    public static final short FBLOCK_UNREGISTERED = 258;
+    public static final short UNKNOWN_REASON = 0;
+    public static final short OVER_TEMPERATURE = 1;
+    public static final short UNDER_TEMPERATURE = 2;
+    public static final short HIGH_VOLTAGE = 3;
+    public static final short LOW_VOLTAGE = 4;
+    public static final short STARTUP = 5;
+    public static final short MECH_CHANGER_ERROR = 16;
+    public static final short MECH_LOADING_ERROR = 17;
+
+    public void fblockAvailabilityChanged(short var1, short var2, short var3);
+}
+
+=== classes/class_0x4692780.class ===
+/*
+ * Decompiled with CFR 0.152.
+ */
+package vdo.rns.app.icdmgr.std;
+
+public interface ICDNavigationVisibilityListener {
+    public void navigationVisible(boolean var1);
+}
+
+=== classes/class_0x46d4dd4.class ===
+/*
+ * Decompiled with CFR 0.152.
+ */
+package vdo.most.comm;
+
+public interface FBlockObserver {
+    public static final short FBLOCK_REGISTERED = 257;
+    public static final short FBLOCK_UNREGISTERED = 258;
+    public static final short UNKNOWN_REASON = 0;
+    public static final short OVER_TEMPERATURE = 1;
+    public static final short UNDER_TEMPERATURE = 2;
+    public static final short HIGH_VOLTAGE = 3;
+    public static final short LOW_VOLTAGE = 4;
+    public static final short STARTUP = 5;
+    public static final short MECH_CHANGER_ERROR = 16;
+    public static final short MECH_LOADING_ERROR = 17;
+
+    public void fblockAvailabilityChanged(short var1, short var2, short var3);
+}
+
+=== classes/class_0x46d5890.class ===
+/*
+ * Decompiled with CFR 0.152.
+ */
+package vdo.most.comm;
+
+public interface FBlockObserver {
+    public static final short FBLOCK_REGISTERED = 257;
+    public static final short FBLOCK_UNREGISTERED = 258;
+    public static final short UNKNOWN_REASON = 0;
+    public static final short OVER_TEMPERATURE = 1;
+    public static final short UNDER_TEMPERATURE = 2;
+    public static final short HIGH_VOLTAGE = 3;
+    public static final short LOW_VOLTAGE = 4;
+    public static final short STARTUP = 5;
+    public static final short MECH_CHANGER_ERROR = 16;
+    public static final short MECH_LOADING_ERROR = 17;
+
+    public void fblockAvailabilityChanged(short var1, short var2, short var3);
+}
+
+=== classes/class_0x4809588.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.uii.icdent.Player
+ */
+package vdo.rns.uii.icdent;
+
+import vdo.rns.uii.icdent.Player;
+
+public interface AnnouncementPlayer
+extends Player {
+    public void cancel();
+}
+
+=== classes/class_0x480b8f0.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.uii.icdent.Item
+ */
+package vdo.rns.uii.icdent;
+
+import vdo.rns.uii.icdent.Item;
+
+public interface TIItem
+extends Item {
+    public static final int STATION1 = 1620;
+    public static final int STATION2 = 1629;
+
+    public int getActiveStation();
+}
+
+=== classes/class_0x4811924.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.uii.icdent.ExternalPlayer
+ */
+package vdo.rns.uii.icdent;
+
+import vdo.rns.uii.icdent.ExternalPlayer;
+
+public interface BTAudioPlayer
+extends ExternalPlayer {
+}
+
+=== classes/class_0x481234c.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.app.icdent.impl.toolkit.DefaultItem
+ *  vdo.rns.uii.icdent.BTAudioItem
+ */
+package vdo.rns.app.icdent.impl.toolkit;
+
+import vdo.rns.app.icdent.impl.toolkit.DefaultItem;
+import vdo.rns.uii.icdent.BTAudioItem;
+
+public class DefaultBTAudioItem
+extends DefaultItem
+implements BTAudioItem {
+}
+
+=== classes/class_0x48197c8.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.app.icdent.impl.toolkit.DefaultMdiItem
+ *  vdo.rns.uii.icdent.BTPremiumItem
+ */
+package vdo.rns.app.icdent.impl.toolkit;
+
+import vdo.rns.app.icdent.impl.toolkit.DefaultMdiItem;
+import vdo.rns.uii.icdent.BTPremiumItem;
+
+public class DefaultBtPremiumItem
+extends DefaultMdiItem
+implements BTPremiumItem {
+}
+
+=== classes/class_0x481a0f4.class ===
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  vdo.rns.uii.icdent.MdiItem
+ */
+package vdo.rns.uii.icdent;
+
+import vdo.rns.uii.icdent.MdiItem;
+
+public interface BTPremiumItem
+extends MdiItem {
+}
+

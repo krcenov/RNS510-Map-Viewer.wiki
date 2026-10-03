@@ -98,6 +98,74 @@ framework convention (plausibly "Common Framework Classes" or similar),
 not something scoped to one language layer. Not independently
 confirmed — a concrete lead for a future session.
 
+## Real decompiled source code — this works, and it's immediately readable
+
+Downloaded a real JDK (via the `install-jdk` pip package, which fetches
+an Eclipse Temurin build) and the open-source **CFR** decompiler
+(`github.com/leibnitz27/cfr`), then searched the whole 85.6MB file for
+the real Java class-file magic number, `CAFEBABE`. **351 raw matches**,
+but most are coincidental 4-byte collisions, not real classes (a
+from-scratch class-file parser — walking the constant pool, fields,
+methods, and attributes to find each class's true end, since class
+files don't declare their own total length — confirms only **17** are
+genuine, well-formed class files; the rest fail with nonsense constant-
+pool tags that don't exist in the real JVM spec). All 17 are real
+Java 1.0/1.2-era class files (major version 45/46) and **all 17
+decompile cleanly to correct, readable Java source** — CFR needed no
+special handling. Real confirmed classes include:
+
+```java
+// vdo.most.comm.FBlockObserver — the real MOST-bus FBlock interface
+public interface FBlockObserver {
+    public static final short FBLOCK_REGISTERED = 257;
+    public static final short FBLOCK_UNREGISTERED = 258;
+    public static final short OVER_TEMPERATURE = 1;
+    public static final short UNDER_TEMPERATURE = 2;
+    public static final short HIGH_VOLTAGE = 3;
+    public static final short LOW_VOLTAGE = 4;
+    public static final short MECH_CHANGER_ERROR = 16;
+    public static final short MECH_LOADING_ERROR = 17;
+    public void fblockAvailabilityChanged(short var1, short var2, short var3);
+}
+
+// vdo.nav.api.map.types.map.MapPerspective — real 2D/2.5D/3D map modes
+public class MapPerspective extends EnumDescription {
+    public static final MapPerspective MAP_PERSPECTIVE_2D = new MapPerspective(0, "MAP_PERSPECTIVE_2D");
+    public static final MapPerspective MAP_PERSPECTIVE_2_5D = new MapPerspective(1, "MAP_PERSPECTIVE_2_5D");
+    public static final MapPerspective MAP_PERSPECTIVE_3D = new MapPerspective(2, "MAP_PERSPECTIVE_3D");
+}
+```
+
+Also recovered: `BTAudioPlayer`/`DefaultBTAudioItem`/`BTPremiumItem`
+(real Bluetooth audio classes, with `BTPremiumItem` extending
+`MdiItem` — confirming Bluetooth audio is integrated as an MDI device
+type, matching the unit's official "MDI interface (usb, iPod™)"
+feature description exactly), `TIItem` (Traffic Information radio item
+with real station-preset constants `1620`/`1629`), `MediaPlayer.State`
+(`STOPPED`/`PLAYING`/`PAUSED`/`ERROR`/`NO_MEDIA`),
+`ExitStreetNameResolver`/`StreetNameResolver` (voice-guidance street
+naming), `AnnouncementPlayer`, `ICDNavigationVisibilityListener`.
+
+**Why only 17 when 2,806 class names exist**: these 17 are all small
+(118-809 bytes) interfaces/enums/stub classes — far too few and too
+small to be the real application. The overwhelming majority of the
+real 2,806-class application is almost certainly stored in a
+**different, pre-linked/"romized" binary format** rather than
+individual standard class files — a common space-saving technique for
+old embedded J2ME/CDC-class JVMs (e.g. Sun's own `JavaCodeCompact`
+romizer tooling used exactly this approach). These 17 survived as
+plain, standalone class files most likely because they're loaded
+dynamically/reflectively at runtime (interfaces and small
+implementation stubs are classic candidates for that), while the bulk
+of the application was pre-processed into the ROM image and no longer
+exists as individual `CAFEBABE`-prefixed files. **Recovering the rest
+is a separate, larger task**: finding and reverse-engineering whatever
+custom romized-class container format this JVM uses — not yet
+attempted.
+
+Full CFR output for all 17: archived at
+[`references/java_decompiled_17classes.txt`](references/java_decompiled_17classes.txt).
+
 ## What this means for the rest of this project
 
 The native PowerPC C++ code this wiki has spent this whole project
