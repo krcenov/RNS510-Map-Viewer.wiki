@@ -215,17 +215,40 @@ tens of megabytes across the whole 85.6MB file (class-path string hits
 were found from file offset ~1MB out to ~82MB in this session's
 search).
 
-**Not yet attempted**: actually extracting real Java class files (vs.
-just their name strings) and decompiling them — this firmware almost
-certainly contains standard Java `.class`/bytecode structures (magic
-number `CAFEBABE`) somewhere in these same regions, which would be
-vastly easier to decompile than the native PowerPC code this project
-has spent so much effort on (real, mature Java decompilers exist and
-work directly on bytecode). A concrete, high-value next step for a
-future session: search for the `CAFEBABE` class-file magic number
-directly, and/or check whether 24MB-85.6MB's already-known "VxWorks
-kernel" characterization is actually (at least partly) this JVM and
-its class data.
+**UPDATE, done the same session — real class/image extraction now
+works, and has its own reusable tooling in the project's main repo (not
+this wiki)**: `research/firmware_java_reader.py` scans any firmware
+file live for real Java class-path strings, real standalone `.class`
+files, and real embedded screen images; `research/
+firmware_java_decompile.py` decompiles recovered classes to actual
+Java source via the open-source **CFR** decompiler, auto-installing a
+portable JDK + CFR on first use (nothing binary committed to the
+repo); `rns510_firmware_viewer.py` is a new tkinter GUI exposing all of
+this (package tree, decompiled source, real screens) — a sibling to
+`rns510_map_viewer.py`, not a change to it, since that tool renders the
+map disc, not the firmware.
+
+**Results**: of 351 raw `CAFEBABE` occurrences, only **17** are real,
+well-formed class files (the rest are coincidental 4-byte collisions —
+confirmed by writing a full class-file structure parser, since class
+files don't declare their own length, and most "hits" fail on invalid
+constant-pool tags that don't exist in the real JVM spec). All 17
+decompile cleanly — see the earlier section above for real examples
+(`FBlockObserver`, `BTAudioPlayer`, `MapPerspective`, etc.). Of image
+signatures tried, GIF (6-byte magic, no real false-positive risk) found
+**11 real 800×480/100×50 images**, of which **4 decode successfully**
+with Pillow — real per-brand "Software update" splash screens (SEAT,
+Škoda) confirming the exact real screen resolution visually, not just
+from widget-bounds strings. The other 7 GIFs are real but use an
+LZW/interlacing variant this pass doesn't handle — not yet fixed.
+
+**Confirmed and ruled out**: the file's already-known 24-85.6MB "Java/
+VxWorks-kernel" region does contain real class-path strings (spanning
+roughly 1MB-82MB, not confined to one narrow band), but the bulk of the
+~2,800-class application is NOT recoverable as standalone class files
+— it's pre-linked/"romized" into Jeode's own undocumented bundle
+format. That remains the real, still-open task (see the Jeode section
+below).
 
 ## Reproducing this work
 
@@ -242,3 +265,9 @@ pat = re.compile(rb"L(vdo|wdg)/[A-Za-z0-9_/]{3,80}")
 classpaths = {m.group(0) for m in pat.finditer(data)}
 # 2,806 distinct paths found this session; see references/java_classpaths_2806.txt
 ```
+
+For real class-file/image extraction and decompilation, use the project's
+own `research/firmware_java_reader.py` and `research/
+firmware_java_decompile.py` (not duplicated here — see those modules'
+own docstrings for the full API), or just run the new
+`rns510_firmware_viewer.py` GUI directly.
