@@ -343,6 +343,17 @@ over a plain RS232 UART with its own separate, much simpler custom
 protocol — out of scope for this wiki (which documents the RNS510
 head unit itself, not 3rd-party retrofit hardware's own protocols).
 
+**UPDATE, a later session**: the real on-unit consumer of BAP phone
+events (`BapPhoneListener`), Bluetooth pairing/HFP state, and climate-
+control/park-distance-control integration was found — all implemented
+in a substantial embedded Java application layer inside `FHDD6.FLI`
+itself (2,806+ real class paths found, e.g. `Lvdo/dvc/pdc/impl/parrot/
+CT...` naming **Parrot** as the real Bluetooth hands-free module
+vendor), not in `APPS`'s native PowerPC C++ code or here in `HOST`'s
+BSP. See
+[The Embedded Java Application Layer](Firmware-Embedded-Java-Application-Layer)
+for the full writeup.
+
 ## `PQTABLE.FLI`/`SKTABLE.FLI` (`GWTABLE.FLI`) — the real gateway routing-table header, cracked
 
 These are the real per-platform CAN-gateway routing tables named

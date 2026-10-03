@@ -1528,7 +1528,14 @@ table)** rather than leaving it as an unexplained void:
   recognizable fragments like `"...lnk/LinkA..."`, `"...aBroadcast.*"`,
   `"Listen"`, `"Exceptio[n]"`, `"M_SETTINGS/A..."`. This extends the
   previously-measured ~10-15MB Java-content boundary out to at least
-  ~18.3MB.
+  ~18.3MB. **UPDATE, a later session: this was only a narrow slice of
+  something far bigger** — see
+  [The Embedded Java Application Layer](Firmware-Embedded-Java-Application-Layer)
+  for a real, substantial (2,806+ class) embedded Java application
+  platform spanning tens of megabytes across the whole file, including
+  the real UI, navigation display logic, Bluetooth, climate control,
+  and speech/voice recognition — none of which live in the native
+  PowerPC C++ code this page otherwise documents.
 
 **Net resolution**: the "9MB+ wall" was never a single, uniform
 phenomenon — it's two completely different, now-identified real
