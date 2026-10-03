@@ -477,13 +477,58 @@ pulled individual class bodies back out of the romized image, reliably
 recovering only each class's first ~100–500 bytes before the
 reconstruction goes wrong. This is close to the practical limit of
 what's recoverable without actual documentation or source for Jeode's
-romizer internals. **Concrete next step for a future session**, if
-pursued further: this would need reverse-engineering Jeode's ROM
--compaction format itself (a different, deeper target than the ZIP
--level work on this page) — look for its signature in the firmware
-near where the romized application image begins, rather than
-continuing to probe these already-extracted, already-downstream
-streamed-ZIP bytes.
+romizer internals.
+
+### A real, patented answer for *why*: Insignia Solutions' "global constant pool"
+
+Chasing this further in a later pass turned up something concrete,
+not just speculation: **Insignia Solutions itself holds a real, issued
+patent for exactly the kind of mechanism this page has been
+circumstantially inferring** —
+[US7240341B2, "Global constant pool to allow deletion of constant pool entries"](https://patents.google.com/patent/US7240341B2/en)
+(inventors Wayne Plummer and Jerry Kramskoy; see also its application
+publication [US20030172194A1](https://patents.google.com/patent/US20030172194A1)).
+It describes exactly this: a shared, **global constant pool** across
+the whole application, with per-class constants that are determined
+to be common/invariant moved out of each class's own ("load-unit
+specific") constant pool, after which the original entry is deleted.
+References to a moved constant are rewritten using **a different,
+new opcode** to distinguish a global lookup from a local one — the
+patent's own example:
+
+> rewriting fragment `LDC 14` (meaning load the constant value at
+> entry 17 in the load-unit specific constant pool) to `LDCG 523`
+> (meaning load the constant value at entry 523 in the **global**
+> constant pool)
+
+This reframes this entire section: the "corruption" this page has
+been chasing is very plausibly not corruption at all in the usual
+sense, but this **page's own tooling (and CFR) correctly reading
+genuinely-Jeode-specific bytecode and structural fields using
+standard-JVM-spec assumptions** — e.g. CFR's "attempted to access
+entry #15539" in a 29-entry pool, or this page's own
+`this_class=25461` found above, are exactly the shape you'd expect
+from a real reference into a large *global* pool shared across the
+whole ~2,800-class application, landing in a field our tooling still
+interprets as "must be a small local index."
+
+The patent is architectural, not an implementation spec — it doesn't
+give the actual `LDCG` opcode byte value, its operand width/format, or
+confirm whether the same global-pool trick extends beyond simple
+constant loading to structural references like `this_class`/
+`super_class`/field and method refs (its own text scopes it to
+"constants" specifically). So this doesn't hand over a working
+decoder, but it does turn "maybe a shared table, reason unknown" into
+a specific, named, real, and citable mechanism — a much stronger place
+to resume from than before. **Concrete next step for a future
+session**: with this hypothesis now concrete, go back to a method
+whose bytecode doesn't parse sensibly under standard opcodes (e.g.
+`TIPlayer$ActivationMode`'s `isValid` method, which "parses" under
+standard opcodes but produces implausible semantics — a local-variable
+load from slot 2 when `max_locals=1`) and look for a consistent
+candidate byte value that, if reinterpreted as a 1- or 2-operand-byte
+"load from global pool" instruction instead of its standard-table
+meaning, would make the surrounding bytecode make real sense.
 
 **Reusable tooling**: `research/firmware_java_reader.py`'s
 `find_streamed_zip_classes()` implements the validated extraction
