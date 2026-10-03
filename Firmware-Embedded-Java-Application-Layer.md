@@ -629,6 +629,72 @@ for outliers like `Mp3ActionEvent.class`. Shown in the viewer's class
 list as "~N bytes trustworthy" for any streamed class that isn't fully
 valid.
 
+### Scaling recovery up: real signatures for classes that still can't fully decompile
+
+Acting on the formula directly: 156 distinct real streamed-class names
+are findable across this repo's 21 firmware builds (not just the
+original 7 on one build), and an obvious next step is to try patching
+each one into something CFR can read at all, using only its real,
+intact constant pool.
+
+A first attempt — truncate to the pool, then declare 0 fields/0
+methods — proved pointless: CFR happily decompiled the result, but
+with nothing in it (`public abstract class X extends X {}`), since
+there was nothing left to print.
+
+The useful version mines the pool itself for real content first:
+`Fieldref`/`Methodref` constant-pool entries whose "class" portion
+references the class *itself* are an extremely common, naturally
+-occurring pattern (a class reading its own field, or calling its own
+method), and their `NameAndType` entries hand over the real field/
+method name **and real type signature** — straight from data that's
+already independently confirmed intact. Declaring the mined fields as
+plain `public` fields and the methods as `public abstract` (so no real
+`Code` attribute/bytecode is needed at all) is enough for CFR to print
+them.
+
+Across all 156 names, this recovers real signatures — not just an
+empty shell — for **29 classes**, including genuinely interesting real
+application data:
+
+```java
+// real ignition/power states (VW "clamp 15/30/50" terminology)
+public abstract class VehicleClampStatusEvent {
+    public short m_clampS;
+    public short m_clamp15;
+    public short m_clamp50;
+}
+
+// real RDS (radio data system) fields
+public abstract class FMListEntryInfo {
+    public int pICode;
+    public int freq;
+    public String psName;
+    public short pTYCode;
+    public short trafficProgramInfo;
+    public short globalQual;
+}
+
+// real touchscreen calibration data
+public abstract class CalibrationPoint {
+    public int m_expectedX;
+    public int m_expectedY;
+    public int m_actualX;
+    public int m_actualY;
+}
+```
+
+This is real signatures, not real behavior — method bodies are always
+fabricated stand-ins, never the true implementation, and this is
+clearly labeled wherever it's shown (the method/field *shape* is real
+and useful architectural information; what the code actually does
+inside is not recoverable this way). `research/
+firmware_java_reader.py`'s `reconstruct_class_signatures()`
+implements this, and `rns510_firmware_viewer.py` falls back to it
+automatically whenever a normal decompile of a partial/corrupted
+streamed class fails outright, with a clear on-screen note that what
+follows is signatures-only.
+
 ## Reproducing this work
 
 ```python
