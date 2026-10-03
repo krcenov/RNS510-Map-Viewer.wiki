@@ -731,8 +731,13 @@ rather than leaving it as separate inspector tabs.
 Everything shown is real and computed live from whatever firmware file
 is opened — nothing is hardcoded:
 
-- **Boot screen**: a real recovered 800×480 splash image (see the GIF
-  -recovery sections above).
+- **Boot screen**: cycles through every real, fully-decoded 800×480
+  splash image actually recovered from the opened firmware (typically
+  8-10 — see the GIF-recovery sections above), with Prev/Next controls
+  and a caption showing each one's real offset and dimensions, rather
+  than only ever showing the same one:
+
+![Simulator: cycling through real recovered screens](images/firmware-java-simulator-splash-cycle.png)
 - **Menu grid**: the real `vdo/rns/app/*` package tree — starting from
   the top-level names (`nav`, `icdmgr`, `icdent`, `mda`, `rdo`,
   `commgr`, ...), sized by how many real classes were actually found
