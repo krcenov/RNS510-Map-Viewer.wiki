@@ -4,7 +4,12 @@
 "nearby street names" pointer mechanism is now cracked and validated for a
 0.36% subset of records; which records become that 0.36% is substantially
 narrowed (route-numbered roads strongly enriched); the common case's own
-`count` field remains open.
+`count` field remains open. A later session **disassembled real firmware
+code** (not just symbol names) and confirmed the real struct is called
+`IOF_Record`, all 3 fields have real firmware names (`offset`/`count`/
+`type`, the latter an `IlTypeFlag_e` enum), and `type`'s real role is a
+tri-state cache/resolution flag, not a simple classifier — see "Cracked
+via real DBAL.OUT disassembly" below.
 
 A fixed per-record array parallel to `eeu.rd` — same 94-byte header, then
 one 6-byte record per road record, in the same order.
@@ -67,6 +72,127 @@ anchors show `type` in `{0, 1}` (bit 7 clear) — plausibly bit 7 = "is
 this a real offset/count pair", with 0/1 a genuine 2-valued sub-type for
 real anchors. Not independently confirmed beyond this value-shape
 observation.
+
+## Cracked via real DBAL.OUT disassembly: `IOF_Record`'s real fields and `type`'s real meaning
+
+**A still later session went beyond debug-string name matching and actually
+disassembled real firmware code.** `dbal/V010_015/DBAL.OUT` (research/
+dbal_reader.py) is a small, UNLINKED `ET_REL` PowerPC object — unlike the
+main `FHDD6.FLI` application image (where known function names like
+`db_seg_rank_V004` fall outside the disassemblable region, the project's
+long-standing "disassembly wall"), this file's ELF section table
+(`.text`/`.rela.text`/`.data`/`.rela.data`/`.bss`/`.symtab`/`.strtab`, no
+`.debug_*` sections) shows every function's FULL machine code is physically
+present in the same file, addressed as plain `.text`-relative offsets —
+nothing to recover, nothing missing. Used `capstone` (`CS_ARCH_PPC`,
+big-endian, 32-bit) directly against raw `.text` bytes located via a
+hand-rolled ELF32 BE section/symbol-table parser (no external tool needed).
+
+**A much richer string vein than previously found for this file**: the
+same printable-string scan that found `db_intersection*.cpp` (already
+documented above) also found, in this later pass, the literal on-disk
+struct name and real field-accessor functions:
+
+```
+db_get_intersection_offset_rec__FP23dbIntersectionCacheInfoUlP10IOF_Record
+unpack_intersection_offset_rec__FP10IOF_Record
+db_get_minor_road_list_offset__FP23dbIntersectionCacheInfoUlPUl
+db_get_minor_road_list_type__FP23dbIntersectionCacheInfoUlP12IlTypeFlag_e
+db_get_minor_road_count_V000 / _r_V005 / _intern
+db_get_crossstreet_offset__FP23dbIntersectionCacheInfoUliRUl
+db_init_cross_street_offset_memory__FP23dbIntersectionCacheInfoUlUli
+db_minor_road_cache_get_status__FP16IntersectionListUl
+db_minor_road_cache_get_rec_count__FP16IntersectionListUl
+```
+
+(demangled, CFront/old-GCC convention — `__F` starts the parameter list,
+`P`=pointer, `R`=reference, `Ul`=`unsigned long`, `i`=`int`,
+`Uc`=`unsigned char`). This independently CONFIRMS (not just renames) the
+already-cracked on-disk layout: the real struct is `IOF_Record`, and this
+file's real-world feature is a **"minor road"/"cross street" lookup** —
+exactly the "pick a road, browse its nearby cross streets" UI need this
+page already guessed at, now confirmed by the actual function names.
+
+### The real field mapping, confirmed by reading the actual code
+
+`db_get_intersection_offset_rec(dbIntersectionCacheInfo*, roadID,
+IOF_Record* out)` reads one on-disk record (via `unpack_intersection_offset_
+rec`) into a **12-byte in-memory struct** — `unpack_intersection_offset_rec`
+itself opens with a call matching `memset(out, 0, 12)` (args `(ptr, 0, 0xc)`
+seen directly in the disassembly), then populates 3 words via a generic,
+schema-driven field-reader object (a virtual call through a "this"-adjusted
+vtable — consistent with `eeu.mod`'s own Arriba-generated reflection
+system, not code specific to this one file):
+
+| In-memory offset | Confirmed by | = on-disk field |
+|---|---|---|
+| `+0x0` | `db_get_minor_road_list_type` copies this word straight into its `IlTypeFlag_e*` output arg, no masking | `type` (byte `[5]`, "c80") |
+| `+0x4` | `db_get_minor_road_count_r_V005` copies this word into its count output arg (`lwz r0,0x14(r1) / stw r0,0(r26)`) | `count` (byte `[4]`, "vb") |
+| `+0x8` | `db_get_minor_road_list_offset` copies this word into its offset output arg (`lwz r0,0x18(r1) / stw r0,0(r30)`) | `offset` (bytes `[0:4]`, "zero4") |
+
+(The in-memory order is reversed from on-disk byte order — expected for a
+schema-driven unpacker that reorders sub-fields for alignment/convenience;
+doesn't change which on-disk bytes mean what, already nailed empirically.)
+
+### `type`'s real semantics: a validity + cache-resolution-state flag, not a simple classifier
+
+**`db_get_minor_road_list_offset` directly disassembled**: after unpacking
+a record, it checks `if (type != 0) return -1 (error)`, and only returns
+the real `offset` word when `type == 0` exactly. This is a real,
+code-level confirmation that `type` gates whether `offset` means anything
+— consistent with (and sharper than) this page's own earlier empirical
+finding that confirmed anchors show `type` in `{0, 1}` while the
+overwhelming non-anchor default is `0x80`.
+
+**`db_get_minor_road_count_r_V005` disassembled goes further** and reveals
+`type` is not just a 2-way valid/invalid flag:
+- `type == 0`: the on-disk `count` word (`+0x4` above) is returned AS-IS.
+- `type == 1`: after returning the on-disk `count`, the function makes 2
+  MORE calls — matching `db_minor_road_cache_get_status__FP16Intersection
+  ListUl` (compared against magic values `0`/`2`, a classic
+  not-loaded/loading/ready tri-state) then, only if status `== 2`,
+  `db_minor_road_cache_get_rec_count__FP16IntersectionListUl` — and
+  OVERWRITES the count just returned with THIS call's result instead.
+- any other `type` value (the `0x80` default included): already rejected
+  upstream by `db_get_minor_road_list_offset`'s own `type != 0` check — no
+  valid list at all, consistent with the already-known ~99.64% non-anchor
+  majority.
+
+**Real, concrete meaning**: `type == 0` records carry a statically-correct
+count baked into the disc; `type == 1` records carry only a PROVISIONAL
+on-disk count that the firmware deliberately discards and recomputes from
+a separate, dynamically-built in-memory cache (`IntersectionList`) once
+that cache has finished loading. This gives a genuine, code-level reason
+why this page's own earlier full-file correlation work (below) only ever
+found a WEAK relationship between the raw on-disk `count` byte and any
+other file's reference counts for anchor records — for at least the
+`type == 1` subset, the firmware itself doesn't fully trust the stored
+byte either, and recomputes the real figure from runtime data this project
+has no static copy of.
+
+**Tested and refuted, a genuinely different mechanism than hoped**: before
+this disassembly, the natural guess was "`type` selects between 2 kinds of
+list — minor roads vs. cross streets." `db_get_crossstreet_offset` was
+disassembled directly to check this, and it is NOT a `type`-gated sibling
+of `db_get_minor_road_list_offset` at all — it never calls `db_get_
+intersection_offset_rec` or touches an `IOF_Record`. Instead it indexes a
+completely separate in-memory array (a road-ID-keyed hash/cache built by
+`db_init_cross_street_offset_memory`, lazily populated on first miss) —
+"cross street" is a distinct, separately-cached derived feature built on
+top of this data, not a second raw value multiplexed through the `type`
+byte.
+
+### Not pursued further
+
+The generic schema-driven field-reader (the virtual call inside `unpack_
+intersection_offset_rec` that does the ACTUAL byte-level unpacking/
+bit-masking) was not traced into its own function body — it's shared
+machinery for every `eeu.mod`-schema table on this disc, not `eeu.iof`-
+specific, and disassembling it would be a project-wide undertaking, not a
+one-file fix. Likewise `IlTypeFlag_e`'s own enum CONSTANT names were not
+recovered — `DBAL.OUT` has no DWARF debug sections (confirmed directly
+from its ELF section table), only `.symtab` linker names, so enum value
+names (unlike function names) left no trace to find.
 
 ## A later session's cross-reference attempts for the common-case `count`
 
@@ -146,14 +272,28 @@ whatever `count` is actually counting.
    reference count — weak positive; local road density — weak; `eeuz.rl`
    reference count — weak negative, refuted). Its real range is 0–255,
    heavily skewed toward small values (2/1/3/0/4 are the 5 most common,
-   >70% of records combined).
+   >70% of records combined). **Still fully open**: the real DBAL.OUT
+   disassembly below explains why `count` could legitimately NOT match
+   any static cross-reference for `type == 1` anchor records (the
+   firmware discards the stored byte and recomputes it from a runtime
+   cache this project has no static copy of) — but the common case this
+   item is about is the ~99.64% `offset == 0` / `type == 0x80` default
+   population, a DIFFERENT subset the disassembly says nothing new about.
 2. **The exact anchor-selection rule** beyond the route-number
    enrichment above — which specific segment of a multi-segment route
    becomes the anchor, and what determines the remaining ~55% of
    settlement-name anchors.
-3. **`type`'s exact bit-level meaning** beyond the 0x80-vs-{0,1}
-   discriminator (rare 129–255 outliers on the common-case side, and 2-7
-   on a few confirmed anchors, aren't individually explained).
+3. ~~`type`'s exact bit-level meaning~~ — **substantially CLOSED (a still
+   later session, real DBAL.OUT disassembly, see "Cracked via real
+   DBAL.OUT disassembly" above)**: `type == 0` = statically-correct count/
+   offset, use as stored; `type == 1` = provisional on-disk count,
+   firmware recomputes the real value from a live `IntersectionList`
+   cache once ready; anything else (the `0x80` default included) = no
+   valid list, confirmed by `db_get_minor_road_list_offset`'s own
+   `type != 0` rejection. The rare 129–255 outliers on the common-case
+   side and 2–7 on a few confirmed anchors remain individually
+   unexplained — `IlTypeFlag_e`'s own enum constant names didn't survive
+   (`DBAL.OUT` has no DWARF debug sections, only linker symbol names).
 4. ~~Whether an anchor's list is ordered by anything~~ — **CLOSED (a
    still later session): comprehensively tested and refuted.** Beyond
    the earlier alphabetical check (16/100, inconclusive), 5 more
@@ -173,3 +313,16 @@ whatever `count` is actually counting.
 `anchor_indices()`, `parse_il_entry()`, `nearby_street_entries()`,
 `il_reference_counts()`, `is_route_like_name()`. Full methodology and
 every validation number are in its module docstring.
+
+`research/dbal_reader.py` documents the string-level `db_intersection*`/
+`IOF_Record` findings (its own module docstring has the full picture,
+including the 5-version DBAL diff). The disassembly in "Cracked via real
+DBAL.OUT disassembly" above was done ad hoc for this session (a short ELF32
+big-endian section/symbol-table parser plus `capstone`
+(`CS_ARCH_PPC`/`CS_MODE_BIG_ENDIAN`/`CS_MODE_32`) against `dbal/V010_015/
+DBAL.OUT`'s raw `.text` bytes) — not saved as a new `research/` module,
+since it was a one-off targeted read of 5 specific functions rather than a
+general-purpose reader; reproducible directly from the addresses/function
+names cited above if a future session wants to go further (e.g. tracing
+the generic schema-driven field-reader itself, or `db_get_nearest_offset_
+and_index`, not pursued here).
