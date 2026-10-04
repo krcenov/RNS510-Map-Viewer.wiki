@@ -2,9 +2,12 @@
 
 **Status: ✅ Cracked** · 485 bytes · NOT_COMPRESSED · Purpose, grouping,
 and the `timezone` field confirmed by exhaustive real-world geography;
-byte positions assigned for all 14 remaining named fields, though a few
-fields' exact semantics (e.g. the precise transition hour) aren't
-independently confirmed.
+byte positions assigned for all 14 remaining named fields. 3 of them
+(`monthorweek`/`starthour`/`startminute`) are now confirmed to NOT
+store literal per-zone calendar/clock data (they're identical even on
+records with zero real DST events) — likely a template/subtype
+discriminator instead; the real "duration" fields remain the most
+promising unresolved content.
 
 The real "timeinfo" table [`eeu.cny`](eeu-cny-County-Catalog)'s own
 `timeinfo_id` field points into — and a real **Daylight Saving Time
@@ -109,23 +112,36 @@ order (`typeofentry`, `startyear`, `monthorweek`, `flcount`, `startday`,
   DST zone): `typeofentry=121`; `startyear=77` (constant — plausibly a
   reference/epoch year rather than a real calendar year, since an
   annually-recurring rule doesn't need one); `monthorweek=108`
-  (constant across BOTH DST zones — consistent with CET and EET sharing
-  the same real transition calendar date, last Sunday of March/October,
-  differing only in local clock hour); `starthour=3` (`seqnr=0`,
-  "spring forward") or `10` (`seqnr=1`, "fall back") — **not
-  independently confirmed** to mean literal local clock hour (the real
-  EU-wide rule transitions at 01:00 UTC, and CET/EET should differ from
-  each other by 1 local hour, but both show `starthour=3` here —
-  possibly UTC-referenced, or this byte's position assignment is off by
-  one field); `durationmonths` increases monotonically across
-  sub-entries (2, 3, 3, 4); `durationminutes=8` constant. The "duration"
-  fields' literal shape (~1 year, ~8 minutes) doesn't obviously match a
-  real 1-hour DST clock shift, so these may encode a rule *validity
-  window* rather than the shift amount — not resolved.
+  (constant across BOTH DST zones *and* both `seqnr=0`/`seqnr=1` —
+  identical for "spring forward" (March) and "fall back" (October)
+  within the same zone, not just across zones); `starthour=3`
+  (`seqnr=0`) or `10` (`seqnr=1`); `durationmonths` increases
+  monotonically across sub-entries (2, 3, 3, 4); `durationminutes=8`
+  constant.
+
+  **REFUTED (a still later session): `monthorweek`/`starthour`/
+  `startminute` are not literal per-zone calendar/clock facts.** The
+  original guess compared only the 2 DST zones to each other. Checking
+  against the 11 "simple default" (non-DST) records below seals it:
+  **every one of them also carries `starthour=3`** — including records
+  encoding *no real transition event at all* (every duration field
+  zero). A byte genuinely storing "the DST transition hour" could never
+  appear unchanged on a record with no transition. Likewise
+  `monthorweek` only ever takes 2 values across the *entire* real
+  dataset — 100 on every non-DST record, 108 on every DST record,
+  regardless of spring vs fall — more consistent with a coarse
+  record-subtype/template discriminator than a real month-or-week
+  value. If real per-zone/per-season calendar data exists on this disc
+  at all, it isn't stored in these particular bytes. The "duration"
+  fields remain the most promising real content in this shape — their
+  pattern (~1 year, a growing month count, ~8 minutes) doesn't match a
+  real 1-hour DST clock shift, so they may encode a rule *validity
+  window* rather than the shift amount — still not resolved.
 - **"Simple default"** (11 singleton records): byte-for-byte identical
   across all 11 (`typeofentry=121`, `startyear=77`, `monthorweek=100` —
-  different from the DST zones' 108, consistent with "no real transition
-  month" — everything else 0).
+  different from the DST zones' 108, consistent with "no real
+  transition" — `starthour=3` (the direct evidence for the refutation
+  above) — everything else 0).
 - **"Terminator"** (2 `seqnr=2` records): `typeofentry=42`, everything
   else 0.
 
