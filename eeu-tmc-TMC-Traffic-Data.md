@@ -210,16 +210,25 @@ tables, both p/n directions).
   boundary elsewhere in the file (only 2.86% of 74,848 real records
   land on one of 1,218,695 real boundary offsets — below the ~7% rate
   pure chance predicts given that set's own density, i.e. coincidental
-  collisions). Neither holds. **A new, untested lead (same later
-  session that cracked bytes 2/4 below, not yet followed up)**: byte
-  1's high nibble is NOT uniform like byte 2's arm candidate — it
-  decays roughly geometrically from ~26,000 (nibble=0) down to ~14,000
-  (nibble=15), while its own low nibble IS roughly uniform
-  (~19,000-20,400 each) — the classic shape of a HIGH byte of a larger
-  little-endian value with a real-world-skewed (smaller-is-commoner)
-  distribution, i.e. consistent with byte 1 being (part of) `vseg_id`
-  itself, with byte 3 — whose own nibble split is noisier, not yet
-  characterized — as a candidate low byte.
+  collisions). Neither holds. **A lead raised, then REFUTED (both the
+  same still-later session)**: byte 1's high nibble is NOT uniform like
+  byte 2's arm candidate — it decays roughly geometrically from
+  ~26,000 (nibble=0) down to ~14,000 (nibble=15), while its own low
+  nibble IS roughly uniform (~19,000-20,400 each) — the classic shape
+  of a HIGH byte of a larger little-endian value with a real-world
+  -skewed (smaller-is-commoner) distribution, suggestive of byte 1
+  being (part of) `vseg_id` itself, with byte 3 as a candidate low
+  byte. **Tested directly against real ground truth and refuted**:
+  combined as a 16-bit value (both byte orders tried) and checked
+  against [`eeu.si`](eeu-si-Segment-Classification-Table)'s own real,
+  confirmed `seginfoID` range (0-24,352, 24,353 records,
+  `research/si_reader.py`) — if `vseg_id` really were a direct
+  cross-reference into `eeu.si`, most combined values should land in
+  that range. Instead only 35.9%-44.7% did, matching the ~37.2% rate
+  pure chance alone predicts for a value spanning the observed full
+  0-65,534 range — not a real signal. `vseg_id` is not a direct
+  `eeu.si` index via this byte pairing; byte 1's own skewed shape
+  remains real but unexplained.
 - **byte 2 — CRACKED (a later session): 2 independent bit-packed
   sub-fields, not part of one 3-byte blob.** `eeu.mod`'s schema lists
   `start` and `vseg_id` as separate fields — the earlier "bytes[1:4] as
@@ -272,14 +281,21 @@ tables, both p/n directions).
   (=2 and =3, tied), 225.00 (=4, single sample) — consistent with a
   real internal-chain- or exploration-point-related count that's simply
   almost always 0, NOT refuted as the small sample originally suggested
-- byte 7: 41 distinct values — **a new, untested lead**: splits into a
-  high nibble overwhelmingly concentrated at 8/9/10 (~97% of records)
-  and a low nibble concentrated at 8/9 (~82%) — the classic shape of a
-  small value stored with an "excess-8" bias (centered near 0 after
-  subtracting 8). Worth checking against `exploration_point`-style
-  small signed deltas even though minimal records (by construction)
-  have 0 real exploration points — so if real, it's some *other* small
-  signed field, not that one.
+- byte 7: 41 distinct values — splits into a high nibble overwhelmingly
+  concentrated at 8/9/10 (~97% of records) and a low nibble
+  concentrated at 8/9 (~82%) — the classic shape of a small value
+  stored with an "excess-8" bias (centered near 0 after subtracting
+  8). **Checked (a still later session) against the 2 already-cracked
+  fields**: no correlation at all with the `arm` candidate (byte 2's
+  high nibble) — mean high-nibble ~8.70-8.72 across every one of the
+  16 arm values, flat; only a weak, not clearly significant upward
+  trend against `no_of_segments` (byte 5: mean ~8.70 at
+  `no_of_segments=1` rising to ~8.7-8.85 by `no_of_segments=7-10`, but
+  those higher groups are much smaller samples). Inconclusive, not a
+  crack — real meaning still open, including whether it's related to
+  `exploration_point`-style small signed deltas even though minimal
+  records (by construction) have 0 real exploration points, so if
+  real, it'd be some *other* small signed field.
 
 Bytes 2 and 4 now reach the same bit-pinned standard as this disc's
 other fully-cracked fields (e.g.
