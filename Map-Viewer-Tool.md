@@ -469,6 +469,33 @@ results from the reference disc (`core.MapProject.search("VIA")` and
 others) — real named streets now produce ~0.01-0.012° spans instead of
 the old flat 0.3° for every single one.
 
+## `eeu.iof` "nearby streets" lookup now fires on search-result jumps too, not just map clicks
+
+`MapData.nearby_streets_for_point()` (the real [`eeu.iof`/`eeu.il`
+"nearby street names"](eeu-iof-Parallel-Road-Array) anchor lookup) already
+existed and was wired into the click-to-identify path
+(`on_canvas_click()` -> `_append_nearby_streets_row()`) — but searching
+for a road BY NAME and double-clicking the result to jump there
+(`on_go_to_result()`) never triggered it, even though the exact same data
+(`rd_cache`/`search_project`, already resident) is equally available at
+that point. Wired it in for `"road"`-kind hits, right after `_jump_to()`
+kicks off — the lookup only needs already-loaded in-memory arrays, so it
+runs synchronously rather than racing `_jump_to()`'s own async `done()`
+status-bar update.
+
+(This investigation started from a still later session's firmware
+disassembly of `eeu.iof`'s `type` byte — see that file's own wiki page —
+which turned out NOT to need any UI change: the newly-cracked `type==1`
+"provisional count, recomputed at runtime" case covers only 7 of 31,318
+real anchors (0.02%), confirmed directly against the reference disc, far
+too rare to justify special-casing. The actual gap found instead was this
+missing search-path wiring, unrelated to the `type` byte itself.)
+
+Verified end-to-end against the real ISO: searching `"MONGINEVRO"` and
+jumping to one of its results resolves the real `eeu.iof` anchor
+`"VITTORIO EMANUELE II"` 1.7km away, with its full real cross-street list
+(`VIA ROMA`, `SP233`, `SS24`, `VIA GIUSEPPE GARIBALDI`, ...).
+
 ## Real bugs found and fixed along the way, beyond the version-by-version entries above
 
 - **`_initial_scale()` outlier sensitivity.** A single decoded feature
