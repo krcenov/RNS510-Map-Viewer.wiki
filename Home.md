@@ -75,7 +75,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 
 | File | Size | Type | Status | Summary |
 |---|---|---|---|---|
-| `eeu.rd` | 590 MB | NOT_COMPRESSED | ✅ | Road/routing graph — 67-byte records, coordinates + name. [Details](eeu-rd-Road-Routing-Graph) |
+| `eeu.rd` | 590 MB | NOT_COMPRESSED | ✅ | Road/routing graph — 67-byte records, coordinates + name. Each segment's own real bounding-box extent (`delta_long`/`delta_lat`) also cracked via `eeu.mod`'s schema, validated against real-world road-segment lengths. [Details](eeu-rd-Road-Routing-Graph) |
 | `eeu.il` | 39 MB | NOT_COMPRESSED | ✅ | Name/intersection index into `eeu.rd`. [Details](eeu-il-Name-Intersection-Index) |
 | `eeu.iof` | 52.8 MB | NOT_COMPRESSED | 🟡 | Parallel per-road array to `eeu.rd`; a "nearby street names" pointer into `eeu.il` is cracked for 0.36% of records. Which records get one is now substantially narrowed — route-numbered-road names are 7.5x enriched among these anchors at full file scale, though not a clean 1:1 rule. The common-case `count` field correlates weakly with `eeu.il`'s own per-road reference count (a 3rd, `eeuz.rl`-based, hypothesis refuted) but isn't fully pinned down. [Details](eeu-iof-Parallel-Road-Array) |
 | `eeu.typ` | 105 KB | NOT_COMPRESSED | ✅ | Localized street-type word dictionary (`VIA`, `RRUGA`, `SOKAK`, ...). [Details](eeu-typ-Street-Type-Dictionary) |
