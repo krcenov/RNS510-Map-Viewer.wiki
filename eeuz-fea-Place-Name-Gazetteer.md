@@ -180,6 +180,21 @@ resolved; or the entries tested so far (Mediterranean Sea, Iași, ...) may
 be a `type`/`category` that doesn't carry the `point`/`road` geometry
 sub-structure at all.
 
+**A still later session's first concrete attempt, inconclusive — mild
+new evidence toward the last reconciliation above**: located Iași's own
+name table precisely inside its 15,687-byte entry (byte 1336) and
+inspected the 20 bytes immediately before it — the natural place for a
+`FeatureDataHeader`/geometry block. Naively read as `category/type/
+flags/feaPointCnt`, the 4th byte is 7 — implausible for a single city
+label (should be a 1-point feature) — and no small int16 value in that
+window resembles a plausible coordinate delta. Doesn't refute the
+delta-coordinate theory (the anchor position was a guess, not derived
+from the schema), but is a real data point against "Iași's geometry
+sits directly adjacent to its name table," and toward "this entry may
+not carry point geometry for Iași at all." A proper test needs an
+actual sub-record walker (respecting `feaPointCnt`-driven variable
+lengths), not yet built.
+
 ## Practical fallback (validated, useful on its own)
 
 `enumerate_entries()` — brute-force but efficient back-to-back zlib
