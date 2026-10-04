@@ -469,6 +469,39 @@ results from the reference disc (`core.MapProject.search("VIA")` and
 others) — real named streets now produce ~0.01-0.012° spans instead of
 the old flat 0.3° for every single one.
 
+## Confirmed highways now render in their own color, using eeu.rd's newly-cracked `highway` bit
+
+The connected-roads overlay previously colored every named road edge the
+same way (`ROAD_COLOR_MAJOR`, gold) regardless of real importance — the
+only signal available was `n_vertices` (a named run's point count), a
+crude proxy the module's own docstring already flagged as such ("no
+reliable road-class field exists"). Now that [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s `roadInfo` byte
+is fully cracked, a confirmed highway (bit 0 of that byte) gets its own
+color (`HIGHWAY_COLOR`, a strong green) and a thicker line — a REAL
+per-road signal, not a heuristic.
+
+`research/road_naming.py`'s `RdCache` now also vectorizes the
+`roadInfo` byte and exposes `highway_names()` — the set of real road
+names with at least one highway-flagged record, built with the exact
+same garbage-byte-clearing + `numpy.unique()` dedup technique
+`distinct_names()` already used. `MapData.highway_names` builds and
+caches this lazily (same policy as `street_name_index_global`), and the
+edge-coloring code in `_redraw()` checks it before falling back to the
+old name-length-based coloring.
+
+**Deliberately NOT touched**: the per-vertex dot rendering. An earlier
+session fixed every dot to a single, unambiguous `DOT_COLOR` (red) at
+the user's own explicit request ("make the points red dots not gray
+ones") — this is a separate rendering path (the connected-roads line
+overlay, which already used multiple status colors) and doesn't revisit
+that decision.
+
+Verified end-to-end against the real ISO: 578,946/8,809,081 records
+(6.57%) flagged, matching this project's own earlier-measured 5.9%
+route-like-name baseline closely; real route-numbered names (`SS24`,
+`K4309`, `L606.3`) correctly appear in `highway_names()`, an ordinary
+street name (`MONGINEVRO`) does not.
+
 ## `eeu.iof` "nearby streets" lookup now fires on search-result jumps too, not just map clicks
 
 `MapData.nearby_streets_for_point()` (the real [`eeu.iof`/`eeu.il`
