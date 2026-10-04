@@ -445,6 +445,30 @@ database searched for `"CHEVRON"` returns 5,682 real `[Sirius]`-tagged
 hits. A window screenshot confirms the 2-row layout renders as
 intended.
 
+## Road search results now zoom to the real segment size, not a flat default
+
+`SearchHit.jump_span_deg()` previously had a real branch for `"city"`
+hits (scaled to roughly fit the city's own bounding box, clamped to
+`[0.01, 2.0]` degrees) but `"road"` hits just fell through to the
+caller's flat `DEFAULT_JUMP_SPAN_DEG` (0.3°, ~33km) regardless of
+whether the matched road was a short residential street or a long
+highway stretch — double-clicking ANY road result zoomed out to
+roughly the same county-sized area.
+
+A later session's crack of [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s
+`delta_long`/`delta_lat` (each matched segment's own real bounding-box
+width/height, now exposed directly on `core.RoadRecord`) made a real
+fix possible: `"road"` hits now get their own branch, mirroring the
+city one — `span = max(delta_lon, delta_lat) * 2.0`, clamped to
+`[0.01, default_span]`. Since the real median segment diagonal is only
+~350m, almost every road search result now zooms in tight enough to
+actually see the matched street (floor-clamped to 0.01°, ~1.1km); a
+genuinely long route segment still gets a proportionally wider span,
+up to the old flat default as a ceiling. Verified against real search
+results from the reference disc (`core.MapProject.search("VIA")` and
+others) — real named streets now produce ~0.01-0.012° spans instead of
+the old flat 0.3° for every single one.
+
 ## Real bugs found and fixed along the way, beyond the version-by-version entries above
 
 - **`_initial_scale()` outlier sensitivity.** A single decoded feature
