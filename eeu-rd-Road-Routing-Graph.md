@@ -1,11 +1,15 @@
 # `eeu.rd` — Road / Routing Graph
 
-**Status: ✅ Cracked** (core fields) · 590 MB · NOT_COMPRESSED · Reference
-disc: 8,809,081 records · A later session cracked 2 more fields
-(`delta_long`/`delta_lat`, this segment's real bounding-box extent) via
-[`eeu.mod`](eeu-mod-Database-Schema)'s own schema; the remaining 14
-named fields (`cityAndCountryID` through `interchange`) still pack into
-just 8 unresolved bytes.
+**Status: ✅ Fully cracked** · 590 MB · NOT_COMPRESSED · Reference
+disc: 8,809,081 records · Every byte of the 24-byte header is now
+accounted for. A later session cracked `delta_long`/`delta_lat` via
+[`eeu.mod`](eeu-mod-Database-Schema)'s own schema; a still later session
+cracked ALL remaining 8 header bytes the same way, this time combined
+with real `DBAL.OUT` firmware disassembly (the per-field binary
+descriptor format inside `eeu.mod` itself — see that page's own "per-field
+binary descriptor" section) plus full real-data validation (geographic
+clustering, a route-name correlation, and an exact match against
+`eeu.typ`'s own entry count).
 
 The core road database — one record per named road segment, with its
 coordinates and name.
@@ -20,9 +24,12 @@ coordinates and name.
 
 | Bytes | Field | Status |
 |---|---|---|
-| `[0]` | — | Unresolved (high entropy, 256 distinct values) |
-| `[1:5]` | candidate road-class / one-way flags | Unresolved — cross-checked against `eeu.typ`, no match found. **Corrected**: a full-file-scale scan finds 6,174 distinct values (not "~5 distinct patterns" as this page previously reported from a much smaller sample) — no single value covers more than 0.41% of records. Also checked against [`eeu.si`](eeu-si-Segment-Classification-Table)'s `seginfo` table (a real road-classification table, since cracked): decoding `bytes[1]` with `eeu.si`'s own exact bit layout produces values filling the full available range rather than `eeu.si`'s own bounded ranges — not the same encoding. No correlation found with [`eeu.iof`](eeu-iof-Parallel-Road-Array)'s own `count` field either (`r ≈ -0.02`). |
-| `[5:8]` | 3-byte LE, candidate shared-geometry pointer | Unresolved — often shared across same-name records |
+| `[0]` low nibble | **`suffixID`** | ✅ Cracked — 4 bits, 16 distinct values |
+| `[0]` high nibble | **`prefixID`** | ✅ Cracked — 4 bits, 16 distinct values, independent of `suffixID` (`r ≈ -0.02`) |
+| `[1:4]` | **`cityID`** | ✅ Cracked — 24-bit LE index into a real place catalog |
+| `[4]` | **`countryID`** | ✅ Cracked (identity) — declared 8-bit field, always `0` on this disc (unpopulated) |
+| `[5:7]` | **`typeID`** | ✅ Cracked — 16-bit LE index into [`eeu.typ`](eeu-typ-Street-Type-Dictionary) |
+| `[7]` | **`roadInfo`** | ✅ Cracked — 8-bit flag/enum byte, see breakdown below |
 | `[8:12]` | **longitude** (segment's own min/start corner), int32 LE, degrees = value / 100000 | ✅ Verified |
 | `[12:16]` | **latitude** (segment's own min/start corner), int32 LE, degrees = value / 100000 | ✅ Verified |
 | `[16:20]` | **`delta_long`** — ✅ CRACKED (a later session) | int32 LE, same /100000 convention, always **non-negative** (0 violations/20,000-record full-file random sample) — a bounding-box **width**, not a signed vector |
@@ -61,37 +68,100 @@ directly (same naming convention as its existing `lon`/`lat`),
 confirmed working end-to-end through the real `MapProject.get_record()`
 path, not just a standalone script.
 
-**What's still open**: the first 14 named fields above
-(`cityAndCountryID` through `interchange`) must pack into the
-*remaining* 8 unresolved bytes (`[0]` + `[1:5]` + `[5:8]`) — mostly
-small IDs/single-bit flags by name and position, several plausibly
-cross-referencing `eeu.cty`/`eeu.ctr`/`eeu.typ` (`typeID` is a strong
-candidate for an index into `eeu.typ`'s own 2,574 real entries, not yet
-tested). **Tested and refuted**: `highway` as a single bit of byte
-`[0]` — every one of its 8 bits is set in ~50% of records with
-essentially identical route-like-name rates regardless of value
-(~0.06 for all 8, using `research/iof_reader.py`'s
-`is_route_like_name()`, 20,000-record sample) — zero correlation, not
-simply one bit of byte `[0]` alone. The real packing of all 14 fields
-across 8 bytes remains unresolved.
+**Earlier (refuted) attempt, left here for the record**: `highway` as a
+single bit of byte `[0]` — every one of its 8 bits is set in ~50% of
+records with essentially identical route-like-name rates regardless of
+value (`research/iof_reader.py`'s `is_route_like_name()`, 20,000-record
+sample) — zero correlation. This was the right instinct (`highway` IS a
+real bit flag) but the wrong byte — see below for where it actually
+lives.
 
-**Checked the firmware side too (as the user specifically asked)**:
-the firmware's `dbal/DBAL.OUT` binaries (`research/dbal_reader.py`,
-already found in an earlier session) confirm real compiled source
-files for this table — `db_road.cpp`/`db_road_list.cpp`/
-`db_road_cache.cpp`/`db_road_sel_char.cpp` — and one directly relevant
-accessor name, `db_road_NameListDataByIndex_V004`. Unlike
-[`eeu.si`](eeu-si-Segment-Classification-Table)'s rich `db_seg_*`
-per-field accessor catalog (`db_seg_rank_V004`, `db_seg_speed_V004`,
-...), no further per-field road-classification accessors were found
-there — the firmware confirms the real handler code exists but doesn't
-hand over a field-by-field breakdown for `eeu.rd` specifically. (Also:
-`research/swl_5238_reader.py` already documents that even where a
-relevant function NAME is known — `db_seg_rank_V004` itself — its
-actual code address falls outside the disassemblable region of
-`FHDD6.FLI`, confirmed across 3 independent firmware builds; bit-level
-semantics aren't recoverable from the firmware by disassembly for
-these classification-style fields, only field-name corroboration.)
+## All remaining 8 header bytes — CRACKED (a still later session), via real `DBAL.OUT` disassembly + `eeu.mod`'s own binary field descriptors + full real-data validation
+
+**The firmware side (as the user specifically asked)**: `dbal/DBAL.OUT`'s
+`db_road.cpp` has a real, dedicated record-unpacking function,
+`read_current_record_from_database`, disassembled directly (same
+technique already used for [`eeu.iof`](eeu-iof-Parallel-Road-Array) and
+[`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer) — `capstone` plus a hand-
+rolled ELF relocation-table parser, since `DBAL.OUT` is a small unlinked
+object with no `FHDD6.FLI`-style disassembly wall). Its relocations name
+the real, in-order sequence of generic field-accessor calls it makes:
+`countryID`, `cityID`, `prefix`, `suffix`, `rdtype`, `roadinfo`,
+`minLong`, `minLat`, `deltaLong`→(stored as `maxLong = minLong +
+deltaLong`), `deltaLat`→`maxLat`, `phoneRoadOffset`, `roadListIdMain` —
+independently confirming both the real field names AND that
+`delta_long`/`delta_lat` get converted to a max-corner on read (fully
+consistent with, and extending, this page's own earlier crack).
+
+**The missing piece was `eeu.mod` itself**: its own binary bytes, not
+just the field-name strings already extracted, turned out to carry a
+real per-field width/bit-offset descriptor — cracked this same session
+and validated byte-exact against [`eeu.ctr`](eeu-ctr-Country-Table)'s
+already-known layout (see [`eeu.mod`](eeu-mod-Database-Schema)'s own
+page for the full method). Applied to this table's own schema block:
+
+```
+cityAndCountryID  4 bytes  (wrapper for the 2 sub-fields below)
+  cityID            24 bits, offset 0
+  countryID          8 bits, offset 24
+affixID           1 byte   (declared, but NOT read by the compiled
+                            unpacker above -- unused on this disc)
+suffixID/prefixID 1 byte   (2x 4-bit sub-fields, offsets 0 and 4)
+typeID            2 bytes
+roadInfo          1 byte   (6 sub-fields, offsets 0,1,2,3,4(x3),7 --
+                            exactly 8 bits, zero wasted)
+  highway           1 bit,  offset 0
+  preferred         1 bit,  offset 1
+  explicate         1 bit,  offset 2
+  ramp              1 bit,  offset 3
+  "name type"       3 bits, offset 4
+  interchange       1 bit,  offset 7
+```
+
+Dropping the unused `affixID`, this totals **exactly 8 bytes** — a
+perfect, zero-slack fit into the previously-unresolved `[0]` + `[1:5]` +
+`[5:8]` regions, with `cityAndCountryID` mapping onto `[1:5]` and
+`typeID`+`roadInfo` mapping onto `[5:8]`, leaving `[0]` for the
+`suffixID`/`prefixID` byte.
+
+**Validated directly against real file bytes, not just schema
+position-matching** (20,000–30,000-record real random samples):
+
+- **`cityID` (bytes `[1:4]`, 24-bit)**: grouping records by a coarse
+  geographic bucket (~0.5° grid cells) and checking same-bucket record
+  pairs, **50.3%** share the exact same 24-bit value — astronomically
+  above the ~0.025% a random 24-bit field would produce by chance.
+  Nearby roads overwhelmingly share the same `cityID`, exactly as a real
+  locality reference should.
+- **`countryID` (byte `[4]`)**: **always exactly 0** across every
+  sampled record — a real, declared field that is simply unpopulated on
+  this disc, the same pattern already seen elsewhere on this disc
+  (`eeu.pcl`, the postal-code files, `eeu.cal`'s tree-offset trailers).
+- **`typeID` (bytes `[5:7]`, uint16 LE)**: real range **0–2571** across
+  the sample — matching [`eeu.typ`](eeu-typ-Street-Type-Dictionary)'s own
+  2,574 real entries almost exactly. Closes this page's own
+  long-standing "strong candidate, not yet tested" note. (The
+  big-endian reading gives an implausible max of 65,287 — confirms
+  little-endian specifically.)
+- **`roadInfo` bit 0 = `highway`**: route-like names
+  (`is_route_like_name()`) are **89.95%** of records with this bit set,
+  vs. **0.10%** with it clear — a near-perfect, massively stronger
+  signal than the earlier byte-`[0]` attempt above, confirming `highway`
+  is real, just on the right byte this time.
+- **`suffixID`/`prefixID` (byte `[0]`'s 2 nibbles)**: both independently
+  span the full 0–15 range and are statistically independent of each
+  other (`r ≈ -0.02`) — the expected shape for 2 unrelated packed
+  sub-fields, not one 8-bit value misread as two.
+- **`preferred`/`explicate`/bits 4–6 (`"name type"`)**: internally
+  consistent (mostly a single dominant value/high bit, matching the
+  "declared but defaults-to-one-value" pattern seen all over this disc)
+  but not independently cross-validated against an external source the
+  way `highway`/`cityID`/`typeID` were — treat these 3 as
+  schema-position-confirmed, not independently proven.
+- **`ramp`/`interchange`**: always `0` in every sample tested — plausibly
+  genuinely rare (true grade-separated interchanges/ramps ARE a small
+  minority of all road segments) or unpopulated like `countryID`; not
+  disambiguated.
 
 The 43-byte name field is NUL-padded ASCII and **never includes the
 localized street-type word** (e.g. `VIA`, `CONTRADA`) — those live only in
@@ -128,5 +198,11 @@ coordinates.
 
 `rns510_core.py` (`RoadRecord`, read/edit/append) — `RoadRecord` now
 exposes `delta_lon`/`delta_lat` directly alongside `lon`/`lat`. No
-dedicated `research/` module — this file is simple enough that the
-editing tool's own core module handles it directly.
+dedicated `research/` module for the header bytes themselves — this
+file is simple enough that the editing tool's own core module handles
+it directly. The byte-level crack above was derived via
+`research/mod_reader.py`'s `decode_field_descriptors()` (the cracked
+per-field width/bit-offset parser) against `eeu.mod`'s own `road`
+schema block, then validated with ad hoc scripts against real
+`MapProject`-read records (not saved as a dedicated reader — a one-off
+validation, not a general-purpose module).

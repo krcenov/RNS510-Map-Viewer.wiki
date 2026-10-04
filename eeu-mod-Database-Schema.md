@@ -461,15 +461,56 @@ elsewhere resolved several previously-open questions:
   tension with that page's own "hash table, not a spatial grid"
   finding, not yet reconciled. See that page for the full picture.
 
-## What's not cracked
+## The per-field binary descriptor — CRACKED (a much later session), triple-validated against `eeu.ctr`'s already-known exact byte widths
 
-The exact binary encoding surrounding each field name (hand inspection
-suggests a `[type/flag][size][size][...]`-style per-field descriptor —
-e.g. `stamp`/`copyright`/`db_release`/`db_version`/`comp_version` all
-share an identical trailing byte pattern, consistent with 5 identically-
-shaped fixed 16-byte string fields — but a complete, general parser for
-arbitrary fields wasn't built this session).
+A still later session, while trying to crack [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s remaining 8 unresolved header bytes, went back to this
+"what's not cracked" paragraph and built the general parser that was
+flagged as a natural next step. **The per-field descriptor sits in the
+gap between one field's name and the NEXT field's name** (a trailing
+descriptor for the field just named, not a leading one for the field
+about to be named) and has the shape:
+
+```
+[2 bytes: a type tag — ff ff for most scalar/string leaf fields]
+[4 bytes LE: the field's real byte width]
+[4 bytes LE: the SAME width, repeated]
+[variable trailing bytes — a flag/sub-tag, or for bit-packed fields,
+ [bit_width][bit_offset][flag] instead of occupying a whole byte]
+```
+
+**Validated exactly, not just plausibly**, against `eeu.ctr`'s own
+already-fully-cracked, byte-exact layout (`country` block): the
+descriptor's repeated 4-byte value reads **1, 35, 3, 2, 1, 1** for
+`countryID`/`name`/`isoCode`/`iso2Code`/`speedUnit`/`drivingSide`
+respectively — an EXACT match to that file's own independently-
+validated real field widths (sequential index, 35-byte name, 3-byte
+ISO alpha-3, 2-byte alpha-2, 2 trailing zero bytes), with zero
+discrepancies across all 6 fields.
+
+**Bit-packed fields** (declared byte-width `0` in this encoding) carry
+their real size differently, via a `[bit_width][bit_offset]` trailer
+instead of occupying a whole byte. Applied to [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own `road`
+block, this exactly explains 2 previously-separate-looking groups:
+`cityID` (24 bits, offset 0) + `countryID` (8 bits, offset 24) pack
+perfectly into the 4-byte field declared as `cityAndCountryID`
+immediately before them; and `highway`/`preferred`/`explicate`/`ramp`
+(1 bit each, offsets 0–3) + `"name type"` (3 bits, offset 4) +
+`interchange` (1 bit, offset 7) pack perfectly — with ZERO bits
+wasted — into the single byte declared as `roadInfo`. See `eeu.rd`'s own
+page for the full, independently real-data-validated byte-level crack
+this unlocked (every one of its remaining 8 unresolved header bytes now
+accounted for).
+
+Not fully resolved: the descriptor's leading 2-byte tag varies (`ff ff`
+for most leaf fields, small sequential-looking values for wrapper/struct-
+level entries like `data`/`countryID`-as-record-marker) and its exact
+meaning wasn't pinned down; nor was a full explanation for cases where
+eeu.mod's declared width appears to exceed what a specific disc's real
+compact on-disk packing uses (treated as the schema's own generic/
+upper-bound declaration, not a contradiction).
 
 ## Reader code
 
-`research/mod_reader.py` — `extract_strings()`, `extract_blocks()`.
+`research/mod_reader.py` — `extract_strings()`, `extract_blocks()`,
+`decode_field_descriptors()` (the cracked per-field width/bit-offset
+parser described above).
