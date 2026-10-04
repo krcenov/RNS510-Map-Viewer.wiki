@@ -154,9 +154,18 @@ whatever `count` is actually counting.
 3. **`type`'s exact bit-level meaning** beyond the 0x80-vs-{0,1}
    discriminator (rare 129–255 outliers on the common-case side, and 2-7
    on a few confirmed anchors, aren't individually explained).
-4. **Whether an anchor's list is ordered by anything** — checked
-   alphabetical (no, only 16/100 sampled); distance/on-disk-order not
-   tested.
+4. ~~Whether an anchor's list is ordered by anything~~ — **CLOSED (a
+   still later session): comprehensively tested and refuted.** Beyond
+   the earlier alphabetical check (16/100, inconclusive), 5 more
+   orderings were tested on a real 60-anchor sample (`count≥3`):
+   distance from the anchor — 0/60; the list's own `eeu.rd` index,
+   ascending and descending — 0/60 each; compass bearing from the
+   anchor — 0/60; name length, ascending and descending — 0/60 each.
+   Every plausible simple ordering is cleanly refuted, not just
+   weakly — zero exact matches across all 6 hypotheses. The list order
+   is most likely a construction-time artifact (e.g. literal
+   authoring/insertion order during the disc build), not something
+   recoverable from the entries' own content.
 
 ## Reader code
 
