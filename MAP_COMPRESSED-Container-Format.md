@@ -1,10 +1,12 @@
 # MAP_COMPRESSED Container Format
 
 **Status: 🟡 Partially cracked** — the flat tile table is ✅ cracked and
-validated at scale; the geo-index prefix's real ARCHITECTURE is known
-(a genuine R-tree, confirmed via firmware disassembly) and ~42-46% of
-its individual records are byte-decoded and validated, but the full
-byte-level node/MBR layout is not reached.
+validated at scale; the geo-index prefix is now CRACKED at the
+structural level — a real, on-disk **k-d tree** (not the R-tree
+hypothesized earlier from a different firmware trail — see the
+reconciliation note below), via `DBAL.OUT` disassembly + decompilation,
+validated with hard numeric matches against real file bytes. One real
+field (the split coordinate's own numeric scale) remains open.
 
 The container used by `eeuz.mp0`, `.mg1`–`.mg4` (`files.cfg`
 compressionType `2`). See [Tile Geometry and Topology](Tile-Geometry-and-Topology)
@@ -20,44 +22,126 @@ padding after — directory data starts immediately at byte 80.
 
 Two sub-parts:
 
-### 1. Geo-index prefix — 🟡 architecture known, partially byte-cracked
+### 1. Geo-index prefix — 🟡 structure CRACKED (a real k-d tree), one field's scale still open
 
 Byte 80 → `table_start` (~87.7KB for `mg4`'s 6,110 tiles, ~14.4
-bytes/tile). Variable-length records starting with an ascending uint32
-counter, plus more fields; naive parsing becomes unreliable past the
-first ~10 records (small integers collide) — this is now explained,
-not just observed (below).
+bytes/tile).
 
-**The real ARCHITECTURE is confirmed, not guessed**: this is a genuine
-**R-tree** — real, mangled C++ symbols found directly in the
-firmware's own `FHDD6.FLI` via its symbol table (see
+**An earlier session found real evidence of an R-tree** — mangled C++
+symbols directly in the firmware's own `FHDD6.FLI` symbol table (see
 [Firmware Reversing](Firmware-Reversing)): `MDCacheTIRTree`,
 `findNode(MapRect)`, `enlargeMBR`, `splitNodeElements`,
-`intersectsRecursive`. This directly explains 2 properties already
-observed empirically: the region's variable-length per-tile records
-(real R-tree nodes hold a variable child count) and why a naive
-ascending-counter walk collides after only ~10-32 entries (multiple
-interleaved counters at different tree levels, not one flat sequence,
-is exactly what a real multi-level tree produces). The exact byte-
-level node/MBR layout was NOT reached — every nearby function in the
-disassemblable (<9MB) range turned out to be a thin wrapper (RPC
-proxy, mutex lock/unlock, sort helper) whose real work happens via a
-call into the same unreachable 9MB+ region already documented on the
-[Firmware Reversing](Firmware-Reversing) page — confirmed directly by
-resolving `getVisibleArea`'s own computed call targets, landing at
-~12.84MB with zero decodable code. This is now confirmed to be the
-SAME wall as the routing-graph one, not a separate, narrower problem.
+`intersectsRecursive` — but could never reach the actual node/MBR byte
+layout (every nearby function turned out to be a thin wrapper whose
+real work happens past `FHDD6.FLI`'s own 9MB+ disassembly wall).
 
-**Pivoted from "read the firmware code" (blocked) to "use the now-
-known R-tree architecture to make a smarter guess at the raw bytes,
-then validate at scale"** — found that a large fraction of the
-region's small-integer pairs are literally `(tile_id, tile_id + 1)`,
-i.e. leaf-level records reference tiles by the SAME numbering the flat
-directory table uses, not a separately-sorted spatial rank (a more
-exciting-looking rival hypothesis — a trailing field being a recursive
-child pointer to another record instance — was tested at scale on
-2,275 real records and REFUTED: 0.6% hit rate, indistinguishable from
-noise).
+**A later session cracked the ACTUAL on-disk structure of this exact
+region, via a completely different route — `DBAL.OUT` disassembly**
+(the same small, unlinked, no-disassembly-wall object file that
+cracked [`eeu.iof`](eeu-iof-Parallel-Road-Array)/[`eeu.rd`](eeu-rd-Road-Routing-Graph)),
+**and it's a k-d tree, not an R-tree.** `db_kd_search`, `kd_pdecend`/
+`kd_rdecend`, `db_page_kd_subtree`, and `db_upack_kd_top_node`/
+`db_upack_kd_sub_node` all decompile fully — unlike `eeu.rd`/`eeu.iof`'s
+own field extraction, these functions have NO external/black-box calls,
+so their real logic was traced instruction-by-instruction, not guessed.
+**These are very likely 2 genuinely different subsystems** — `MDCache`
+("Map Data Cache") plausibly names a higher-level, in-memory/UI-side
+spatial cache for live rendering, while `db_kd_search` is `DBAL`'s own
+low-level mechanism for resolving a query rectangle against the
+PARCELS actually stored in this specific file. Not reconciled further
+than that; both findings stand as real, from independent evidence.
+
+**The structure, each piece validated separately:**
+
+```
+byte 80 + [14-byte unidentified prefix] →
+28-byte mapHeader:
+    min_long, min_lat, max_long, max_lat   int32 LE each (16 bytes)
+    layer                                   uint16 LE
+    pcl_cnt                                 uint32 LE
+    kd_cnt                                  uint32 LE
+    kd_depth                                uint16 LE
+→ kd_cnt × 13-byte interleaved node records:
+    edge        int32 LE   -- the real split coordinate (see below)
+    lo_index    int32 LE   -- dual-purpose, see below
+    hi_index    int32 LE   -- dual-purpose, see below
+    kd_info     1 byte     -- 7 packed flag bits, see below
+```
+
+- **`mapHeader`'s own position** was found empirically (no known fixed-
+  offset formula yet) by scanning for the first `pcl_cnt`-shaped value
+  that EXACTLY matches `read_directory(path)["num_tiles"]` — on `mg4`:
+  found at relative offset 14, `pcl_cnt` = **6,110**, an exact match to
+  the file's own independently-known real tile count. `kd_cnt` = 6,744,
+  `kd_depth` = 22.
+- **The total region size is independently validated a 2nd way**:
+  `28 (mapHeader) + kd_cnt × 13` predicts the node array's end to
+  within **4 bytes out of 87,718** (99.995%) against `table_start`
+  (already established independently, from the flat tile table below)
+  — 2 unrelated numeric signals landing almost exactly, not a
+  coincidence.
+- **`kd_info`'s 7 real bits**, traced directly from `kd_pdecend`'s own
+  branch logic: `cut`(0), `lo_is_subtree`(1), `lo_empty`(2), `lo_leaf`(3),
+  [unused(4)], `hi_is_subtree`(5), `hi_empty`(6), `hi_leaf`(7) — matches
+  [`eeu.mod`](eeu-mod-Database-Schema)'s own declared bit offsets for
+  the 4 it separately names (2, 3, 6, 7) exactly; bits 1 and 5 aren't
+  named in `eeu.mod`'s schema but are real, confirmed by the code.
+- **`lo_index`/`hi_index` are dual-purpose**, confirmed by tracing both
+  branches: when neither the corresponding `_leaf` nor `_subtree` flag
+  is set, the FULL 32-bit value is a plain recursive index into the
+  SAME node array (empirically: `hi_index` lands in `[0, kd_cnt)` 100%
+  of the time). When the `_is_subtree` flag is set instead, only the
+  LOW BYTE is used — as a cache-slot id passed into
+  `db_page_kd_subtree`, whose own decompiled code is a real LRU
+  subtree cache (`oslib_MutexGet(&s_KdCache_Lock)`, `find_oldest_
+  subtree`, a fixed-size slot table) — i.e. most of the tree lives on
+  disk as separate, lazily-loaded SUBTREES, not one flat array; this
+  file's own node array (`kd_cnt`=6,744 entries) is just the TOP level.
+- **`edge` is confirmed to be the real split coordinate** by tracing
+  exactly where it's used: during descent, `kd_pdecend` copies the
+  CURRENT query rectangle into both a "lo" and "hi" candidate
+  rectangle, then — depending on `cut` (which axis) — overwrites ONE
+  shared boundary field of each with `edge` (the hi rectangle's lower
+  bound becomes `edge+1`; the lo rectangle's upper bound becomes
+  `edge`) — textbook k-d tree splitting. **Its own numeric SCALE is
+  NOT yet resolved**: real `edge` values do NOT fall inside
+  `mapHeader`'s own `[min_long,max_long]`/`[min_lat,max_lat]` range
+  (tested at 0%, even restricted to pure-internal, non-leaf/non-
+  subtree nodes) — so splits are not stored as plain `/100000`-degree
+  integers the way every other coordinate on this disc is. Most of
+  `edge`'s own 4 bytes are 0 in practice (2 of them always-zero across
+  the full `mg4` node array), with the real content concentrated in 1-2
+  bytes — consistent with a small, QUANTIZED/normalized grid coordinate
+  rather than a raw geographic one, but the exact scale/origin wasn't
+  pinned down this session.
+
+**Open**: the 14-byte prefix before `mapHeader` (unidentified), and
+`edge`'s real numeric scale — the one piece standing between this and
+a genuinely fast, firmware-accurate tile lookup (walk the real tree
+instead of `build_geo_index()`'s brute-force full-file decompression).
+
+**This is what you'd need to look up "which tile covers lat/lon X,Y"
+from the file's own index, or to register a brand-new tile where none
+exists yet, without decompressing anything.** In the meantime,
+`build_geo_index()`/`build_bbox_index()` (below) provide practical,
+validated workarounds built from already-decodable tile content.
+
+**Reader code for the above**: `research/map_compressed_reader.py`'s
+`read_kd_geo_index()` — parses and returns the full mapHeader + node
+array, validated against the real ISO.
+
+#### A separate, earlier finding in the same region — `scan_native_geo_hints()`, still real and still useful
+
+Before the k-d tree structure above was understood, a still-earlier
+session found that a large fraction of this region's small-integer
+pairs are literally `(tile_id, tile_id + 1)` — i.e. some records
+reference tiles by the SAME numbering the flat directory table uses (a
+rival "recursive child pointer" hypothesis was tested at scale on 2,275
+real records and REFUTED: 0.6% hit rate, noise). This is NOT
+superseded by the k-d tree finding above — it's a different, real
+signal in the same byte range, not yet reconciled with the node
+records (possibly part of the leaf-level payload the `lo_leaf`/
+`hi_leaf`-flagged entries point at, not yet traced that far).
 
 `scan_native_geo_hints()` (`research/map_compressed_reader.py`) scans
 for `[coord][n][n+1]` triples on this finding, with NO tile
@@ -85,8 +169,7 @@ confirms `tile_id` file order isn't a clean spatial order). **Still
 open, no hypothesis queued**: why a tile's record picks `lon_max` vs.
 `lat_max` (no discriminating rule found), and what the ~40% of non-
 matching candidates actually are (plausibly scan false positives, not
-confirmed). A future session needs a genuinely new idea here, not more
-trial-and-error.
+confirmed).
 
 **Wired into the map viewer's live tile-selection path, then
 REVERTED the same session — a real, measured performance regression,
@@ -104,12 +187,6 @@ natural next step, if revisited, is a fast first-pass hint layer with
 a properly 2D-correlated containment test (not 2 independent 1D
 tests), falling back to full decompression only where that doesn't
 resolve.
-
-**This is what you'd need to look up "which tile covers lat/lon X,Y"
-from the file's own index, or to register a brand-new tile where none
-exists yet, without decompressing anything.** In the meantime,
-`build_geo_index()`/`build_bbox_index()` (below) provide practical,
-validated workarounds built from already-decodable tile content.
 
 ### 2. Flat offset/length table — ✅ cracked, validated at scale
 
@@ -206,4 +283,5 @@ corruption — `declen`/content match is unaffected) — don't rely on
 `research/map_compressed_reader.py` — `find_tiles()`, `find_first_tile()`,
 `read_directory()`, `decompress_tile()`, `pack_table_entry()`,
 `build_geo_index()`, `find_tile_for_coord()`, `build_bbox_index()`,
-`find_tile_for_coord_bbox()`, `scan_native_geo_hints()`.
+`find_tile_for_coord_bbox()`, `scan_native_geo_hints()`,
+`read_kd_geo_index()` (the real k-d tree parser above).
