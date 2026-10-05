@@ -22,7 +22,7 @@ padding after — directory data starts immediately at byte 80.
 
 Two sub-parts:
 
-### 1. Geo-index prefix — 🟡 structure CRACKED (a real k-d tree), one field's scale still open
+### 1. Geo-index prefix — 🟡 structure CRACKED (a real k-d tree), `edge`'s scale is a proven hard wall
 
 Byte 80 → `table_start` (~87.7KB for `mg4`'s 6,110 tiles, ~14.4
 bytes/tile).
@@ -115,10 +115,74 @@ byte 80 + [14-byte unidentified prefix] →
   rather than a raw geographic one, but the exact scale/origin wasn't
   pinned down this session.
 
-**Open**: the 14-byte prefix before `mapHeader` (unidentified), and
-`edge`'s real numeric scale — the one piece standing between this and
-a genuinely fast, firmware-accurate tile lookup (walk the real tree
-instead of `build_geo_index()`'s brute-force full-file decompression).
+**The real query architecture, traced to its entry point** —
+`map_search__FPC6DBRectPFPC6DBRectUl_iRi` calls
+`db_kd_search(direction, map_type, mapdirID, query_rect, 0, 0,
+pcl_sect_cover, pcl_found, ...)`:
+- `pcl_sect_cover__FPC6DBRectPCcT1` is the intersection-test callback
+  `kd_pdecend`/`kd_rdecend` call at each node — decompiled in full, and
+  it's a pure, textbook axis-aligned rectangle overlap test on raw
+  `int32`s (`DBRect = {min_axis0, min_axis1, max_axis0, max_axis1}`,
+  compared via plain signed-int arithmetic). **No embedded scale
+  conversion of any kind** — confirms the query rect and `edge` are
+  required to already share the same raw unit; whatever that unit is,
+  it's shared across the whole structure, not converted per-call.
+- `pcl_found__FPC6DBRectiPcP6DBRectiPCc` (the leaf-match callback) does
+  NOT return a raw leaf index directly — it calls
+  `db_vid_set_mappcl_id__FRUlUsUl(..., mapdirID, leaf_index)` to turn it
+  into a real VID first. A raw `lo_index`/`hi_index` value, even once
+  correctly decoded, is one more conversion away from a usable tile id.
+- `db_pclcov_V005` calls `map_search`, but has NO caller anywhere
+  inside `DBAL.OUT` — the real lon/lat → `DBRect` conversion (the thing
+  that would pin down `edge`'s unit directly, by comparison) lives in
+  `FHDD6.FLI`, behind that file's already-documented 9MB+ disassembly
+  wall. A related function, `setup_db_search_rect__FP14SegCoverStruct`,
+  builds a padded query rect with a FIXED half-width of `0xabe`=2750
+  (one axis) / `0x73a`=1850 (the other) around a `SegCoverStruct`'s own
+  center — whose ratio (≈1.486) is physically consistent with a
+  cos(latitude)-corrected real-world buffer at a plausible ~47.7°
+  latitude for this dataset, suggestive but not sufficient on its own
+  to pin the scale (the `SegCoverStruct` input rect these half-widths
+  get added to has no traceable origin within `DBAL.OUT` either).
+
+**`edge`'s scale is now a confirmed, proven hard wall — the same class
+already documented for [`eeu.rd`](eeu-rd-Road-Routing-Graph)/
+[`eeu.iof`](eeu-iof-Parallel-Road-Array), not an open tracing gap.**
+`db_upack_kd_sub_node`/`db_upack_kd_top_node`/`db_upack_kd_sub_info`/
+`db_upack_kd_top_info` — the functions that actually turn on-disk bytes
+into the `edge`/`lo_index`/`hi_index`/`kd_info` values used above — all
+decompile to the exact same opaque pattern as `eeu.rd`/`eeu.iof`'s own
+field extraction (and `db_upack_map_dir`, `mapHeader`'s own unpacker):
+a call through `mapView_o`/`getDataItem__C7DBFViewPCc` into a vtable at
+fixed byte offsets (`+0x134`, `+0x154`, `+0x15c`, `+0x174`) on an opaque
+"field accessor" object — i.e. a generic, schema-driven reader whose
+real per-field bit width/position is data DBAL.OUT does not contain.
+This was re-confirmed empirically this session: assuming the 3×int32 +
+1-byte interleaved 13-byte layout above (which independently matches
+the region's total byte budget to within 4 bytes, strong evidence the
+13-byte STRIDE itself is right) and walking the tree from node 0,
+`hi_index`'s field decodes correctly (100% of plain references land in
+`[0, kd_cnt)`, 96%+ of leaf references land in `[0, pcl_cnt)` — matches
+`hi_leaf` AND `lo_leaf` equally well when only one side of a node is
+"plain" at a time), but the SECOND field needed whenever BOTH sides of
+a node are simultaneously plain (6.3% of nodes, 427/6,744) does not
+resolve under any tested byte layout: every interleaved field order,
+every fully-separated struct-of-arrays split, every byte-level shift,
+and both endiannesses were tried and scored by whether the resulting
+parent→child references reconstruct ONE connected tree from node 0 —
+none do (best case: 5,607 disconnected fragments, largest only 102
+nodes, out of 6,744 total). Node 0 itself only reaches 1 other node
+under the best-supported layout, meaning either it isn't really the
+traversal root (a "top" vs "sub" tree distinction — see `lo_index`/
+`hi_index` dual-purpose note above — may mean the real bulk of the
+tree isn't reachable from this file's own top-level array at all
+without correctly paging in subtrees, which requires the same unknown
+schema to locate), or the second field is bit-packed/non-byte-aligned
+in a way brute-force byte-layout search can't discover blind. Further
+progress needs either the external schema descriptor itself (wherever
+it's stored — not investigated) or a working subtree-paging
+implementation, not more guessing at DBAL.OUT's own code, which has
+been read in full on this question.
 
 **This is what you'd need to look up "which tile covers lat/lon X,Y"
 from the file's own index, or to register a brand-new tile where none
