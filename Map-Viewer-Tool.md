@@ -499,6 +499,43 @@ against the reference ISO: a full `MapData.load()` dropped from
 **37.76s to 6.89s** on a second run; a single layer's `geo_index` alone
 dropped from 1.30s to **0.010s (130x)** once cached.
 
+## The "2 real gaps" above turned out to be a 4-byte reader bug — the k-d tree is now the primary bbox source
+
+A still later session resolved both gaps the previous section declined
+to risk: cross-referencing `eeu.mod`'s own schema (the disc's real data
+dictionary, see [eeu.mod](eeu-mod-Database-Schema)) found a 4-byte
+`maxPclId` field sitting between `mapHeader` and the k-d tree's own
+node array that the existing reader had never skipped — a plain
+off-by-4-bytes bug, not an external-schema wall, even though it
+produced symptoms (disconnected nodes, implausible `edge` values) that
+looked exactly like one. Fixing it makes a full tree traversal reach
+100% of nodes and leaves on every layer tested, and `edge` turns out to
+use the SAME `/100000`-degree convention as every other coordinate on
+this disc — see [MAP_COMPRESSED Container Format](MAP_COMPRESSED-Container-Format)'s
+"Geo-index prefix" section for the full validation numbers (median
+~0.003-0.013° agreement against independently-decompressed content
+boxes, a real point-lookup matching 200/200 self-consistency checks).
+
+`MapData._build_layer_bbox_index()` now tries `mcr.
+build_kdtree_bbox_index()` FIRST — a single structural tree traversal
+with NO tile decompression at all — falling back to the previous
+section's `build_bbox_index_cached()` only if the k-d tree can't be
+parsed for that layer (e.g. `eeuz.fea`, a different table format
+entirely) or comes back empty. **Verified end-to-end** against the
+reference ISO: `load_bbox_indexes()` (all 4 `FAST_LAYERS`) now takes
+**~2.1s total** with **100% tile coverage on every layer** (`mg4`
+6,110/6,110, `mg3` 16,503/16,503, `mg2` 34,209/34,209, `mg1`
+63,996/63,996 — previously 5,935-63,970, content-decode-dependent), and
+the full test suite (`test_map_viewer.py`) run end-to-end against both
+the old and new code produces identical results up through the point
+where an unrelated, pre-existing test failure (a canvas-pixel ground-
+truth check, confirmed present on the unmodified baseline too — not a
+regression from this change) halts the script in both cases. `mp0` (the
+heaviest layer, 194,705 tiles) also goes through the new path as part
+of `load_heavy_layer()`'s own bbox-index step, reaching 194,705/194,705
+(was 194,650/194,705) in under a second (previously up to several
+minutes).
+
 ## Confirmed highways now render in their own color, using eeu.rd's newly-cracked `highway` bit
 
 The connected-roads overlay previously colored every named road edge the

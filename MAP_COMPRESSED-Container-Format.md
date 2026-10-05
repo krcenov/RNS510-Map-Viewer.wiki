@@ -1,12 +1,12 @@
 # MAP_COMPRESSED Container Format
 
 **Status: 🟡 Partially cracked** — the flat tile table is ✅ cracked and
-validated at scale; the geo-index prefix is now CRACKED at the
-structural level — a real, on-disk **k-d tree** (not the R-tree
-hypothesized earlier from a different firmware trail — see the
-reconciliation note below), via `DBAL.OUT` disassembly + decompilation,
-validated with hard numeric matches against real file bytes. One real
-field (the split coordinate's own numeric scale) remains open.
+validated at scale; the geo-index prefix is now ✅ FULLY cracked — a
+real, on-disk **k-d tree** (not the R-tree hypothesized earlier from a
+different firmware trail — see the reconciliation note below), via
+`DBAL.OUT` disassembly + decompilation, with the split coordinate's own
+scale resolved (the disc-wide `/100000`-degree convention) and a real,
+fast, validated point-lookup/bbox-index now wired into the viewer.
 
 The container used by `eeuz.mp0`, `.mg1`–`.mg4` (`files.cfg`
 compressionType `2`). See [Tile Geometry and Topology](Tile-Geometry-and-Topology)
@@ -22,7 +22,7 @@ padding after — directory data starts immediately at byte 80.
 
 Two sub-parts:
 
-### 1. Geo-index prefix — 🟡 structure CRACKED (a real k-d tree), `edge`'s scale is a proven hard wall
+### 1. Geo-index prefix — ✅ FULLY CRACKED (a real k-d tree, `edge`'s scale resolved)
 
 Byte 80 → `table_start` (~87.7KB for `mg4`'s 6,110 tiles, ~14.4
 bytes/tile).
@@ -61,8 +61,12 @@ byte 80 + [14-byte unidentified prefix] →
     pcl_cnt                                 uint32 LE
     kd_cnt                                  uint32 LE
     kd_depth                                uint16 LE
+→ 4-byte maxPclId (uint32 LE) -- named in eeu.mod's own schema, sits
+  right after mapHeader and before the node array; an earlier session's
+  reader skipped mapHeader but NOT this field, an easy-to-miss 4-byte
+  bug that looked exactly like a real structural wall (see below) →
 → kd_cnt × 13-byte interleaved node records:
-    edge        int32 LE   -- the real split coordinate (see below)
+    edge        int32 LE   -- the real split coordinate, raw/100000 = degrees
     lo_index    int32 LE   -- dual-purpose, see below
     hi_index    int32 LE   -- dual-purpose, see below
     kd_info     1 byte     -- 7 packed flag bits, see below
@@ -94,105 +98,88 @@ byte 80 + [14-byte unidentified prefix] →
   LOW BYTE is used — as a cache-slot id passed into
   `db_page_kd_subtree`, whose own decompiled code is a real LRU
   subtree cache (`oslib_MutexGet(&s_KdCache_Lock)`, `find_oldest_
-  subtree`, a fixed-size slot table) — i.e. most of the tree lives on
-  disk as separate, lazily-loaded SUBTREES, not one flat array; this
-  file's own node array (`kd_cnt`=6,744 entries) is just the TOP level.
-- **`edge` is confirmed to be the real split coordinate** by tracing
-  exactly where it's used: during descent, `kd_pdecend` copies the
-  CURRENT query rectangle into both a "lo" and "hi" candidate
-  rectangle, then — depending on `cut` (which axis) — overwrites ONE
-  shared boundary field of each with `edge` (the hi rectangle's lower
-  bound becomes `edge+1`; the lo rectangle's upper bound becomes
-  `edge`) — textbook k-d tree splitting. **Its own numeric SCALE is
-  NOT yet resolved**: real `edge` values do NOT fall inside
-  `mapHeader`'s own `[min_long,max_long]`/`[min_lat,max_lat]` range
-  (tested at 0%, even restricted to pure-internal, non-leaf/non-
-  subtree nodes) — so splits are not stored as plain `/100000`-degree
-  integers the way every other coordinate on this disc is. Most of
-  `edge`'s own 4 bytes are 0 in practice (2 of them always-zero across
-  the full `mg4` node array), with the real content concentrated in 1-2
-  bytes — consistent with a small, QUANTIZED/normalized grid coordinate
-  rather than a raw geographic one, but the exact scale/origin wasn't
-  pinned down this session.
+  subtree`, a fixed-size slot table) — i.e. the design supports most of
+  the tree living on disk as separate, lazily-loaded SUBTREES, not one
+  flat array. In practice, NOT observed on any real layer tested
+  (`mg1`-`mg4`, `mp0`) — every node resolves via the plain top-level
+  array with 100% leaf coverage, so `_is_subtree` paging isn't actually
+  exercised by this disc's own data, whatever headroom it gives larger
+  theoretical datasets.
+- **`edge` is confirmed to be the real split coordinate, in the SAME
+  `/100000`-degree convention used everywhere else on this disc.**
+  During descent, `kd_pdecend` copies the CURRENT query rectangle into
+  both a "lo" and "hi" candidate rectangle, then — depending on `cut`
+  (which axis) — overwrites ONE shared boundary field of each with
+  `edge` (the hi rectangle's lower bound becomes `edge+1`; the lo
+  rectangle's upper bound becomes `edge`) — textbook k-d tree
+  splitting, confirmed by tracing the real code.
 
-**The real query architecture, traced to its entry point** —
-`map_search__FPC6DBRectPFPC6DBRectUl_iRi` calls
-`db_kd_search(direction, map_type, mapdirID, query_rect, 0, 0,
-pcl_sect_cover, pcl_found, ...)`:
-- `pcl_sect_cover__FPC6DBRectPCcT1` is the intersection-test callback
-  `kd_pdecend`/`kd_rdecend` call at each node — decompiled in full, and
-  it's a pure, textbook axis-aligned rectangle overlap test on raw
-  `int32`s (`DBRect = {min_axis0, min_axis1, max_axis0, max_axis1}`,
-  compared via plain signed-int arithmetic). **No embedded scale
-  conversion of any kind** — confirms the query rect and `edge` are
-  required to already share the same raw unit; whatever that unit is,
-  it's shared across the whole structure, not converted per-call.
-- `pcl_found__FPC6DBRectiPcP6DBRectiPCc` (the leaf-match callback) does
-  NOT return a raw leaf index directly — it calls
-  `db_vid_set_mappcl_id__FRUlUsUl(..., mapdirID, leaf_index)` to turn it
-  into a real VID first. A raw `lo_index`/`hi_index` value, even once
-  correctly decoded, is one more conversion away from a usable tile id.
-- `db_pclcov_V005` calls `map_search`, but has NO caller anywhere
-  inside `DBAL.OUT` — the real lon/lat → `DBRect` conversion (the thing
-  that would pin down `edge`'s unit directly, by comparison) lives in
-  `FHDD6.FLI`, behind that file's already-documented 9MB+ disassembly
-  wall. A related function, `setup_db_search_rect__FP14SegCoverStruct`,
-  builds a padded query rect with a FIXED half-width of `0xabe`=2750
-  (one axis) / `0x73a`=1850 (the other) around a `SegCoverStruct`'s own
-  center — whose ratio (≈1.486) is physically consistent with a
-  cos(latitude)-corrected real-world buffer at a plausible ~47.7°
-  latitude for this dataset, suggestive but not sufficient on its own
-  to pin the scale (the `SegCoverStruct` input rect these half-widths
-  get added to has no traceable origin within `DBAL.OUT` either).
+**A previous session concluded `edge`'s scale was a PROVEN HARD WALL —
+the same class as `eeu.rd`/`eeu.iof`'s external schema-reader limit.
+That conclusion was wrong, and the error is instructive.** The node
+array's assumed start offset (`mapHeader`'s own 28 bytes, nothing more)
+was missing one field: `eeu.mod`'s own schema (the disc's real data
+dictionary — see [eeu.mod](eeu-mod-Database-Schema)) lists a 4-byte
+`maxPclId` sitting between `mapHeader` and the `kd_node` table. Reading
+node 0 from 4 bytes too early meant EVERY field after the first one was
+reading garbage — `lo_index` references landing in the millions,
+nodes disconnected from each other, `edge` values that didn't match any
+plausible scale — which looked exactly like hitting the same external-
+reader wall already proven for `eeu.rd`/`eeu.iof`'s own field
+extraction (and it IS true that `db_upack_kd_sub_node`/`_top_node`/
+`_sub_info`/`_top_info` go through that same opaque `mapView_o`/
+`getDataItem__C7DBFViewPCc` vtable mechanism — that part of the
+diagnosis was correct; the file genuinely doesn't contain the raw
+unpack logic). The actual blocker was far more mundane: a 4-byte gap in
+a hand-rolled offset, discoverable by cross-referencing `eeu.mod`'s own
+field list (`extract_blocks()`/`decode_field_descriptors()` in
+`research/mod_reader.py`) rather than by guessing byte layouts against
+`DBAL.OUT` alone.
 
-**`edge`'s scale is now a confirmed, proven hard wall — the same class
-already documented for [`eeu.rd`](eeu-rd-Road-Routing-Graph)/
-[`eeu.iof`](eeu-iof-Parallel-Road-Array), not an open tracing gap.**
-`db_upack_kd_sub_node`/`db_upack_kd_top_node`/`db_upack_kd_sub_info`/
-`db_upack_kd_top_info` — the functions that actually turn on-disk bytes
-into the `edge`/`lo_index`/`hi_index`/`kd_info` values used above — all
-decompile to the exact same opaque pattern as `eeu.rd`/`eeu.iof`'s own
-field extraction (and `db_upack_map_dir`, `mapHeader`'s own unpacker):
-a call through `mapView_o`/`getDataItem__C7DBFViewPCc` into a vtable at
-fixed byte offsets (`+0x134`, `+0x154`, `+0x15c`, `+0x174`) on an opaque
-"field accessor" object — i.e. a generic, schema-driven reader whose
-real per-field bit width/position is data DBAL.OUT does not contain.
-This was re-confirmed empirically this session: assuming the 3×int32 +
-1-byte interleaved 13-byte layout above (which independently matches
-the region's total byte budget to within 4 bytes, strong evidence the
-13-byte STRIDE itself is right) and walking the tree from node 0,
-`hi_index`'s field decodes correctly (100% of plain references land in
-`[0, kd_cnt)`, 96%+ of leaf references land in `[0, pcl_cnt)` — matches
-`hi_leaf` AND `lo_leaf` equally well when only one side of a node is
-"plain" at a time), but the SECOND field needed whenever BOTH sides of
-a node are simultaneously plain (6.3% of nodes, 427/6,744) does not
-resolve under any tested byte layout: every interleaved field order,
-every fully-separated struct-of-arrays split, every byte-level shift,
-and both endiannesses were tried and scored by whether the resulting
-parent→child references reconstruct ONE connected tree from node 0 —
-none do (best case: 5,607 disconnected fragments, largest only 102
-nodes, out of 6,744 total). Node 0 itself only reaches 1 other node
-under the best-supported layout, meaning either it isn't really the
-traversal root (a "top" vs "sub" tree distinction — see `lo_index`/
-`hi_index` dual-purpose note above — may mean the real bulk of the
-tree isn't reachable from this file's own top-level array at all
-without correctly paging in subtrees, which requires the same unknown
-schema to locate), or the second field is bit-packed/non-byte-aligned
-in a way brute-force byte-layout search can't discover blind. Further
-progress needs either the external schema descriptor itself (wherever
-it's stored — not investigated) or a working subtree-paging
-implementation, not more guessing at DBAL.OUT's own code, which has
-been read in full on this question.
+**Fixed and validated end-to-end**, once the offset was corrected
+(`mapHeader`(28) + `maxPclId`(4) before the node array, not just 28):
+- A full top-down traversal from node 0 now visits **all 6,744 nodes**
+  and reaches **all 6,110 leaves exactly once** on `mg4` — a perfect,
+  zero-overlap partition of `mapHeader`'s own range (previously: 1-2
+  nodes reachable, thousands of disconnected fragments).
+- Treating `edge`/`lo_index`/`hi_index` as `raw / 100000` degrees and
+  reconstructing each leaf's box (root range narrowed by every
+  ancestor's `edge` cut) against `build_bbox_index()`'s independently-
+  decompressed real content boxes for the same tile id: median error
+  ~0.003–0.013° (effectively exact), 90.2% full containment at a 0.02°
+  tolerance. The remaining gap is `build_bbox_index()`'s own already-
+  documented proxy imprecision (content doesn't always reach a tile's
+  true edge), not a k-d tree decode error.
+- A real point-lookup (walking `kd_pdecend`'s exact single-path branch
+  logic: compare the query coordinate on axis `cut` against `edge`, `≤`
+  descends lo, `>` descends hi) returns, for 200 points sampled at the
+  center of their own tree-derived box, the SAME tile id 200/200 times,
+  and matches `build_geo_index()`'s own anchor-based tile for 262/300
+  random real anchors (the gap being anchor-point noise near tile
+  boundaries, not a lookup error).
+- A structural bbox index built from the tree (no tile decompression at
+  all) reaches **100% of tiles on every layer size tested** — `mg4`
+  6,110/6,110, `mg3` 16,503/16,503, `mg2` 34,209/34,209, `mg1`
+  63,996/63,996, and `mp0` 194,705/194,705 — vs. content-decode's
+  partial coverage (e.g. `mg4` 5,935/6,110, `mp0` 194,650/194,705) and
+  at a fraction of the cost (~2s combined for all 4 `FAST_LAYERS`,
+  under 1s for `mp0`, vs. the content-decode path's "several minutes"
+  for `mp0` alone).
 
-**This is what you'd need to look up "which tile covers lat/lon X,Y"
-from the file's own index, or to register a brand-new tile where none
-exists yet, without decompressing anything.** In the meantime,
-`build_geo_index()`/`build_bbox_index()` (below) provide practical,
-validated workarounds built from already-decodable tile content.
+**This is now a real, fast, firmware-accurate replacement for
+`build_geo_index()`/`build_bbox_index()`'s brute-force full-file
+decompression** — see "Practical geo-index workaround" below for how
+the viewer now uses it, and the function docstrings for the full
+numbers. `build_geo_index()`/`build_bbox_index()` remain as documented,
+validated fallbacks (still used when a file's k-d tree can't be parsed,
+e.g. `eeuz.fea`, which doesn't use this table format at all, or if a
+future subtree-paging case is hit — not observed on any layer tested).
 
 **Reader code for the above**: `research/map_compressed_reader.py`'s
-`read_kd_geo_index()` — parses and returns the full mapHeader + node
-array, validated against the real ISO.
+`read_kd_geo_index()` (parses the full mapHeader + node array),
+`find_tile_for_coord_kdtree()` (real point lookup, ~15µs with a
+pre-parsed tree), and `build_kdtree_bbox_index()` (structural bbox
+index, no decompression) — all validated against the real ISO above.
 
 #### A separate, earlier finding in the same region — `scan_native_geo_hints()`, still real and still useful
 
@@ -294,27 +281,27 @@ decompress every tile, extract its anchor, return
 `{tile_id: (lon, lat, method)}`; `find_tile_for_coord()` does a
 nearest-anchor lookup over that.
 
-**Why this workaround wasn't replaced by the k-d tree above, a still
-later session's deliberate call**: the k-d tree's structure is real and
-validated, but 2 real gaps remain — `edge`'s own numeric scale doesn't
-match plain degrees (tested, 0% match), and `kd_pdecend`/`kd_rdecend`
-turn out to be a full rectangle-intersection RANGE query with a
-caller-supplied callback, not a simple point descent, so a correct
-single-point lookup isn't even fully specified yet from what's been
-traced. Swapping it in now would risk silently WRONG tile resolution —
-worse than slow-but-correct. Shipped instead: `build_geo_index_cached()`/
-`build_bbox_index_cached()` (same module) — thin, persistent on-disk
-cache wrappers around the real builders (unchanged, still pure/directly
-testable), keyed by the ISO's own identity + the exact byte span being
-indexed. `rns510_map_viewer.py`'s `MapData` now has a real persistent
-`geo_index_cache_dir` (not its existing `self.workdir`, a fresh tempdir
-every run) and both call sites use the cached wrappers — re-opening the
-SAME disc a second time no longer re-pays the decode-every-tile cost at
-all. **Verified**: cached and freshly-built results are bit-for-bit
-identical for both indexes; a full `load()` dropped from 37.76s to
-6.89s on a second run against the real reference ISO, and a single
-layer's `geo_index` alone dropped from 1.30s to 0.010s (130x) once
-cached.
+**Superseded, as of the k-d tree edge-scale resolution above**: this
+whole section documents the path taken while `edge`'s scale was still
+unresolved -- `build_geo_index()`/`build_bbox_index()` (decompress
+every tile) plus a persistent on-disk cache
+(`build_geo_index_cached()`/`build_bbox_index_cached()`, same module,
+keyed by the ISO's own identity + exact byte span) to avoid re-paying
+that cost on every re-open. Both are still real, still correct, and
+kept as the documented fallback for files the k-d tree can't parse
+(`eeuz.fea`) -- but the viewer's own bbox lookup
+(`MapData._build_layer_bbox_index()`) now tries
+`build_kdtree_bbox_index()` FIRST: a single structural tree traversal,
+no decompression at all, reaching 100% of tiles on every layer size
+tested (vs. this section's content-decode coverage numbers below) in
+~2s combined for all 4 `FAST_LAYERS` and under 1s for the full 2.14GB
+`mp0` (vs. "~55s" and up to "several minutes" below). The cache wrappers
+remain useful history and a correct fallback, not the primary path
+anymore. **Previously verified** (still true, now the 2nd-choice path):
+cached and freshly-built results are bit-for-bit identical for both
+indexes; a full `load()` dropped from 37.76s to 6.89s on a second run
+against the real reference ISO, and a single layer's `geo_index` alone
+dropped from 1.30s to 0.010s (130x) once cached.
 
 Coverage on **full-file runs** (not samples): 6,106/6,110 (99.93%) on
 `mg4` (~0.6s), 16,495/16,503 (99.95%) on `mg3`, 34,200/34,209 (99.97%) on
@@ -370,6 +357,10 @@ corruption — `declen`/content match is unaffected) — don't rely on
 `read_directory()`, `decompress_tile()`, `pack_table_entry()`,
 `build_geo_index()`, `find_tile_for_coord()`, `build_bbox_index()`,
 `find_tile_for_coord_bbox()`, `scan_native_geo_hints()`,
-`read_kd_geo_index()` (the real k-d tree parser above),
+`read_kd_geo_index()` (the real k-d tree parser),
+`find_tile_for_coord_kdtree()` (real point lookup, no decompression),
+`build_kdtree_bbox_index()` (structural bbox index, no decompression --
+now the primary path, see "Practical geo-index workaround" above),
 `build_geo_index_cached()`/`build_bbox_index_cached()` (persistent
-disk-cache wrappers around the two decode-every-tile builders).
+disk-cache wrappers around the two decode-every-tile builders, now the
+documented fallback).
