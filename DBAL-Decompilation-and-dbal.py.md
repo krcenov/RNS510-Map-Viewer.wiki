@@ -88,17 +88,54 @@ now established beyond doubt: the code for ALL of it is real and
 present in `DBAL.OUT`, nothing here is an external/missing-code wall,
 and the method (vtable symbol → `.rela.text`/`.rela.data` relocations
 in its byte range → real function name) is proven and repeatable.
-**Not yet done**: mapping each field name (in `eeu.rd`/`eeu.iof`/the
-k-d tree/etc.) to its concrete `DBF*` class — likely readable from
-`eeu.mod`'s own still-only-partially-decoded per-field descriptor
-bytes (`research/mod_reader.py`'s `decode_field_descriptors()` already
-extracts `byte_width`/`bit_width`/`bit_offset`; the remaining type-tag
-byte(s) in each field's `raw` gap — e.g. `edge`'s trailing `0x1a` vs.
-`hi_index`'s `0x02` vs. `pcl_cnt`'s `0x18` — are presumably exactly
-this class selector, not yet reverse-engineered). This project's own
-independent crack (`eeu.mod`'s binary field descriptors + real-data
-validation) remains the practical source of ground truth in the
-meantime — it's just no longer the *only possible* one.
+
+## Follow-up (same session): the field→class mapping question turned out to be moot
+
+Chased the "not yet done" item above — concretely resolved 2 real call
+sites end to end, picking the right `_vt$<ClassName>` by matching each
+call's own vtable-slot values against known candidates, not by
+assumption:
+
+- **`eeu.iof`'s `offset_data`** (`unpack_intersection_offset_rec`):
+  `offset_o_527` resolves (vtable offset `0x154`) to
+  `getValueUnsignedLong__C17DBFIntegerSpecial` — a plain cached 32-bit
+  value. `type_o_528`/`count_o_529` BOTH use vtable offset `0x164`, but
+  that offset means something different on each class's own vtable
+  (`DBFIntegerSpecial`'s own layout has `getValueLong` there;
+  `DBFBitComponent`'s has `getValueShort`, confirmed by dumping its
+  `_vt$15DBFBitComponent` relocations directly) — these 2 are
+  `DBFBitComponent`, matching `eeu.mod`'s own `countAndType` schema
+  EXACTLY: a single 2-byte field split into `count` (15 bits, offset 0)
+  + `type` (1 bit, offset 15) — i.e. `DBFBitComponent::getValueShort`
+  computing `(countAndType >> bit_offset) & ((1<<bit_width)-1)` for
+  each, cross-confirming this project's own earlier, independently-
+  reached `type`/`count` semantics (README/`eeu.iof`'s own page) from a
+  3rd, completely different angle.
+- **`eeu.rd`'s `roadInfo`**: `eeu.mod` names exactly 6 sub-fields —
+  `highway`(bit 0), `preferred`(1), `explicate`(2), `ramp`(3), `name
+  type`(bits 4-6, 3 bits wide), `interchange`(7) — an EXACT, bit-for-
+  bit match to this project's own already-shipped, independently-
+  derived `decode_roadinfo_byte()` layout (`research/dbal.py`). Same
+  `DBFBitComponent` mechanism.
+
+**The practical upshot: the "map every field to its DBF class" task
+isn't actually necessary for decoding values.** Scanned every one of
+`eeu.mod`'s ~1,600 field descriptors across all 36 known tables for
+anything that DOESN'T fit the 2 patterns `research/mod_reader.py`
+already extracts (`byte_width` N>0 = plain fixed-width int; `byte_width`
+0 + sane `bit_width`/`bit_offset` = a `DBFBitComponent`-style bit
+field) — zero anomalies found. Every real field on this disc is one of
+those 2 shapes; none exercise the generic codec's variable-length
+("varint") cases found in `setValPtr__17DBFIntegerSpecialPcT1b` above
+— real, present, and now fully understood code, just apparently unused
+by this particular disc's own schema. Concretely: `eeu.mod`'s existing,
+already-used `byte_width`/`bit_width`/`bit_offset` descriptors were
+ALREADY a complete, correct recipe for decoding any field on this disc
+— this session's `DBAL.OUT` work explains, at the real code level, WHY
+that's true (down to the exact shift/mask/sign-extension performed),
+rather than unlocking previously-inaccessible data. The one open
+question from the original "not yet done" (an explicit field→`DBF*`-
+class table) is answered: not needed, and dropped as a goal.
 
 ## `research/dbal.py` — a faithful Python port of what IS resolvable
 
