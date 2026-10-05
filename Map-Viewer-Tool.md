@@ -469,6 +469,36 @@ results from the reference disc (`core.MapProject.search("VIA")` and
 others) — real named streets now produce ~0.01-0.012° spans instead of
 the old flat 0.3° for every single one.
 
+## Opening the same disc twice no longer re-pays the slow "Building geo-index..." cost
+
+A still later session cracked the real on-disk structure behind the
+slow `build_geo_index()`/`build_bbox_index()` progress messages — a
+genuine k-d tree, found via `DBAL.OUT` disassembly (see
+[MAP_COMPRESSED Container Format](MAP_COMPRESSED-Container-Format)'s
+own "Geo-index prefix" section for the full crack) — but 2 real gaps
+(the split coordinate's own numeric scale, and `kd_pdecend`/
+`kd_rdecend` turning out to be a full rectangle-intersection range
+query rather than a simple point descent) meant swapping it in as the
+viewer's primary tile lookup right now would risk silently WRONG tile
+resolution. Not worth the risk for a speed win.
+
+Shipped instead: a real, safe fix for the actual user-visible
+complaint. `build_geo_index()`/`build_bbox_index()` are unchanged;
+`MapData` now has a persistent `geo_index_cache_dir` (next to the
+script, NOT `self.workdir`, which is a fresh tempdir every run) and
+both call sites go through new `build_geo_index_cached()`/
+`build_bbox_index_cached()` wrappers — a pickle cache keyed by the
+ISO's own identity (path + size + mtime) and the exact byte span being
+indexed, written atomically (tmp file + rename) so a killed process
+never leaves a corrupt cache entry. Re-opening the SAME disc a second
+time skips the decode-every-tile cost entirely.
+
+**Verified, not just implemented**: cached and freshly-built results
+are bit-for-bit identical for both indexes. Real measured numbers
+against the reference ISO: a full `MapData.load()` dropped from
+**37.76s to 6.89s** on a second run; a single layer's `geo_index` alone
+dropped from 1.30s to **0.010s (130x)** once cached.
+
 ## Confirmed highways now render in their own color, using eeu.rd's newly-cracked `highway` bit
 
 The connected-roads overlay previously colored every named road edge the

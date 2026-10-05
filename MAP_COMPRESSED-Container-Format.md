@@ -230,6 +230,28 @@ decompress every tile, extract its anchor, return
 `{tile_id: (lon, lat, method)}`; `find_tile_for_coord()` does a
 nearest-anchor lookup over that.
 
+**Why this workaround wasn't replaced by the k-d tree above, a still
+later session's deliberate call**: the k-d tree's structure is real and
+validated, but 2 real gaps remain — `edge`'s own numeric scale doesn't
+match plain degrees (tested, 0% match), and `kd_pdecend`/`kd_rdecend`
+turn out to be a full rectangle-intersection RANGE query with a
+caller-supplied callback, not a simple point descent, so a correct
+single-point lookup isn't even fully specified yet from what's been
+traced. Swapping it in now would risk silently WRONG tile resolution —
+worse than slow-but-correct. Shipped instead: `build_geo_index_cached()`/
+`build_bbox_index_cached()` (same module) — thin, persistent on-disk
+cache wrappers around the real builders (unchanged, still pure/directly
+testable), keyed by the ISO's own identity + the exact byte span being
+indexed. `rns510_map_viewer.py`'s `MapData` now has a real persistent
+`geo_index_cache_dir` (not its existing `self.workdir`, a fresh tempdir
+every run) and both call sites use the cached wrappers — re-opening the
+SAME disc a second time no longer re-pays the decode-every-tile cost at
+all. **Verified**: cached and freshly-built results are bit-for-bit
+identical for both indexes; a full `load()` dropped from 37.76s to
+6.89s on a second run against the real reference ISO, and a single
+layer's `geo_index` alone dropped from 1.30s to 0.010s (130x) once
+cached.
+
 Coverage on **full-file runs** (not samples): 6,106/6,110 (99.93%) on
 `mg4` (~0.6s), 16,495/16,503 (99.95%) on `mg3`, 34,200/34,209 (99.97%) on
 `mg2`, 63,970/63,996 (99.96%) on `mg1`, and **194,650/194,705 (99.97%) on
@@ -284,4 +306,6 @@ corruption — `declen`/content match is unaffected) — don't rely on
 `read_directory()`, `decompress_tile()`, `pack_table_entry()`,
 `build_geo_index()`, `find_tile_for_coord()`, `build_bbox_index()`,
 `find_tile_for_coord_bbox()`, `scan_native_geo_hints()`,
-`read_kd_geo_index()` (the real k-d tree parser above).
+`read_kd_geo_index()` (the real k-d tree parser above),
+`build_geo_index_cached()`/`build_bbox_index_cached()` (persistent
+disk-cache wrappers around the two decode-every-tile builders).
