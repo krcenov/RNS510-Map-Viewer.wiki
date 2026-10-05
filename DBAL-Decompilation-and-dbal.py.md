@@ -25,22 +25,80 @@ by-hand `capstone` disassembly of the same function (see
 [`eeu.iof`](eeu-iof-Parallel-Road-Array)'s own page) — identical logic,
 confirming the decompiler is trustworthy for this binary.
 
-## The generic field-reader is now DEFINITIVELY confirmed external to `DBAL.OUT`
+## CORRECTION (a later session): the generic field-reader is NOT external — it's a decompiler artifact, resolvable via ELF relocations
 
-Both [`eeu.iof`](eeu-iof-Parallel-Road-Array)'s `unpack_intersection_
-offset_rec` and [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s own `read_
-current_record_from_database` decompile cleanly to real C — EXCEPT every
-single field extraction in both goes through calls like
-`(**(code **)(*(int *)(countryID_o + 0xc) + 0x164))(...)`, an indirect
-call through an object whose own code Ghidra reports as "Unable to
-disassemble EXTERNAL block location" — i.e., genuinely not present
-anywhere in `DBAL.OUT`. This upgrades this project's earlier "not yet
-traced" framing (on both those files' own wiki pages) to a proven,
-permanent limit: the exact bit-level unpacking of `eeu.rd`/`eeu.iof`'s
-own raw bytes cannot be recovered from `DBAL.OUT` by any amount of
-further static analysis — this project's own independent crack (via
-`eeu.mod`'s binary field descriptors + real-data validation) remains the
-only source of ground truth for those byte offsets.
+**The "DEFINITIVELY confirmed external... proven, permanent limit"
+claim below (this section's original text) was wrong.** It was reached
+by reading Ghidra's pseudocode at face value: both [`eeu.iof`](eeu-iof-Parallel-Road-Array)'s
+`unpack_intersection_offset_rec` and [`eeu.rd`](eeu-rd-Road-Routing-Graph)'s
+`read_current_record_from_database` call every field through an
+indirect pointer — `(**(code **)(*(int *)(obj + 0xc) + 0x164))(...)` —
+which Ghidra can't statically resolve to a name (that's just what a C++
+virtual/indirect call always looks like once decompiled), and that
+"can't resolve" was misread as "code doesn't exist." It does.
+
+**Proven directly, this session**: `DBAL.OUT`'s `.symtab` has 621
+`DBF*`-prefixed symbols — a full, real, compiled generic database
+framework (`DBFView`, `DBFViewmodel`, `DBFDataItem`, `DBFInteger`,
+`DBFIntegerSpecial`, `DBFBitComponent`, `DBFOffset`, `DBFString`,
+`DBFCounter`, `DBFList`, `DBFIndex`, and more) — almost all of it
+`shndx=1` (i.e. real code sitting in `.text`, not `SHN_UNDEF`). The
+indirect calls above are virtual dispatch through one of these classes'
+own vtables (`_vt$<ClassName>` symbols, also real and present), and
+`.rela.text`'s relocation entries populate each vtable slot with the
+REAL target function — reading them resolves any given call exactly:
+
+```
+unpack_intersection_offset_rec's 3 field reads, resolved via
+_vt$17DBFIntegerSpecial's own relocations (vtable value=642168):
+  offset+0x154 -> getValueUnsignedLong__C17DBFIntegerSpecial (reloc @ +340)
+  offset+0x15c -> (a different class's own vtable -- NOT the same
+                   offset-to-method mapping across classes, see caveat)
+  offset+0x164 -> getValueLong__C17DBFIntegerSpecial          (reloc @ +356)
+```
+
+**The actual generic integer codec is real, fully decompiled code**:
+`setValPtr__17DBFIntegerSpecialPcT1b` (@0x86a3c, 1008 bytes) is a
+9-case `switch` implementing every integer encoding this disc uses —
+fixed 1/2/3/4-byte (with 24-bit sign-extension for the 3-byte case),
+and 2 distinct variable-length (base-128 "varint") schemes, one with an
+extra sign bit packed into the first byte, in both byte orders. The
+decoded value is cached at a fixed object offset; the various
+`getValueLong`/`getValueUnsignedLong`/`getValueShort`/.../`getValueChar`
+accessors just read back different widths/offsets of that same cached
+value (confirmed by reading their own 1-line bodies — NOT all of them
+return the full value: `getValueUnsignedShort` reads only its low 16
+bits, for instance, so which accessor a given field actually calls
+through DOES matter). `setValPtr__15DBFBitComponentPcT1b`/
+`getValueLong__C15DBFBitComponent` confirm `DBFBitComponent` is a thin
+wrapper around one of these integer fields, doing exactly
+`(underlying_value >> bit_offset) & ((1 << bit_width) - 1)` —
+independently matching [`eeu.mod`](eeu-mod-Database-Schema)'s own
+`bit_width`/`bit_offset` descriptor fields, and exactly the model this
+project already used (empirically) for `kd_info`'s bits.
+
+**Honest caveat — this doesn't mean every field is now trivially
+decodable**: a given call site's indirect pointer resolves through
+WHICHEVER concrete `DBF*` class `getDataItem()` returned for that field
+name at runtime (schema-driven, not fixed at compile time) — so
+"vtable offset 0x164" means a different method on `DBFInteger` than on
+`DBFIntegerSpecial` than on `DBFBitComponent`, and each call site needs
+its own class identified before its relocations can be read. What's
+now established beyond doubt: the code for ALL of it is real and
+present in `DBAL.OUT`, nothing here is an external/missing-code wall,
+and the method (vtable symbol → `.rela.text`/`.rela.data` relocations
+in its byte range → real function name) is proven and repeatable.
+**Not yet done**: mapping each field name (in `eeu.rd`/`eeu.iof`/the
+k-d tree/etc.) to its concrete `DBF*` class — likely readable from
+`eeu.mod`'s own still-only-partially-decoded per-field descriptor
+bytes (`research/mod_reader.py`'s `decode_field_descriptors()` already
+extracts `byte_width`/`bit_width`/`bit_offset`; the remaining type-tag
+byte(s) in each field's `raw` gap — e.g. `edge`'s trailing `0x1a` vs.
+`hi_index`'s `0x02` vs. `pcl_cnt`'s `0x18` — are presumably exactly
+this class selector, not yet reverse-engineered). This project's own
+independent crack (`eeu.mod`'s binary field descriptors + real-data
+validation) remains the practical source of ground truth in the
+meantime — it's just no longer the *only possible* one.
 
 ## `research/dbal.py` — a faithful Python port of what IS resolvable
 

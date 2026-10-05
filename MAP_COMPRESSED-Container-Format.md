@@ -125,16 +125,26 @@ node 0 from 4 bytes too early meant EVERY field after the first one was
 reading garbage — `lo_index` references landing in the millions,
 nodes disconnected from each other, `edge` values that didn't match any
 plausible scale — which looked exactly like hitting the same external-
-reader wall already proven for `eeu.rd`/`eeu.iof`'s own field
-extraction (and it IS true that `db_upack_kd_sub_node`/`_top_node`/
-`_sub_info`/`_top_info` go through that same opaque `mapView_o`/
-`getDataItem__C7DBFViewPCc` vtable mechanism — that part of the
-diagnosis was correct; the file genuinely doesn't contain the raw
-unpack logic). The actual blocker was far more mundane: a 4-byte gap in
-a hand-rolled offset, discoverable by cross-referencing `eeu.mod`'s own
-field list (`extract_blocks()`/`decode_field_descriptors()` in
-`research/mod_reader.py`) rather than by guessing byte layouts against
-`DBAL.OUT` alone.
+reader wall previously believed proven for `eeu.rd`/`eeu.iof`'s own
+field extraction. **That belief turned out to be wrong too, resolved in
+the SAME session** (see
+[DBAL.OUT Full Decompilation](DBAL-Decompilation-and-dbal.py)'s own
+correction): `db_upack_kd_sub_node`/`_top_node`/`_sub_info`/`_top_info`
+do go through `mapView_o`/`getDataItem__C7DBFViewPCc` and an opaque
+vtable call, but that call's real target is a real, DEFINED, compiled
+function sitting in `DBAL.OUT`'s own `.text` — Ghidra's pseudocode just
+can't show it by name (that's what indirect/virtual dispatch always
+renders as), but `.rela.text`'s relocations against the concrete
+class's own `_vt$ClassName` symbol resolve it exactly. The file
+contains the raw unpack logic after all — a full, real `DBFInteger`/
+`DBFIntegerSpecial`/`DBFBitComponent`/... class hierarchy (621 `DBF*`
+symbols), including the actual generic integer codec
+(`setValPtr__17DBFIntegerSpecialPcT1b`, 9 real encoding schemes) and
+the bit-field shift/mask logic. None of that was needed to fix THIS
+specific bug (a plain 4-byte offset gap, found via `eeu.mod`'s schema,
+not via the reader's code), but it means the "external reader" framing
+across this whole project was itself mistaken, not just inapplicable
+here — see the DBAL.OUT decompilation page for the full writeup.
 
 **Fixed and validated end-to-end**, once the offset was corrected
 (`mapHeader`(28) + `maxPclId`(4) before the node array, not just 28):
