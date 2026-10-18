@@ -3,8 +3,16 @@
 **Status: 🟡 Partially cracked** · 553 MB · FEATURE_COMPRESSED
 (compressionType `3` — a different directory encoding from MAP_COMPRESSED,
 despite sharing the same 80-byte header and zlib-stream-packing shell) ·
-4 of the file's directory tables now located and validated (T1–T4);
-per-record coordinates remain the main open problem.
+4 of the file's directory tables now located and validated (T1–T4). A
+still later session **disassembled real `DBAL.OUT` firmware code** (not
+just symbol names) and fully cracked the *relative* point-geometry
+encoding — a real `getCoordinates()` function, cumulative 16-bit
+delta-chain, scaled by per-layer factors — but found strong, direct
+disassembly evidence that the *absolute* anchor a chain is positioned
+against is never supplied by this file's own code at all; see "Cracked
+via real DBAL.OUT disassembly" below for the full picture and why this
+means per-entry coordinates may not be recoverable from `.fea` bytes
+alone.
 
 This is the file that answers "why has no cracked road tile ever shown a
 lake, river, park, or coastline" — it's **not** road/water-polygon
@@ -122,13 +130,19 @@ not claimed as a validated 5th table.
 
 ## What's NOT cracked
 
-- **Per-record coordinates.** Exhaustive scans for a plausible embedded
-  lon/lat pair, and for an embedded pointer to the same place's
+- **Per-record ABSOLUTE coordinates.** Exhaustive scans for a plausible
+  embedded lon/lat pair, and for an embedded pointer to the same place's
   [`eeu.cty`](eeu-cty-and-Place-Search) self-index (14 encodings × 6
   independent real cities, all zero hits, plus a directory-wide check) —
-  both directly refuted, not just unconfirmed. A `.fea` entry can
-  currently only be geolocated via its embedded name (cross-referenced
-  against real-world geography or `eeu.cty`), not a stored position.
+  both directly refuted, not just unconfirmed. **Now backed by a direct
+  disassembly reason why**: see "Cracked via real DBAL.OUT disassembly"
+  below — `FeaCoordReceiverInternal::getCoordinates()`'s own accumulators
+  are proven (by its `init()` code) to always start at (0, 0); the
+  RELATIVE delta-chain format feeding them is fully cracked, but no
+  absolute anchor is ever supplied anywhere in this file's own decode
+  path. A `.fea` entry can currently only be geolocated via its embedded
+  name (cross-referenced against real-world geography or `eeu.cty`), not
+  a stored position.
 - **How many directory/section-boundary regions exist in total** — 4 are
   now confirmed (T1/T2/T3/T4) plus a 5th weaker, unconfirmed candidate at
   EOF — and what the small non-directory-shaped non-zlib gaps between
@@ -180,6 +194,139 @@ resolved; or the entries tested so far (Mediterranean Sea, Iași, ...) may
 be a `type`/`category` that doesn't carry the `point`/`road` geometry
 sub-structure at all.
 
+**A still later session's first concrete attempt, inconclusive — mild
+new evidence toward the last reconciliation above**: located Iași's own
+name table precisely inside its 15,687-byte entry (byte 1336) and
+inspected the 20 bytes immediately before it — the natural place for a
+`FeatureDataHeader`/geometry block. Naively read as `category/type/
+flags/feaPointCnt`, the 4th byte is 7 — implausible for a single city
+label (should be a 1-point feature) — and no small int16 value in that
+window resembles a plausible coordinate delta. Doesn't refute the
+delta-coordinate theory (the anchor position was a guess, not derived
+from the schema), but is a real data point against "Iași's geometry
+sits directly adjacent to its name table," and toward "this entry may
+not carry point geometry for Iași at all." A proper test needs an
+actual sub-record walker (respecting `feaPointCnt`-driven variable
+lengths), not yet built.
+
+## Cracked via real DBAL.OUT disassembly: the relative point-geometry format — and strong evidence the absolute anchor lives outside this file's own code entirely
+
+**A still later session went beyond debug-string name matching and
+actually disassembled real firmware code**, the same technique that
+cracked [`eeu.iof`](eeu-iof-Parallel-Road-Array)'s `type` field:
+`dbal/V010_015/DBAL.OUT` is a small, UNLINKED `ET_REL` PowerPC object with
+every function's full machine code physically present in the file (no
+`FHDD6.FLI`-style disassembly wall) — used `capstone` (PowerPC,
+big-endian) plus a hand-rolled ELF32 BE section/symbol/**relocation**
+table parser (the relocation table is what makes this session's result
+trustworthy — it resolves every `lis`/`addi` global-address pair to its
+REAL linker symbol name, removing the guesswork that address-only
+disassembly would otherwise require).
+
+### A real, dedicated `db_feature.cpp` handler, with real class names
+
+String-mining `DBAL.OUT` (beyond the `db_intersection*` strings already
+documented for `eeu.iof`) found a dedicated handler for this exact file:
+`db_fea_init_V005`, `db_fea_get_file_header_V005`,
+`db_fea_read_parcels_V005`, `db_fea_get_layer_properties_V005`, etc., all
+in `db_feature.cpp`. Relocation-table resolution of the functions these
+call turned up real, internal C++ class and type names never seen before
+in this project: `FeaRequest`, `FeaDataReceiver`, `FeaCoordReceiverInternal`
+(with a vtable, `_vt$24FeaCoordReceiverInternal`), `FeaLayerPropertiesInternal`,
+`LocalPoint`, `FeaCrossOver`, and a nested
+`FeaCoordReceiverInternal::ThinoutAccuracy` enum — plus
+`parseExtractedParcel__FPUcR15FeaDataReceiverR10FeaRequestT0i` ("parse
+extracted parcel"), the real per-entry content parser, and
+`getFeatureName__FUcPUcT1Ri` ("get feature name" — the real function
+behind this project's own `scan_names()`), `DBTransCodeChecker` (text
+validation), and `tt_ara`/`tt_rus` (translation tables — confirming the
+multi-language name handling independently).
+
+### `FeaCoordReceiverInternal::getCoordinates()` — the real per-point decoder, disassembled and understood instruction-by-instruction
+
+`getCoordinates()` (784 bytes) has almost no external calls (only one, to
+`thinout()` — a real Douglas-Peucker-style line-simplification routine,
+matching `ThinoutAccuracy`), meaning the actual coordinate math lives
+directly in its own instructions — nothing hidden behind another
+indirect call. The core loop, read field-by-field from the real machine
+code:
+
+```
+for each 4-byte record in the chain:
+    dx = read_int16_BE(ptr[0:2])        # a big-endian signed 16-bit delta
+    dy = read_int16_BE(ptr[2:4])
+    if dx != 0 and dy != 0 and <a mode flag>:
+        break                            # conditional sentinel/terminator
+    accum_x += dx                        # this+0x18, a 16-bit accumulator
+    accum_y += dy                        # this+0x1a, a 16-bit accumulator
+    scale_x = layer_properties->field_0x50   # FeaLayerPropertiesInternal*
+    scale_y = layer_properties->field_0x54   # at this+0x2c
+    output.x = (int16)(accum_x * scale_x)    # ONE LocalPoint per record
+    output.y = (int16)(accum_y * scale_y)
+```
+
+This is the same cumulative-delta-chain *shape* as MAP_COMPRESSED's own
+already-cracked `decode_vertex_chain()` (`research/
+map_compressed_reader.py`) — consistent with `eeu.mod`'s own schema
+declaring `delta_long`/`delta_lat` fields on this table too — but it is
+a **different, `eeuz.fea`-specific implementation**: 16-bit (not 32-bit)
+accumulators, and a final per-axis multiply by a scale factor pulled from
+a separate `FeaLayerPropertiesInternal` object rather than a fixed
+`/100000` constant.
+
+### The 2 float constructor parameters are NOT an anchor — disassembly proves it
+
+The natural hope, given `init()`'s real signature (`init__
+24FeaCoordReceiverInternalPUcUlPciQ224FeaCoordReceiverInternal15ThinoutAccuracyP26FeaLayerPropertiesInternalff`
+— note the trailing `ff`, 2 floats) was that these 2 floats are a real-
+world anchor coordinate (lon/lat) this entry's relative chain starts
+from. **Disassembled directly and refuted**: `init()` (72 bytes) stores
+the 2 floats verbatim into `this+0x24`/`this+0x28` — fields
+`getCoordinates()` never reads — and explicitly zeroes `this+0x18`/
+`this+0x1a` (the x/y accumulators) and `this+0x1c` (the "first
+iteration" flag). **The accumulators always start at exactly (0, 0)** —
+proven by the init code itself, not inferred. Tracing one call site
+(`parseExtractedParcel`) further found where those 2 floats actually come
+from: a ratio of 4 *different* `FeaLayerPropertiesInternal` fields
+(`field_0x10`/`field_0x14` vs. `field_0x20`/`field_0x24`), computed via
+the classic PowerPC int-to-double bit-trick then divided — the shape of
+an accuracy/unit-conversion ratio (consistent with the real
+`s_pulAccuracyTable`/`s_pulAccuracyTableOrg`/`ThinoutAccuracy` globals
+found via relocations elsewhere in this same handler), not a geographic
+coordinate.
+
+**What this means**: `eeuz.fea`'s own decode code, traced end to end from
+`db_fea_read_parcels_V005` through `parseExtractedParcel` into
+`FeaCoordReceiverInternal::getCoordinates()`, never once supplies or
+receives an absolute real-world position — only relative deltas scaled
+by accuracy/unit factors. Combined with the type itself being named
+`LocalPoint` (not `GeoPoint`/`Coordinate`) and this project's own
+already-exhaustive, independently-refuted search for an absolute
+coordinate anywhere in a decompressed entry's bytes (see "What's NOT
+cracked" above), the most consistent reading is that **an absolute anchor
+is supplied externally, by whatever caller already knows where on the
+map this entry belongs** (plausibly the rendering/placement code, using a
+tile or viewport position it already has from MAP_COMPRESSED) — not
+something `.fea`'s own bytes or `DBAL.OUT`'s own code ever carry. Tracing
+that external caller further would mean stepping outside `DBAL.OUT` into
+the main `FHDD6.FLI` application image, which this project has already
+established has its own, different disassembly wall (known function
+names whose code addresses fall outside the disassemblable region,
+confirmed across 3 independent firmware builds — see `eeu.iof`'s own page
+and `research/swl_5238_reader.py`) — so this may not be resolvable by
+further firmware disassembly at all, not just "not yet resolved."
+
+### Not pursued further
+
+`parseExtractedParcel`'s own header-parsing logic (where exactly, within
+one entry's bytes, the point/delta chain begins, and how `feaPointCnt`
+gates its length) was not fully traced — the function is 2820 bytes and
+only its first ~300 bytes (the accuracy-ratio computation above) were
+disassembled in detail. A future session could trace the rest to at
+least pin down the exact starting byte offset for a chain within a known
+entry (e.g., Iași's), which would let the relative-delta decode above be
+validated directly against real file bytes — not yet done this session.
+
 ## Practical fallback (validated, useful on its own)
 
 `enumerate_entries()` — brute-force but efficient back-to-back zlib
@@ -195,3 +342,15 @@ now, the only working way to enumerate and approximately geolocate
 hypothesis, and remaining candidate leads in its module docstring) —
 `decode_directory_table()`, `verify_index_triple()`,
 `find_index_record_for_offset()`, `enumerate_entries()`, `scan_names()`.
+
+The `DBAL.OUT` disassembly above (real function/class names:
+`FeaCoordReceiverInternal::getCoordinates()`/`init()`,
+`parseExtractedParcel`, `db_fea_read_parcels_V005`, `db_fea_init_V005`)
+was done ad hoc for this session — a short ELF32 big-endian section/
+symbol/relocation-table parser plus `capstone`
+(`CS_ARCH_PPC`/`CS_MODE_BIG_ENDIAN`/`CS_MODE_32`) against `dbal/
+V010_015/DBAL.OUT`'s raw `.text` bytes, same technique as [`eeu.iof`'s
+own crack](eeu-iof-Parallel-Road-Array) — not saved as a new `research/`
+module (a one-off targeted read of specific functions, not a general-
+purpose reader); reproducible directly from the function names/addresses
+cited above.

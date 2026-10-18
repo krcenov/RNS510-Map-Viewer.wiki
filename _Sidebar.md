@@ -43,6 +43,7 @@
 - [Road naming join](Road-Naming-Join)
 - [Header trailer fields](Header-Trailer-Fields)
 - [Map viewer tool](Map-Viewer-Tool)
+- [Road editor tool](Road-Editor-Tool)
 - [Unexamined files](Unexamined-Files)
 - [Disc-root build script & subsystems](Disc-Root-Build-Script)
 
@@ -50,3 +51,6 @@
 - [FHDD6.FLI / load base / symbol table](Firmware-Reversing)
 - [SWL disc boot chain & build system](SWL-Disc-Boot-Chain-and-Build-System)
 - [HOST BSP & vehicle coding](HOST-BSP-and-Vehicle-Coding)
+- [Theft protection & CAN gateway](Theft-Protection-and-the-CAN-Gateway)
+- [Serial console command reference](RNS510-Serial-Console-Commands)
+- [Sirius TravelLink & NAR discs](Sirius-TravelLink-and-North-America-Discs)

@@ -3,8 +3,11 @@
 **Status: 🟡 Partially cracked** · 25.8 MB · NOT_COMPRESSED · File
 header, the 44-table directory, AND the complete per-location
 byte-offset index (100% of the file's own addressing structure,
-validated at full scale, zero exceptions) are cracked; only the
-deepest leaf chain records' own content remains undecoded.
+validated at full scale, zero exceptions) are cracked; 2 bytes of the
+leaf chain records' own content (bytes 2 and 4 — each 2 independent
+bit-packed sub-fields, candidates `start`/`side` and a matched
+exception-like flag pair) are now bit-pinned too, but most of the rest
+of that content remains undecoded.
 
 The last "genuinely unexplored" NOT_COMPRESSED file on the disc,
 cracked using ground truth found via
@@ -198,17 +201,76 @@ tables, both p/n directions).
 
 - byte 0: only 2 distinct values (1, 17) — low nibble=`chain_count`,
   bit 4 a 2nd flag, set on 72.1% of records
-- bytes 1-4: ALL high entropy (256/48/256/96 distinct values) —
-  candidate `start`/`vseg_id`; byte 4's own bit 7 is a real ~50/50 flag
-  (candidate `side`), but its low 7 bits are high-entropy too, not a
-  small constant. **Tested and REFUTED (a later session), 2 more
-  hypotheses for bytes[1:4]**: as a plain within-table location index
-  (`r ≈ 0.012`, essentially zero correlation across 2,000 real records)
-  and as a cross-reference (big-endian) to another location's own
-  offset-table boundary elsewhere in the file (only 2.86% of 74,848
-  real records land on one of 1,218,695 real boundary offsets — below
-  the ~7% rate pure chance predicts given that set's own density, i.e.
-  coincidental collisions). Neither holds; the real meaning stays open.
+- bytes 1, 3: high entropy (256 distinct values each) — candidates for
+  (part of) `vseg_id`, real meaning still open. **Tested and REFUTED (a
+  later session), 2 hypotheses for the former "bytes[1:4] as one
+  field" view**: as a plain within-table location index (`r ≈ 0.012`,
+  essentially zero correlation across 2,000 real records) and as a
+  cross-reference (big-endian) to another location's own offset-table
+  boundary elsewhere in the file (only 2.86% of 74,848 real records
+  land on one of 1,218,695 real boundary offsets — below the ~7% rate
+  pure chance predicts given that set's own density, i.e. coincidental
+  collisions). Neither holds. **A lead raised, then REFUTED (both the
+  same still-later session)**: byte 1's high nibble is NOT uniform like
+  byte 2's arm candidate — it decays roughly geometrically from
+  ~26,000 (nibble=0) down to ~14,000 (nibble=15), while its own low
+  nibble IS roughly uniform (~19,000-20,400 each) — the classic shape
+  of a HIGH byte of a larger little-endian value with a real-world
+  -skewed (smaller-is-commoner) distribution, suggestive of byte 1
+  being (part of) `vseg_id` itself, with byte 3 as a candidate low
+  byte. **Tested directly against real ground truth and refuted**:
+  combined as a 16-bit value (both byte orders tried) and checked
+  against [`eeu.si`](eeu-si-Segment-Classification-Table)'s own real,
+  confirmed `seginfoID` range (0-24,352, 24,353 records,
+  `research/si_reader.py`) — if `vseg_id` really were a direct
+  cross-reference into `eeu.si`, most combined values should land in
+  that range. Instead only 35.9%-44.7% did, matching the ~37.2% rate
+  pure chance alone predicts for a value spanning the observed full
+  0-65,534 range — not a real signal. `vseg_id` is not a direct
+  `eeu.si` index via this byte pairing; byte 1's own skewed shape
+  remains real but unexplained.
+- **byte 2 — CRACKED (a later session): 2 independent bit-packed
+  sub-fields, not part of one 3-byte blob.** `eeu.mod`'s schema lists
+  `start` and `vseg_id` as separate fields — the earlier "bytes[1:4] as
+  one blob" framing never actually tried splitting them. Byte 2's own
+  48 distinct values are EXACTLY `(high_nibble << 4) | low_nibble`:
+  high nibble spans all 16 values 0-15 (count ~12,250-13,100 each —
+  uniform), low nibble only ever 0, 1, or 2 (~65%/33%/2% — skewed, but
+  *identically* skewed in both the p and n direction, ruling out
+  redundancy with the file's own already-known p/n split). `16 × 3 =
+  48` — an exact combinatorial match, **zero violations across all
+  310,888 real minimal records**, independently consistent in every
+  one of the 44 tables. The two sub-fields are also statistically
+  *independent* of each other — the 3-value field's distribution is
+  ~65%/33%/2% at **every** one of the 16 high-nibble values (sampling
+  noise only) — the classic signature of two separately-assigned
+  fields sharing a byte, not a coincidental split of one combined
+  value. Best real-world candidates by schema position and range:
+  high nibble = `start` (a junction "arm" index, 0-15 — ALERT-C
+  locations commonly have few enough arms to fit a nibble), low 2 bits
+  = `side` (a small, skewed real-world category, plausibly "no divided
+  carriageway / right / left" — most roads being undivided matches the
+  ~65% dominant value). Neither candidate *name* is independently
+  confirmed yet (no external ground truth checked against), but the
+  bit-level split itself is exact, not a trend.
+- **byte 4 — HIGH NIBBLE CRACKED (same later session), same shape as
+  byte 2.** 96 distinct values total (= 6 × 16 — matches the crack
+  exactly). The high nibble takes only 6 discrete values,
+  `{0,1,2,8,9,10}`, zero violations across all 310,888 real minimal
+  records: exactly `(flag << 3) | val3` with `flag` a real ~50/50
+  binary bit (matches the page's earlier "bit 7" observation) and
+  `val3` ANOTHER 3-valued field (0, 1, 2) whose own marginal
+  distribution (~65.6%/32.7%/1.7%) is nearly *identical* to byte 2's
+  "side" candidate — yet cross-tabulation shows the two are
+  statistically *independent* (side's own proportions stay ~65/33/2%
+  at every `val3` value, and vice versa). Two different 3-valued
+  fields sharing almost the same real-world distribution, but provably
+  not the same information twice, is consistent with a matched
+  START/END pair — `eeu.mod`'s `exception: {start_exception_arm_no,
+  start_exception_valid, end_exception_arm_no, end_exception_valid}`
+  is the obvious candidate structure, though which specific sub-field
+  maps to which bit isn't confirmed. The byte's low nibble (16
+  genuinely distinct, uneven values) is not yet cracked.
 - byte 5: power-law distributed, 78.6% == 1 (robust at full scale) —
   matches real-world `no_of_segments` (most chains cover exactly 1 road
   segment)
@@ -219,15 +281,35 @@ tables, both p/n directions).
   (=2 and =3, tied), 225.00 (=4, single sample) — consistent with a
   real internal-chain- or exploration-point-related count that's simply
   almost always 0, NOT refuted as the small sample originally suggested
+- byte 7: 41 distinct values — splits into a high nibble overwhelmingly
+  concentrated at 8/9/10 (~97% of records) and a low nibble
+  concentrated at 8/9 (~82%) — the classic shape of a small value
+  stored with an "excess-8" bias (centered near 0 after subtracting
+  8). **Checked (a still later session) against the 2 already-cracked
+  fields**: no correlation at all with the `arm` candidate (byte 2's
+  high nibble) — mean high-nibble ~8.70-8.72 across every one of the
+  16 arm values, flat; only a weak, not clearly significant upward
+  trend against `no_of_segments` (byte 5: mean ~8.70 at
+  `no_of_segments=1` rising to ~8.7-8.85 by `no_of_segments=7-10`, but
+  those higher groups are much smaller samples). Inconclusive, not a
+  crack — real meaning still open, including whether it's related to
+  `exploration_point`-style small signed deltas even though minimal
+  records (by construction) have 0 real exploration points, so if
+  real, it'd be some *other* small signed field.
 
-None of this reaches the same standard as this disc's fully bit-pinned
-fields elsewhere (e.g. [`eeu.si`](eeu-si-Segment-Classification-Table)'s
-`rank`/`class`/`divided`) — a real, statistically strong outer-shape
-characterization, not an individually-confirmed bit-level layout.
+Bytes 2 and 4 now reach the same bit-pinned standard as this disc's
+other fully-cracked fields (e.g.
+[`eeu.si`](eeu-si-Segment-Classification-Table)'s `rank`/`class`/
+`divided`) — exact, validated at full scale, not a trend. Bytes 1, 3,
+and 7 remain only statistically characterized, not individually
+confirmed.
 
 ## Reader code
 
 `research/tmc_reader.py` — `read_tmc_directory()`,
 `read_location_offset_arrays()`, `location_byte_range()`,
 `read_location_chain_bytes()` (hands back the exact raw bytes for any
-location), `chain_count()` (the cracked chain-count field).
+location), `chain_count()` (the cracked chain-count field),
+`decode_segment_chain_byte2()` (the cracked `(arm_candidate,
+side_candidate)` sub-fields), `decode_segment_chain_byte4()` (the
+cracked `(flag, val3)` sub-fields).

@@ -44,8 +44,10 @@ which also corrects this page's own "strong lead for `eeu.rd`'s
 below, is now fully cracked — see
 [State/Region Catalog](eeu-stt-State-Region-Catalog), which also closes
 the loop on `eeu.cny`'s own `state_id` field. `eeu.ti`, then the last
-remaining "worth investigating first" candidate, is now partially
-cracked — see
+remaining "worth investigating first" candidate, is now fully cracked
+(a later pass assigned byte positions for all 14 remaining named
+fields, though a couple of fields' exact semantics — e.g. the precise
+DST transition hour — aren't independently confirmed) — see
 [Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table), which closes
 the loop on `eeu.cny`'s own `timeinfo_id` field. `eeu.tmc`, then the
 last "still genuinely unexplained" file below, is also now partially
@@ -132,13 +134,17 @@ byte offsets).
   [State/Region Catalog](eeu-stt-State-Region-Catalog).
 - **`eeu.ti`** was the last "worth investigating first" candidate here
   (17 records, 23-byte exact candidate, small enough to fully
-  hand-inspect). Opened and partially cracked: `timeinfo_id`/`seqnr`/
-  grouping confirmed, and `eeu.cny`'s own `timeinfo_id` field is now
-  confirmed a genuine FK into this table by an exact id-frequency
-  correspondence (not just schema-consistency) — but the 14 remaining
-  named fields (the actual transition-date/duration data, plausibly a
-  DST rule) weren't decomposed — see
-  [Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table).
+  hand-inspect). Opened and fully cracked: `timeinfo_id`/`seqnr`/
+  grouping confirmed, `eeu.cny`'s own `timeinfo_id` field is confirmed
+  a genuine FK into this table by an exact id-frequency correspondence
+  (not just schema-consistency), `timezone` is cracked by an exact
+  formula validated against all 11 real Russian UTC offsets, and (a
+  still later pass) byte positions are assigned for all 14 remaining
+  named fields (the transition-date/duration DST-rule data), though a
+  couple of fields' exact semantics (e.g. `starthour` showing the same
+  value `3` for both CET and EET, where real-world DST rules should
+  make them differ by 1 real hour) aren't independently confirmed —
+  see [Time-Info / DST Rule Table](eeu-ti-Time-Info-DST-Table).
 
 ## Formerly "still genuinely unexplained" — both since resolved
 

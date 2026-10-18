@@ -226,18 +226,173 @@ framework, printed as a raw hex handle. A 2nd candidate,
 `checkSecurityAccess`, is also unrelated — its surrounding bytes show
 it's Java's own standard `SecurityManager.checkSecurityAccess()`
 (sitting inside `java/util/Vector`'s method list), not anything
-automotive. **The real VCDS-style vehicle Login/SecurityAccess PIN
-validation was searched for directly and not found anywhere in
-`FHDD6.FLI`** — it more plausibly lives lower in the diagnostic stack
-(unreachable native PowerPC, or the CAN gateway chip) or is handled
-entirely by an external tester. `accKey` is `CTEST.OUT`'s own internal
-service-registry handle, unrelated to the vehicle's real security code.
+automotive. `accKey` is `CTEST.OUT`'s own internal service-registry
+handle, unrelated to the vehicle's real security code.
+
+**The real VCDS-style vehicle Login/SecurityAccess PIN validation was
+searched for directly and not found in `FHDD6.FLI`'s own
+load-base-recovered, disassemblable 0-9MB region — resolved
+since**: `TpPvVerifyPin` (the real PIN-check entry point) DOES exist
+in `FHDD6.FLI`, verbatim, at file offset ~82.6MB — inside the
+already-known 76-85.6MB VxWorks/BSP region (a different linking unit
+this project's PowerPC load base doesn't cover), and is furthermore
+confirmed LIVE and callable over a real serial console. This spans a
+large, separate real investigation (a custom ST10/C166 disassembler
+for the CAN gateway chip, a byte-level-confirmed EEPROM state machine,
+the real vehicle-`ClusterID` pairing design, and the serial-console
+confirmation) — see
+[Theft Protection, the CAN Gateway, and TpPvVerifyPin](Theft-Protection-and-the-CAN-Gateway)
+for the complete writeup, including a real 26-pin-connector wiring
+diagram and the commercial `SetConfig` tool's own "Theft
+protection"/"PIN verification" coding toggles.
 
 **Net result**: two genuinely distinct, real UDS (ISO 14229) diagnostic
 write paths (direct `ReadEcuData`/`WriteEcuData`, and the `pReg`
 service vtable), both confirmed at the disassembly level with real
 function names, real argument roles, and the real identifier-namespace
 offset (`+0x3000`) — not inferred from the `.WSH` comments alone.
+
+## External validation: a real commercial coding tool
+
+`BASE/Other/Setconfig-for-rns510.pdf` is a real manual for "SetConfig
+for RNS510", a commercial third-party coding/diagnostic tool (sold
+with an FTDI cable). Its "Theft protection"/"PIN verification" coding
+toggles and PIN read/write field are covered on the
+[Theft Protection](Theft-Protection-and-the-CAN-Gateway) page; the
+rest of what it independently corroborates, from a working tool's own
+UI against real hardware:
+
+- Its **Coding tab**'s **"Display protocol: BAP"** dropdown value
+  confirms BAP is a real, user-facing, independently togglable
+  protocol choice, not only an internal implementation detail (see the
+  BAP protocol section below).
+- Its **Logo tab** requires a custom boot screen as an **800×480
+  BMP** — a 3rd independent confirmation of the real screen resolution
+  (already found 2 other ways via `FHDD6.FLI`'s own widget-bounds
+  strings; see [Firmware Reversing](Firmware-Reversing)).
+- Its **Monitor tab** shows a real captured debug log from a running
+  unit, including `GW_print` and `RTDD_PS_VuC_HB` — real strings tying
+  directly to the CAN gateway ("VuC") diagnostic protocol.
+- A real, literal `# by SetConfig 000015B4` comment was found LEFT
+  BEHIND by this exact tool in one SWL disc's own `HDD_20GB/
+  RNSMIDEC/CONFIG/DLSCRIPT.TXT` (build `3810a`, `BASE/Firmware/`) —
+  direct, concrete proof the tool really performs the same
+  `SetRegDataHex(0x21,...)`/`SetRegDataHex(0x0B3A,...)` edit documented
+  in the testmode-unlock pattern on
+  [SWL Disc: Boot Chain and Build System](SWL-Disc-Boot-Chain-and-Build-System),
+  caught in the wild rather than only inferred from the manual.
+
+## The BAP wire protocol — recovered from a real, working community implementation
+
+`BASE/Other/rns510-online-dest-master` and `rns510-tv-input-master` are
+real C source (SocketCAN, Raspberry Pi target — one ships a prebuilt
+ARM ELF binary, confirming it's genuinely used) implementing BAP from
+the PC side: each emulates a MOST-over-CAN "function block" device and
+talks BAP to a real RNS510 over its CAN bus. The first byte-exact BAP
+transport this project has examined directly, rather than only
+inferring the protocol's existence.
+
+**Real frame framing**: long frames (`data_len > 6`, ISO-TP-style
+segmented, but with BAP's own header baked into the start frame rather
+than ISO-TP's PCI byte) — start frame: byte0 = `0x80 | (len>>8)`,
+byte1 = `len&0xFF`, byte2 = `(opcode<<4)|(lsg_id>>2)`, byte3 =
+`(lsg_id<<6)|fct_id`, bytes4-7 = first 4 data bytes; continuation
+frames: byte0 = `0xC0|(seqno&0x0F)`, up to 7 more data bytes. Short
+frames (`data_len<=6`): byte0 = `(opcode<<4)|(lsg_id>>2)`, byte1 =
+`(lsg_id<<6)|fct_id`, remaining bytes = data. `opcode`(3 bits)/
+`lsg_id`("Logical Service Group", 6 bits)/`fct_id`(6 bits) — a real
+3-level MOST/BAP function-addressing scheme.
+
+**Real, distinct CAN IDs per emulated virtual MOST device**: the
+Online Connectivity Unit (`lsg_id=0x37`, online-destination injection)
+sends on `0x6FD`, listens on `0x6B7`; the hybrid-TV-tuner emulator
+sends on `0x6D3`, listens on `0x6C7`, and sends its own presence
+heartbeat on `0x602`; both also watch `0x575` (ignition) and `0x661`
+(radio on/off).
+
+**Real function-ID catalogs**: OCU (`lsg_id=0x37`) — `GET_ALL`=0x01,
+`MOST_CATALOG_VERSION`=0x02, `FUNCTION_LIST`=0x03,
+`FBLOCK_AVAILABILITY`=0x04, `FSG_CONTROL`=0x0D, `FSG_SETUP`=0x0E,
+`FSG_OPERATION_STATE`=0x0F, `DESTINATION_LIST`=0x10,
+`ASG_CAPACITY`=0x11. Hybrid-TV (25 IDs, same `FSG_*` triad shared —
+plausibly a real MOST/BAP base-class convention): `MOST_CATALOG_
+VERSION`=0x01 ... `TVDISPLAY_NOTIFICATION`=0x28 (full list in
+`research/swl_5238_reader.py`).
+
+**A worked `DESTINATION_LIST` payload — the field layout is real, the
+coordinates are NOT**: the active example encodes a named destination
+("Pacanow", a real Polish town) as length-prefixed name/street/house-
+number/city/country/postal-code strings plus a 2-byte icon/flag field
+— a real, concrete template for the on-wire address format. **The
+apparent lat/lon sub-field is proven fake**: a 2nd, commented-out
+example in the same source ("Miekinia", a real, different, far-away
+Polish town) uses the byte-for-byte IDENTICAL coordinate bytes — two
+different real places cannot share one real coordinate pair, so these
+are placeholder/test bytes the tool's author reused, not real geocoded
+values for either place. Do not spend time trying to fit a fixed-point
+scale to these specific bytes.
+
+`rns510-online-dest-master`'s own README notes this only works for NAR
+(North American Region) because VW CarNet was only available there.
+
+A 3rd, standalone Qt/gstreamer DVB-T tuner application
+(`BASE/Other/rns510_dtv-master`) was initially assumed to build on
+this same BAP/MOST mechanism — **corrected**: its real `QMostInterface`
+class does NOT speak BAP at all, despite the name. It instead talks
+over a plain RS232 UART with its own separate, much simpler custom
+protocol — out of scope for this wiki (which documents the RNS510
+head unit itself, not 3rd-party retrofit hardware's own protocols).
+
+**UPDATE, a later session**: the real on-unit consumer of BAP phone
+events (`BapPhoneListener`), Bluetooth pairing/HFP state, and climate-
+control/park-distance-control integration was found — all implemented
+in a substantial embedded Java application layer inside `FHDD6.FLI`
+itself (2,806+ real class paths found, e.g. `Lvdo/dvc/pdc/impl/parrot/
+CT...` naming **Parrot** as the real Bluetooth hands-free module
+vendor), not in `APPS`'s native PowerPC C++ code or here in `HOST`'s
+BSP. See
+[The Embedded Java Application Layer](Firmware-Embedded-Java-Application-Layer)
+for the full writeup.
+
+## `PQTABLE.FLI`/`SKTABLE.FLI` (`GWTABLE.FLI`) — the real gateway routing-table header, cracked
+
+These are the real per-platform CAN-gateway routing tables named
+`GWTABLE.FLI` internally (see
+[`INFO/INOUT.TXT`'s own manifest](SWL-Disc-Boot-Chain-and-Build-System)),
+flashed straight to the gateway ECU via `LOAD_ECU_BLOCK` (see the
+[boot-chain page](SWL-Disc-Boot-Chain-and-Build-System) for that
+command). A plain hex dump of the first 128 bytes (any build, either
+table) shows real, readable embedded text: **`K2L GmbHVer.1.43<hex>.
+<hex>.<hex>.<hex>       01.43...`** — `K2L GmbH` is a real, named
+third-party automotive CAN/LIN/MOST bus tooling vendor, evidently the
+real source of the tool that generates these tables. Same `AA55 AA55`
+magic already known from `FHDD.FLI`'s own header (see the
+[boot-chain page](SWL-Disc-Boot-Chain-and-Build-System)) — a real,
+shared container-format signature across multiple file types on this
+platform.
+
+**The version field is fully decoded**: the 4 hex-pair groups in that
+embedded string (e.g. `A5.2A.04.00`) are literally the raw header
+bytes at offset **`0x18-0x1B`**, rendered as dotted hex for a human
+reading a raw dump — verified byte-for-byte across every build
+checked. Using this, both tables' real version histories are now
+known exactly (`900`=2008-05-29 through `6276_original_update`
+=2014-03-20):
+
+```
+SKTABLE.FLI: A5.2A.02.00 (900) -> A5.2A.03.00 (1300, 2680) -> A5.2A.04.00 (3810 onward, stable)
+PQTABLE.FLI: 44.2A.03.00 (900) -> 44.2A.05.00 (1300)        -> 44.2A.09.00 (3810 onward, stable)
+```
+
+`PQTABLE.FLI` (the main/EU table, first header byte `44`) revised more
+times than `SKTABLE.FLI` (Skoda-specific, first header byte `A5` —
+plausibly a per-table-type id, not decoded further) over the same
+period — consistent with it being the more heavily used variant. A
+direct byte diff between the oldest and newest `SKTABLE.FLI` versions
+found **2,764 of 8,192 bytes differ (33.7%)** — a real, substantial
+content revision, not a trivial stamp change. Neither table's real
+per-entry routing content is decoded at the field level — this closes
+the header/versioning question, not the full routing-table format.
 
 ## Reproducing this work
 
@@ -257,5 +412,10 @@ with open("CTEST.OUT", "rb") as f:
 
 Full narrative and every validation number: `research/
 swl_5238_reader.py`'s own module docstring — search for `"DECOMPRESSED"`,
-`"real VxWorks bootrom/BSP"`, and `"CRACKED (a still-later session,
-user-asked \"check the files here\")"`.
+`"real VxWorks bootrom/BSP"`, `"CRACKED (a still-later session,
+user-asked \"check the files here\")"`, `"Setconfig-for-rns510.pdf"`,
+`"rns510-online-dest-master"`, and `"SOLVED: PQTABLE.FLI/SKTABLE.FLI's
+header format"`. For `TpPvVerifyPin`, the CAN gateway, and the theft-
+protection state machine specifically, see
+[Theft Protection, the CAN Gateway, and TpPvVerifyPin](Theft-Protection-and-the-CAN-Gateway)
+and its own "Reproducing this work" section.

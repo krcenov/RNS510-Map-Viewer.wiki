@@ -4,12 +4,19 @@ Part of [Firmware Reversing](Firmware-Reversing).
 
 - **Naive symbol-table address**: `0x7f6bac` (VA `0xf70848a0`)
 - **True prologue start**: `0x7f6594` (VA `0xf7084288`)
-- **Status**: 🟡* Partially traced — this function is genuinely much
-  larger than every other function on this wiki (real `blr` return
-  points confirmed at `0x7f6f30` and `0x7f7378`, meaning it spans at
-  least ~3,556 bytes / ~890 instructions); a full line-by-line
-  transcription would be excessive, so only the confirmed structural
-  findings are documented below, not every instruction
+- **Status**: 🟡* Partially traced — real, confirmed end at `0x7f6f30`
+  (`addi r1,r1,0x240` matching this function's own prologue frame size
+  exactly, then a clean `blr`, then a genuinely DIFFERENT function's
+  own fresh `stwu r1,-0x180(r1)` prologue starts immediately at
+  `0x7f6f34`). **Real, confirmed size: `0x99c` (2,460) bytes** — a
+  correction: an earlier pass on this page mistakenly also cited a
+  2nd "return point" at `0x7f7378` as belonging to this function; that
+  address is likewise immediately followed by yet another different
+  function's own fresh prologue (`stwu r1,-0x1b0(r1)`), so both
+  "extra" bytes and any call targets found past `0x7f6f30` have been
+  removed below — a full line-by-line transcription of the confirmed
+  2,460 bytes would still be excessive, so only the structural findings
+  are documented, not every instruction
 - **Full mangled name**: `getSegProperty__9RoutePathUiR12_SegProperty`
 
 ## Confirmed structure
@@ -73,6 +80,39 @@ wasn't done here given the size.
 
 ## Callees
 
-Not traced. Given the function's own size, its virtual-call targets are
-a much bigger undertaking than the other pages' callees — a real,
-scoped-out next step rather than a quick follow-up.
+Resolved by cross-referencing every `lis`/`addi` pair in the function's
+confirmed `0x99c`-byte range (and ONLY that range — see the status note
+above about discarding call targets from the 2 neighboring functions a
+wider scan initially, mistakenly, attributed here too) against the real
+symbol catalog (the same technique used throughout the
+[ADAS subsystem](Firmware-Reversing) pages):
+
+| Target | What it suggests |
+|---|---|
+| `getCertainty_total__23CfcTypePossibleLocation` | Same map-matching confidence accessor seen on [`addSegmentData`](Firmware-Fn-addSegmentData) |
+| `getDbPartitions__22CfcTypeMapPOIPartition` (2 call sites) | Same POI-partition query seen on `addSegmentData` |
+| `__nw__35CfcAspectGuidanceStatusChangedEventUi` (2 call sites) | Same guidance-status-changed event seen on `addSegmentData` — `getSegProperty` fires this too |
+| `__vd__30CfcManeuverChangedListenerStubPvUi` | Destructor of a real `CfcManeuverChangedListenerStub` — directly ties this segment-property enumerator to maneuver-change notification |
+| `useCostOfTrafficInformationArray__30CfcRoadwayBlockingManagerProxyiPt17CfcUtilFixedArray1ZiQ234CfcTypeRoadwayBlockingCostModifier28R` | A real, previously-uncatalogued function — applies a traffic-information cost array via a `RoadwayBlockingManagerProxy`, i.e. segment properties here include live traffic-blocking cost adjustments |
+| `proc_mot_err__Fi` (2 call sites) | A real, global "process MOST error" function — segment-property resolution can hit real MOST-bus error handling |
+| `getLastSegID__22CfcTypeStreetListEntry` | Real accessor on a `CfcTypeStreetListEntry` |
+| `_$_28CfcPhonemeDataRetrieverProxy` (destructor, 2 call sites) | Real `CfcPhonemeDataRetrieverProxy` — ties segment properties to phoneme/TTS (pronunciation) data retrieval |
+| `setJunctionId__16CfcTypeNavDBInfoi` | Same shared primitive seen throughout the `mv_*`/ADAS functions |
+| `compose__9CfcString` | Real string-composition call — builds a formatted string as part of a property result |
+| `getDbVersion` | Real database-version accessor |
+
+Several `__tf*` entries also resolved (`CfcAlternativeAvailableListenerProxy`,
+`CArrMsgHandler`, `CfcTypeRoadClassStatisticSummary`) — these are real
+C++ type-descriptor (RTTI) symbols, not functions, but confirm 3 more
+real class names touched by this function.
+
+## Net read
+
+`getSegProperty` is not a narrow accessor — it's a real aggregator that
+pulls together map-matching certainty, POI-partition data, live
+traffic-blocking costs, maneuver-change and guidance-status
+notifications, phoneme/TTS data, and street-list segment IDs into the
+caller's `_SegProperty` output, with real MOST-bus error handling
+(`proc_mot_err`) along the way. This explains the function's unusually
+large size (2,460 bytes) — it's genuinely doing the work of several
+narrower accessors combined, not one simple property lookup.

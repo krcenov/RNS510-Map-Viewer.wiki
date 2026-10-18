@@ -1,0 +1,240 @@
+[11] MapCache
+      e.g. printIssueDateTime__8MapCachexb
+      e.g. SetDBInitialized__8MapCache
+[10] GuidanceManagerImpl
+      e.g. sendSoftWaypointManeuver__C19GuidanceManagerImpliP14Mv_Info_Struct
+      e.g. calcGuidanceVehicleStatusFromVehLoc__19GuidanceManagerImpl
+[9] CfcGList
+      e.g. insertAt__8CfcGListUiPv
+      e.g. next__8CfcGList
+[8] LanguageTable
+      e.g. AddInstruction__13LanguageTableUiP14NodeVoiceToken
+      e.g. AddRangesSFeet__13LanguageTableUiP15NodeRangeEntity
+[8] CfcString
+      e.g. arg__C9CfcStringG7CfcChari
+      e.g. insertHelper__9CfcStringUiPCcUi
+[7] MapViewImpl
+      e.g. rotate__11MapViewImplf
+      e.g. setVisibleItemMask__11MapViewImpli
+[7] CfcXmlExpatParser
+      e.g. ProcessingInstructionHandler__17CfcXmlExpatParserPvPCcT2
+      e.g. StartElementHandler__17CfcXmlExpatParserPvPCcPPCc
+[6] CfcTypePossibleLocation
+      e.g. getCertainty_speed_weight__23CfcTypePossibleLocation
+      e.g. getCertainty_heading_weight__23CfcTypePossibleLocation
+[6] CfcMapViewProxy
+      e.g. isSatelliteImagesShown__15CfcMapViewProxy
+      e.g. getScrollAcceleration__15CfcMapViewProxy
+[6] CArr_TaskBase
+      e.g. PrintEndpointMatrix__13CArr_TaskBaseR16OslibHttpWrite_c
+      e.g. setNewLocation__13CArr_TaskBaseP16vehicle_location
+[6] EHTreeNode
+      e.g. __10EHTreeNodeUlUlP4vsegL
+      e.g. GetFirstSegment__10EHTreeNode
+[6] CfcLocationManagerProxy
+      e.g. __23CfcLocationManagerProxyiP23CfcMsgEndPointInterface
+      e.g. createLocationF__23CfcLocationManagerProxyP14CfcTypeAddressP17CfcTypeCoordinateG9CfcStringQ222CfcTypeTranslationType16TranslationType_T4
+[6] CfcMapConfigurationProxy
+      e.g. changeWaypointTourProgressF__24CfcMapConfigurationProxyii
+      e.g. getScaleUnitF__24CfcMapConfigurationProxy
+[6] MapRoute
+      e.g. getPOIAlongRoute__C8MapRouteP9RouteImpliPQ28MapRoute12POIALRBufferii
+      e.g. getPOIAlongGuidedRoute__8MapRouteiii
+[6] edal18PredStDebuggerImpl
+      e.g. variableToString__Q24edal18PredStDebuggerImplPQ24edal16CVariableStorageQ24edal14scriptlet_typelR9CfcStringRPCc
+      e.g. skipSpaces__CQ24edal18PredStDebuggerImplPcRUiRl
+[6] MapAPI
+      e.g. TestVehicleMove__6MapAPIii
+      e.g. NextMapPosition__6MapAPIj
+[6] RouteSection
+      e.g. setStatusManeuverList__12RouteSectionQ225CfcTypeStatusManeuverList19
+      e.g. getStatusRoadClassStatistic__12RouteSection
+[5] MapRenderer
+      e.g. setupAlphaTable__C11MapRenderer
+      e.g. __dl__11MapRendererPv
+[5] CfcTypePositionOnRoute
+      e.g. getDistanceFromNode__22CfcTypePositionOnRoute
+      e.g. __nw__22CfcTypePositionOnRouteUi
+[5] MapController
+      e.g. VehiclePositionUpdate__13MapController
+      e.g. GetBoundingGeoRect__C13MapController
+[5] CfcMapConfigurationStub
+      e.g. processAddMapWaypointTourBulkReq__C23CfcMapConfigurationStubRC20CfcMsgGenericMessage
+      e.g. processRemoveMapWaypointTourBulkReq__C23CfcMapConfigurationStubRC20CfcMsgGenericMessage
+[5] RouteCalculation
+      e.g. _$_16RouteCalculation
+      e.g. suppress_detour__16RouteCalculationP6RCNodebt
+[5] RouteCalculatorManager
+      e.g. shortenViaRoute__22RouteCalculatorManagerP8RCResulti
+      e.g. calculateProceedSections__22RouteCalculatorManager
+[5] EHDatagramGraph
+      e.g. SetSlope__15EHDatagramGraphcbRUc
+      e.g. IsLeftHand__15EHDatagramGraph
+[5] GuidanceVoiceConfig
+      e.g. getCurrentChimeAreaConcept__19GuidanceVoiceConfig
+      e.g. isOrigGuidanceVoiceConfigUsed__19GuidanceVoiceConfig
+[5] CfcRouteProxy
+      e.g. stopPoiAlongRouteSearch__13CfcRouteProxyi
+      e.g. getBoundingArea__13CfcRouteProxyPt17CfcUtilFixedArray1ZP22CfcTypePositionOnRoute
+[5] LocationManagerImpl
+      e.g. createAddress__19LocationManagerImplP17CfcTypeCoordinateG9CfcStringiib
+      e.g. createLocation__19LocationManagerImplP26CfcTypeLocationDescription
+[5] NavigationInfo
+      e.g. SetLatitudeDirection__14NavigationInfoQ214NavigationInfo26POSITION_LATITUDEDIRECTION
+      e.g. SetStreetInfo__14NavigationInfoUsbQ214NavigationInfo29STREETINFO_SIGN_STEER_PERIODEUcQ21
+[5] cMediaWrapper
+      e.g. sendCORMediaInfo__13cMediaWrapperPP19CfcTypeNavMediaInfo
+      e.g. SwitchApplicationsToNoDBAL__13cMediaWrapper
+[4] CfcTypeMapMatchingSegment
+      e.g. getSpeedUnit__25CfcTypeMapMatchingSegment
+      e.g. setSpeedUnit__25CfcTypeMapMatchingSegmentQ216CfcTypeSpeedUnit10SpeedUnit_
+[4] CfcSvcModelEndPointMapper
+      e.g. __nw__25CfcSvcModelEndPointMapperUi
+      e.g. mapEndPointToTask__25CfcSvcModelEndPointMapperR23CfcMsgEndPointInterfaceR22CfcSvcServiceInterface
+[4] CfcPositioningProxy
+      e.g. getGpsTimeF__19CfcPositioningProxy
+      e.g. getGpsDetailedPositionF__19CfcPositioningProxy
+[4] CfcMsgSystemMessageFactory
+      e.g. encode__26CfcMsgSystemMessageFactoryR19CfcIoCodecInterfaceR17CfcMsgBaseMessageR13CfcUtilBuffer
+      e.g. _GLOBAL_$I$__26CfcMsgSystemMessageFactory
+[4] CfcTypePoiAlongRouteSearchDescription
+      e.g. _vt$37CfcTypePoiAlongRouteSearchDescription
+      e.g. setFuelTypeId__37CfcTypePoiAlongRouteSearchDescriptioni
+[4] RoutePathOverlap
+      e.g. getOverlapIndex__16RoutePathOverlapiRi
+      e.g. __nw__16RoutePathOverlap"
+[4] CfcSpellerProxy
+      e.g. getPossiblePlaceTypesF__15CfcSpellerProxy
+      e.g. __vd__15CfcSpellerProxyPvUi
+[4] CfcMdlModelProxy
+      e.g. getParentF__16CfcMdlModelProxyi
+      e.g. _vt$16CfcMdlModelProxy
+[4] CfcTypePoiAlongRouteListEntry
+      e.g. __vd__29CfcTypePoiAlongRouteListEntryPv
+      e.g. __tf29CfcTypePoiAlongRouteListEntry
+[4] CArr_RouteGuidanceMain
+      e.g. endHtml__22CArr_RouteGuidanceMain
+      e.g. writeError__22CArr_RouteGuidanceMainG9CfcString
+[4] RCMViaPointTable
+      e.g. dump__16RCMViaPointTable
+      e.g. __tf16RCMViaPointTable
+[4] CfcCString
+      e.g. replace__10CfcCStringUiUiPCc
+      e.g. rightJustify__C10CfcCStringUicb
+[4] CFlowTmc
+      e.g. getLocCode__C8CFlowTmc
+      e.g. flowTmcGetLinkSegment__C8CFlowTmc
+[4] CfcMediaMdlProxy
+      e.g. __nw__16CfcMediaMdlProxyUi
+      e.g. __dl__16CfcMediaMdlProxyPv
+[4] CfcGuidanceManagerProxy
+      e.g. requestSentencesF__23CfcGuidanceManagerProxybiG9CfcString
+      e.g. requestSentences__23CfcGuidanceManagerProxybiG9CfcString
+[4] MapIconManager
+      e.g. getDestinationIconBounds__C14MapIconManagerRC8MapPointbR7MapRect
+      e.g. drawRoadLabelIcon__14MapIconManagerRC8MapPointib
+[4] CFlowTmcWorker
+      e.g. testAdd__14CFlowTmcWorkerUiUi
+      e.g. sendMultiUpdateMessage__14CFlowTmcWorkerR29MDCacheFlowMultiUpdateMessage
+[4] Volume
+      e.g. __vn__6VolumeUi
+      e.g. PreMount__6Volume
+[4] CfcAspectGuidanceActiveChangedEvent
+      e.g. _35CfcAspectGuidanceActiveChangedEvent$ID
+      e.g. __dl__35CfcAspectGuidanceActiveChangedEventPv
+[4] CfcTypeRouteStatusSet
+      e.g. setStatusRoutePathChanged__21CfcTypeRouteStatusSetb
+      e.g. __dl__21CfcTypeRouteStatusSetPvUi
+[4] CfcTypeDeadReckoningDetailedPosition
+      e.g. getDelta_distance__36CfcTypeDeadReckoningDetailedPosition
+      e.g. setLongitude__36CfcTypeDeadReckoningDetailedPositiond
+[4] CfcPhonemeDataRetrieverProxy
+      e.g. getIntersectionRecords__28CfcPhonemeDataRetrieverProxyPt17CfcUtilFixedArray1Zi
+      e.g. getCountriesByIdList__28CfcPhonemeDataRetrieverProxyQ225CfcTypeImplementationType19I
+[4] CfcIoBinaryCodec
+      e.g. writeFloat__16CfcIoBinaryCodecR13CfcUtilBufferf
+      e.g. writeLong__16CfcIoBinaryCodecR13CfcUtilBufferx
+[4] DestinationInputSession
+      e.g. getPossibleCharacters__23DestinationInputSessionQ216
+      e.g. getListOfPossibilities__23DestinationInputSessionQ216CfcTypePlaceType10PlaceType_iiQ222CfcTypeTranslationType16TranslationType_
+[4] FileTypeTable
+      e.g. __nw__13FileTypeTableUi
+      e.g. CreateFile__13FileTypeTablePCcilRP4File
+[3] CompressedFile
+      e.g. Reset__14CompressedFile
+      e.g. __dl__14CompressedFilePv
+[3] PSD_Database
+      e.g. PSD_Ges_Geschwindigkeit_Gespann__C12PSD_Database
+      e.g. PSD_wahrscheinlichster_Pfad__C12PSD_Database
+[3] CfcTypeNavMediaRequestCopyDatabase
+      e.g. setNavMediaVersionDVD__34CfcTypeNavMediaRequestCopyDatabaseP24CfcTypeNavMediaDBVersion
+      e.g. _34CfcTypeNavMediaRequestCopyDatabase$MEMBER_DESCRIPTOR
+[3] CfcTypeRouteSectionDetourStatusSet
+      e.g. __dl__34CfcTypeRouteSectionDetourStatusSetPvUi
+      e.g. setStatusRoutePath__34CfcTypeRouteSectionDetourStatusSetQ222CfcTypeS
+[3] CfcTypeStreetListEntry
+      e.g. _vt$22CfcTypeStreetListEntry
+      e.g. setCityName__22CfcTypeStreetListEntryG9CfcString
+[3] CfcTypeSlot
+      e.g. _11CfcTypeSlot$OBJECT_IDÎ
+      e.g. isDrivable__11CfcTypeSlot
+[3] StreetList
+      e.g. getCityName__10StreetListUlR9CfcString
+      e.g. generateStreetList__10StreetListP9RoutePathiiiiPiN36
+[3] CfcTypeRoadClassStatistic
+      e.g. setCountry__25CfcTypeRoadClassStatisticG9CfcString
+      e.g. getCountry__25CfcTypeRoadClassStatistic
+[3] CfcDataStream
+      e.g. unsetDevice__13CfcDataStream
+      e.g. __ls__FR13CfcDataStreamRC10CfcCString
+[3] Adas_Most_Dispatcher
+      e.g. Send__20Adas_Most_DispatcherP12DispMqStruct
+      e.g. SetFBlockAvailable__20Adas_Most_Dispatcheri
+[3] NavMediaManagerImpl
+      e.g. getMediaModel__19NavMediaManagerImpl
+      e.g. __dl__19NavMediaManagerImplPvUi
+[3] CfcTypeTiLocationDescription
+      e.g. _28CfcTypeTiLocationDescription$MEMBER_DESCRIPTOR
+      e.g. getTypeDescriptor__C28CfcTypeTiLocationDescription
+[3] MapIntersectionZoom
+      e.g. IntersectionZoomActivate__19MapIntersectionZoomP29MapIntersectionZoomProperties
+      e.g. IntersectionZoomDeactivate__19MapIntersectionZoomP29MapIntersectionZoomProperties
+[3] CfcJourneyModelProxy
+      e.g. __vd__20CfcJourneyModelProxyPv
+      e.g. __dl__20CfcJourneyModelProxyPvUi
+[3] MapLoader
+      e.g. __vn__9MapLoaderUi
+      e.g. getCumulationFlag__9MapLoader
+[3] master_rec
+      e.g. vp_calc_dist_err_park_garage__FP10master_rec
+      e.g. vd_update__FP10master_rec
+[3] RBP_JR_Client
+      e.g. __dl__13RBP_JR_ClientPv
+      e.g. _$_13RBP_JR_Client
+[3] MapCTLabeling
+      e.g. CreateAllLabels__13MapCTLabelingV
+      e.g. GetViewPort__13MapCTLabelingP8MapPoint
+[3] StubSegs
+      e.g. filter_stubs__8StubSegsP16vehicle_location
+      e.g. __nw__8StubSegsUi
+[3] MapGraphicsUGL
+      e.g. _vt$14MapGraphicsUGL
+      e.g. setTexture__14MapGraphicsUGLP8MapImage
+[3] CfcTypeListDatabaseNames
+      e.g. __dl__24CfcTypeListDatabaseNamesPv
+      e.g. __nw__24CfcTypeListDatabaseNamesUi
+[3] ObjectFactory
+      e.g. getPlaceValue__13ObjectFactoryP15CfcTypeLocationQ216CfcTypePlaceType10PlaceType_
+      e.g. toString__13ObjectFactoryP17CfcTypeCoordinate
+[3] CfcRoadwayblockingRoadwayBlockingStatusFuture
+      e.g. __vn__45CfcRoadwayblockingRoadwayBlockingStatusFutureUi
+      e.g. __vd__45CfcRoadwayblockingRoadwayBlockingStatusFuturePv
+[3] CfcAspectAlternativeAvailableEvent
+      e.g. __34CfcAspectAlternativeAvailableEventRC34CfcAspectAlternativeAvailableEvent
+      e.g. getAlternativeNumber__34CfcAspectAlternativeAvailableEvent
+[3] CfcTypeStreetList
+      e.g. setStreetListEntries__17CfcTypeStreetListPt17CfcUtilFixedArray1ZP22CfcTypeStreetListEntry
+      e.g. __tf17CfcTypeStreetList
+[3] CfcSvcMessageHandlerFactory
+      e.g. __vn__27CfcSvcMessageHandlerFactoryUi
+      e.g. setInstance__27CfcSvcMessageHandlerFactoryP36CfcSvcMessageHandlerFactoryInterface
