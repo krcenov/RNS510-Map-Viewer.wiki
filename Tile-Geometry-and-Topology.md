@@ -213,9 +213,34 @@ any plausible link-id magnitude, ruled out on scale alone; `bytes[1:5]`
 (the already-ruled-out road-class candidate) also scored 0/2,963. This
 is now a **complete sweep** of every `eeu.rd` field documented as
 unresolved or candidate — none of them are the link-id's external
-reference. Its independent meaning remains genuinely open. See
-[eeu.rd](eeu-rd-Road-Routing-Graph) for the record layout. Full writeup: `resolve_topology_adjacency()`'s own
-docstring in `research/map_compressed_reader.py`.
+reference. See [eeu.rd](eeu-rd-Road-Routing-Graph) for the record layout.
+
+**UPDATE, a still-later session: the "3.6-7.7 million" reading above
+explained, and the sweep is now even more complete, not just repeated.**
+`eeu.rd`'s own `bytes[5:8]` are no longer an ambiguous "candidate" —
+a later session's real `DBAL.OUT` disassembly fully decoded them as TWO
+separate small fields, `typeID` (bytes `[5:7]`, uint16, real range
+0-2571) and `roadInfo` (byte `[7]`, packed bit flags). Decoding 15 real
+sampled records both ways confirms the old reading was exactly this
+pair misread as one 24-bit value: `roadInfo` is a near-constant 118 on
+populated records, and `118 × 65536 = 7,733,248` — precisely the base
+of the "3.6-7.7 million" range, with `typeID` (0-2571) riding on top as
+the small variation seen between records. Not a new lead: `typeID` is a
+street-type CATEGORY (shared by thousands of segments of the same
+class, ~2,571 total distinct values across 8.8M records) and `roadInfo`
+is a near-constant flags byte — neither can mathematically reproduce
+link-id's own observed signature (74.2% of real values shared by
+*exactly* 2 points, a dense near-unique-per-tile numbering). `eeu.rd`'s
+entire header is now fully, semantically accounted for (every byte has
+a confirmed real meaning, not just a ruled-out numeric range), closing
+this file off more completely than before. [`eeu.iof`](eeu-iof-Parallel-Road-Array)'s
+own now-cracked `IOF_Record` fields (`offset`/`count`/`type`) were also
+checked structurally — same conclusion, none has the right shape
+(a pointer-like offset, a small count, and a validity flag, not a
+dense per-segment numbering). The link-id's independent meaning remains
+open, but the search inside the two most semantically obvious
+candidate files is now about as exhausted as it can be without a new
+file or a genuinely different kind of lead.
 
 ### Known remaining gaps
 
