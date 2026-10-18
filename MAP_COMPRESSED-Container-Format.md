@@ -1,7 +1,9 @@
 # MAP_COMPRESSED Container Format
 
 **Status: 🟡 Partially cracked** — the flat tile table is ✅ cracked and
-validated at scale; the geo-index prefix is ⚪ not cracked.
+validated at scale; the geo-index prefix is 🟡 partially cracked (real
+architecture identified, one record field fully decoded, exact node/MBR
+byte layout still not reached).
 
 The container used by `eeuz.mp0`, `.mg1`–`.mg4` (`files.cfg`
 compressionType `2`). See [Tile Geometry and Topology](Tile-Geometry-and-Topology)
@@ -17,20 +19,51 @@ padding after — directory data starts immediately at byte 80.
 
 Two sub-parts:
 
-### 1. Geo-index prefix — ⚪ not cracked
+### 1. Geo-index prefix — 🟡 partially cracked
 
 Byte 80 → `table_start` (~87.7KB for `mg4`'s 6,110 tiles, ~14.4
 bytes/tile). Variable-length records starting with an ascending uint32
 counter, plus more fields; naive parsing becomes unreliable past the
-first ~10 records (small integers collide). Some embedded 4-byte values,
-divided by 100000, land in plausible Eastern-Europe lat/lon ranges — a
-plausible-but-unproven lead that this is a geographic index mapping a
-coordinate/grid cell to a row in the flat table below.
+first ~10 records (small integers collide).
+
+**Real architecture identified via firmware disassembly**: a genuine
+**R-tree** (`MDCacheTIRTree`, real mangled C++ symbols — `findNode`,
+`QSortForRTreeCreation::enlargeMBR`/`splitNodeElements`, a real
+sort-tile-recursive bulk-load implementation). Explains the
+previously-unexplained properties directly: variable-length per-tile
+records (a real R-tree node holds a variable child count) and the
+ascending-counter walk's own breakdown after ~10-32 entries (multiple
+interleaved counters at different tree levels, not one flat sequence).
+The exact node/MBR byte layout was **not** reached this way — every
+disassemblable function near this cluster turned out to be a thin
+wrapper (RPC proxy, lock/unlock pair) calling into an unreachable code
+region. See [Firmware Reversing](Firmware-Reversing).
+
+**One real field cracked anyway, from the raw bytes directly, informed
+by (not dependent on) that architecture**: a `[int32 coord][int32
+tile_id][int32 tile_id+1]` 12-byte shape recurs through this region,
+where `coord/100000` is a real `lon_max` or `lat_max` for that tile (one
+bound only, never a full bbox — confirmed a running MAXIMUM is tracked,
+0/N matches against either axis's MIN across every sample checked).
+Coverage, cross-validated against independently-computed real tile
+bboxes: **~45% exact-match** on 2 independent files (`mg4`: 1,064/2,367
+checkable; `mg3`: 3,049/6,671 checkable). The **axis** (lon vs. lat) is
+no longer ambiguous: the byte immediately after the 12-byte triple is a
+real tag — `0x88` on every single `lon_max`-validated record, `0x89` on
+every single `lat_max` one, zero exceptions across both files. A
+separate ~0/1-tagged byte group recurring in the same region was tested
+as a possible internal-node-MBR or near-miss-bound signal and
+**refuted both ways** (no correlation with either a tile-id-neighborhood
+MBR or its own referenced tile's real bounds — most likely scan-noise
+coincidences, not a second real record kind).
 
 **This is what you'd need to look up "which tile covers lat/lon X,Y" from
 the file's own index, or to register a brand-new tile where none exists
-yet.** In the meantime, `build_geo_index()` (see below) provides a
-practical workaround.
+yet.** In the meantime, `build_geo_index()` (see below) and the
+real-but-partial `scan_native_geo_hints()` (same mechanism as above, no
+tile decompression needed, ~20-100x faster but only ~45% of tiles)
+provide practical workarounds — neither is a substitute for the real
+R-tree lookup this region implements.
 
 ### 2. Flat offset/length table — ✅ cracked, validated at scale
 

@@ -189,3 +189,44 @@ dict (`mg4`/`mg3`: 5,000m; others unchanged at 200m), passed at both
 of `MapData`'s own call sites. Verified with a live redraw test:
 rendered connected-roads line pixels increased at 2 zoom levels
 (667→1,183, 1,055→1,460) — more real edges now drawn.
+
+## "Highlight junctions" checkbox ("v28 → v29")
+
+Recolors a point whose resolved adjacency degree (from the same graph
+"Draw connected roads" already resolves) is ≥3 — medium blue for a
+3-4-way junction, deep purple for a genuine 5+-way one — so a real
+intersection is visible at a glance instead of only inferrable from
+where lines happen to converge. Purely additive: only ever recolors a
+dot that would already be drawn, on the exact same found+high-confidence
+features connected-roads mode already gates on.
+
+## "Load last ISO" button and persistence ("v29 → v30")
+
+The last successfully-opened ISO path is now saved to a small per-machine
+`viewer_config.json` (gitignored) and offered back via a one-click "Load
+last ISO" button next to the ISO status label, plus a matching File menu
+entry — skips the file-picker dialog on every subsequent launch. Verified
+with a full round trip through the real background-load flow: a fresh
+`App` instance reads the saved path at startup, the button is enabled,
+and clicking it successfully reopens the real ISO.
+
+## "Highlight unresolved topology" checkbox ("v30 → v31")
+
+Prompted by a user right-clicking a real point that rendered as an
+ordinary dot with no way to tell it apart from one with real resolved
+connectivity. Recolors every point of a feature whose adjacency
+genuinely couldn't be resolved (`"found": False` or `"confidence":
+"low"`, see [Tile Geometry and Topology](Tile-Geometry-and-Topology#finding-the-table--mostly-solved))
+in neutral gray. OFF by default (diagnostic aid, not a normal viewing
+mode) — verified against the real point that prompted it.
+
+## "Draw cross-tile connections" checkbox ("v31 → v32")
+
+Surfaces [`resolve_cross_tile_adjacency()`'s](Tile-Geometry-and-Topology#known-remaining-gaps)
+real, validated mutual-nearest-neighbor matches as orange connecting
+lines across tile boundaries, computed fresh each redraw from whatever
+tiles are currently pooled. OFF by default. Verified end-to-end against
+the real ISO: reconstructed the exact data the redraw code path builds
+for the module's own human-verified cross-tile example (`mg4` tile
+2384↔2385) and confirmed it recovers the known match plus two further
+ones in the same tile pair.

@@ -53,6 +53,7 @@ about, one page each. **Status legend**:
 | `db_vid_get_map_id_V000` | (accessor, name only) | ⚪ | [Firmware-Fn-db-vid-get-map-id](Firmware-Fn-db-vid-get-map-id) |
 | `db_vid_get_pcl_id_V000` | (accessor, name only) | ⚪ | [Firmware-Fn-db-vid-get-pcl-id](Firmware-Fn-db-vid-get-pcl-id) |
 | `db_find_node` | (accessor, name only) | ⚪ | [Firmware-Fn-db-find-node](Firmware-Fn-db-find-node) |
+| `db_page_pcl_V000` | (accessor, name only) | ⚪ | [Firmware-Fn-db-page-pcl](Firmware-Fn-db-page-pcl) |
 
 ## The load base
 

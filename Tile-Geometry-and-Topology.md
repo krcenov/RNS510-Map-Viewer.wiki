@@ -103,6 +103,21 @@ cases), not correlated with feature size. A `"found": False` result means
 exactly that: no table could be located for that specific feature in this
 tile, honestly reported rather than fabricated.
 
+**A real search-window bug found and fixed, a later session.** The
+table-location search only looked up to 2,000 bytes past where it
+started — narrower than some features' own table size, meaning a
+later feature's search could never reach a single byte past an earlier
+feature's reserved range, no matter how loose the magnitude cap got. Not
+a format mystery, a search-space bug. Naively widening the window for
+every feature recovers real wins but also regresses previously-good
+features (a wider candidate pool can change which feature "wins" a
+shared search first). **Fixed with two passes instead of one wider
+pass**: the original narrow search runs first, completely unchanged,
+and only whatever is still unresolved afterward gets a second, wider
+retry using the reservations pass 1 already made. Measured on 350
+sampled multi-feature tiles across 2 layers: 60 real wins, **zero
+regressions**.
+
 ### Node-id ↔ coordinate mapping — ✅ cracked (the "shared link-id" mechanism)
 
 A record does **not** reference a neighbor's point index directly.
@@ -226,19 +241,42 @@ docstring in `research/map_compressed_reader.py`.
   remains genuinely unsolved; this specific approach is closed, not
   just untried. Full writeup: `resolve_topology_adjacency()`'s own
   docstring in `research/map_compressed_reader.py`.
-- **An even bigger version of the same gap: CROSS-TILE edges, real
-  example confirmed.** User right-clicked 2 real `mg4` points expected to
-  connect: tile 2384 point 132 (23.45508, 42.63235) and tile 2385 point 12
-  (23.45595, 42.63224) — different tiles, ~72m apart. Confirmed the
-  structural signature matches a genuine tile-boundary split exactly:
-  both resolve "high" confidence locally, but each is a degree-1 dead end
-  within its own tile (no further neighbor). The 2 points' own raw
-  topology records share NO common field value — the intra-tile
-  shared-link-id mechanism genuinely can't reach across tiles. This is
-  the same problem the firmware string-mining found a real, NAMED
-  pipeline for (`db_vid_get_map_id_V000`/`db_vid_get_pcl_id_V000`) but
-  never cracked at the byte level — this example is real ground truth
-  preserved for that future attempt.
+- **CROSS-TILE edges — ✅ cracked, a later session, via pure geometry
+  instead of an on-disk reference.** The original real example: 2
+  `mg4` points expected to connect, tile 2384 point 132 (23.45508,
+  42.63235) and tile 2385 point 12 (23.45595, 42.63224), ~72m apart.
+  Confirmed the structural signature matches a genuine tile-boundary
+  split exactly: both resolve "high" confidence locally, but each is a
+  degree-1 dead end within its own tile. The 2 points' own raw topology
+  records share NO common field value — the intra-tile shared-link-id
+  mechanism genuinely can't reach across tiles, and the firmware's own
+  NAMED pipeline for this (`db_vid_get_map_id_V000`/`db_vid_get_pcl_id_
+  V000`, see [Firmware Reversing](Firmware-Reversing)) has no recoverable
+  code address either. **Solved anyway, by inferring the same real-world
+  fact from geometry instead of an explicit reference**: a road cut in
+  half by a tile boundary leaves a degree-1 dead end in BOTH tiles, at
+  near-identical coordinates, so matching each tile's dead ends to their
+  **mutual** nearest degree-1 point in a geographically adjacent tile
+  (not just nearest one-directionally — mutuality is what separates a
+  real continuation from a merely-nearby unrelated dead end) recovers the
+  real edge. Validated with a NEAR-vs-FAR controlled comparison, same
+  methodology as the cross-feature test above, on 2 independent layers
+  using real geographic tile clusters (not tile-id sampling, since tile
+  id order is already known non-spatial): `mg4` Sofia cluster, 60/184
+  real-neighbor pairs match (73 edges, all under 150m) vs. **0/920**
+  far-control pairs; `mg2` same area, 34/55 match (66 edges) vs. **0/550**
+  far-control. Independently rediscovers the original 72m example without
+  being special-cased for it, plus a 2nd match in that same tile pair not
+  previously documented. Extended and re-validated for multi-feature
+  tiles too (169/524 near-pair matches vs. 0/1,572 far-control). The
+  150m distance cutoff is load-bearing, not a round number: mutuality
+  alone with no cutoff still finds "matches" with a bimodal distance
+  distribution reaching 97,630m — the cutoff is what isolates the real
+  cluster from that noise. Shipped as `resolve_cross_tile_adjacency()`
+  and wired into [the map viewer](Map-Viewer-Tool) as "Draw cross-tile
+  connections". Not yet audited: the 32-68% of real neighbor pairs that
+  do NOT produce a match (plausibly genuine — not every tile boundary
+  cuts a road — but not confirmed pair-by-pair).
 - **`decode_topology()`'s own graph-walk hypothesis was tested and
   definitively refuted**: a single feature's topology sub-graph is
   provably **not** graph-isomorphic to its own point-sequence path (on a
@@ -261,6 +299,5 @@ section.
 ## Reader code
 
 `research/map_compressed_reader.py` — `decode_features()`,
-`decode_tile_header()`, `decode_topology()`, `resolve_topology_adjacency()`
-(see that function's own docstring for the full mechanism writeup, every
-validation number, and all known caveats in detail).
+`decode_tile_header()`, `decode_topology()`, `resolve_topology_adjacency()`,
+`resolve_cross_tile_adjacency()`.
