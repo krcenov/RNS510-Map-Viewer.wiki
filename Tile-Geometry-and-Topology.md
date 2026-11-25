@@ -302,6 +302,39 @@ file or a genuinely different kind of lead.
   connections". Not yet audited: the 32-68% of real neighbor pairs that
   do NOT produce a match (plausibly genuine — not every tile boundary
   cuts a road — but not confirmed pair-by-pair).
+
+  **UPDATE, a still-later session: re-validated against the REAL node
+  graph (`research/parcel_reader.py`, see [MAP_COMPRESSED Container
+  Format](MAP_COMPRESSED-Container-Format)) once that replaced the old
+  heuristic adjacency as the viewer's active model — the mechanism holds
+  up, but the ORIGINAL `mg4` 72m example above turns out not to be a
+  real cross-tile case at all.** Checked directly: the real node at
+  that exact coordinate (tile 2384, node 132) has degree **2** in the
+  real graph, not 1 — it's a genuine THROUGH-point, connected within
+  the SAME tile to another real segment (node 127 on one side, node 53
+  on the other). The old model's "dead end" there was an artifact of
+  its own imperfect feature-chain splitting, not a real topological
+  fact; the coincidental 72m proximity to tile 2385's own (likewise
+  artifactual) dead end was never a real road continuation.
+
+  **Broader real-node-degree survey (200 random tiles per layer, all
+  5 layers) explains why, and confirms the mechanism is still sound
+  where it actually applies**: real degree-1 nodes are common on `mp0`
+  (15.4% of all nodes, present in **200/200** sampled tiles) but
+  genuinely rare on the generalized layers (`mg1` 0.18%, `mg2` 0.07%,
+  `mg3` 0.08%, `mg4` 0.07%, present in only 18-49/200 tiles each) —
+  expected, not a bug: a generalized/simplified road network is mostly
+  through-roads by construction, with real dead-ends mostly confined to
+  the full-detail `mp0` layer. Re-ran the exact same NEAR-vs-FAR
+  controlled comparison on a real `mp0` Sofia cluster (160 tiles, real
+  degree-1 nodes from the new model, not the old heuristic): **268
+  matches on NEAR pairs vs. 0/1,000 FAR control pairs** — the same
+  clean, exact-zero signal as every prior run. **Practical takeaway**:
+  "Draw cross-tile connections" now correctly finds real matches
+  mostly on `mp0` (where real dead-ends are common) and rarely on
+  `mg1`-`mg4` (where they're genuinely almost absent) -- seeing few or
+  no cross-tile lines on the generalized layers is the real data, not
+  a regression.
 - **`decode_topology()`'s own graph-walk hypothesis was tested and
   definitively refuted**: a single feature's topology sub-graph is
   provably **not** graph-isomorphic to its own point-sequence path (on a
