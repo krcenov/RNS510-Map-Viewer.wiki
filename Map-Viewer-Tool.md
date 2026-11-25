@@ -711,13 +711,20 @@ monotonic/additive point-count growth and cache reuse on re-zooming).
 
 ## "Highlight junctions" checkbox
 
-Recolors a point whose resolved adjacency degree (from the same graph
-"Draw connected roads" already resolves) is ≥3 — medium blue for a
-3-4-way junction, deep purple for a genuine 5+-way one — so a real
-intersection is visible at a glance instead of only inferrable from
-where lines happen to converge. Purely additive: only ever recolors a
-dot that would already be drawn, on the exact same found+high-confidence
-features connected-roads mode already gates on.
+Recolors a point whose node degree is ≥3 — medium blue for a 3-4-way
+junction, deep purple for a genuine 5+-way one — so a real intersection
+is visible at a glance instead of only inferrable from where lines
+happen to converge. Purely additive: only ever recolors a dot that
+would already be drawn by "Draw connected roads".
+
+**UPDATE, a later session**: the viewer's active model switched from
+the old heuristic adjacency (`resolve_topology_adjacency()`) to the
+real on-disc segment/node graph (`research/parcel_reader.py`, see
+[Tile Geometry and Topology](Tile-Geometry-and-Topology)). Node degree
+now comes straight from each tile's real `nodes` section
+(`topo_caches[layer][tile_id]["node_degree"]`), not an inferred
+shared-link-id count — same checkbox, same visual behavior, exact
+real degree instead of a resolved estimate.
 
 ## "Load last ISO" button and persistence
 
@@ -733,11 +740,20 @@ and clicking it successfully reopens the real ISO.
 
 Prompted by a user right-clicking a real point that rendered as an
 ordinary dot with no way to tell it apart from one with real resolved
-connectivity. Recolors every point of a feature whose adjacency
-genuinely couldn't be resolved (`"found": False` or `"confidence":
-"low"`, see [Tile Geometry and Topology](Tile-Geometry-and-Topology#finding-the-table--mostly-solved))
-in neutral gray. OFF by default (diagnostic aid, not a normal viewing
-mode) — verified against the real point that prompted it.
+connectivity. Recolors every point of a feature whose topology
+genuinely couldn't be resolved in neutral gray. OFF by default
+(diagnostic aid, not a normal viewing mode) — verified against the
+real point that prompted it.
+
+**UPDATE, a later session**: now that connectivity comes from the
+real parcel node graph (see [Tile Geometry and
+Topology](Tile-Geometry-and-Topology)), "unresolved" means the real
+parcel for that whole tile failed to decode and the tile fell back to
+the old feature-only model (`decode_tile()` tags every feature in that
+tile `"topology_unresolved": True`) — not a per-feature low-confidence
+heuristic result as before. This should now be rare: the real decoder
+handles the overwhelming majority of tiles, so seeing gray here is a
+genuine decode failure worth investigating, not routine noise.
 
 ## "Draw cross-tile connections" checkbox
 
@@ -749,3 +765,15 @@ the real ISO: reconstructed the exact data the redraw code path builds
 for the module's own human-verified cross-tile example (`mg4` tile
 2384↔2385) and confirmed it recovers the known match plus two further
 ones in the same tile pair.
+
+**UPDATE, a later session**: the degree-1 "dead end" points this
+feature matches on now come from the real parcel node graph, not the
+old heuristic — and the original `mg4` 2384↔2385 example above turned
+out to be an artifact of the old model (the real node there has degree
+2, not 1; see [Tile Geometry and Topology](Tile-Geometry-and-Topology)
+for the full investigation). Real degree-1 nodes are common on `mp0`
+(present in essentially every tile) but genuinely rare on `mg1`-`mg4`
+(generalized layers are mostly through-roads by design), so this
+checkbox will now draw lines mostly when viewing `mp0` and rarely fire
+on the coarser layers — that is accurate, not a sign it stopped
+working.
