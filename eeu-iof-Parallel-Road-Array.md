@@ -250,6 +250,14 @@ exact selection rule (which segment of a multi-segment route gets
 picked, and what determines the remaining ~55% of settlement-name
 anchors) is still not recovered.
 
+**A still later session put this exact "route-code-shaped `eeu.rd`
+name" signal to direct practical use**, independent of the anchor
+mechanism itself: real route-number shields (A1/A6/E79/...) for map-
+viewer rendering, found directly in `eeu.rd` without needing an
+`eeu.iof` anchor at all — see
+[`eeu.rd`'s own page](eeu-rd-Road-Routing-Graph) for the full
+write-up and validation numbers.
+
 ## A later session's 3rd `count` cross-reference, tested and refuted
 
 `eeuz.rl`'s own per-`eeu.rd`-index reference count (the

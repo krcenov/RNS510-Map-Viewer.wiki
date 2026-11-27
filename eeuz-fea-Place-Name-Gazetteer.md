@@ -28,6 +28,17 @@ Caspian Seas; Gulf of Bothnia), islands (the whole Greek archipelago), and
 Asian Highway numbers AH30/AH61/...). None of the already-cracked
 road-geometry files carry this content.
 
+**A later session found a working alternative for map-viewer route
+shields that does NOT need this file's own absolute-position problem
+solved at all**: `eeu.rd` itself already has dedicated bare-route-code
+name records at/near a highway's real coordinates (e.g. a real `"A6"`
+record ~2m from its own `"LYULIN"` descriptive-name sibling) — see
+[`eeu.rd`'s own page](eeu-rd-Road-Routing-Graph) for the full
+write-up. `.fea`'s own route-shield content may still be useful for
+something this simpler path doesn't cover (e.g. non-Bulgarian route
+codes, or a route's full official designation), but it is no longer
+the only lead for this specific need.
+
 ## Container
 
 Same 80-byte `(*$SIEMENS&^)`/`Copyright 1998` header as MAP_COMPRESSED,

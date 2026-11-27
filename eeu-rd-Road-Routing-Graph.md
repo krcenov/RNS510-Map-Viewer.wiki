@@ -175,6 +175,60 @@ the start of the file decode to Linosa, Sicily; records ~300MB in decode
 to Timișoara, Romania. Both match real street names at those exact
 coordinates.
 
+## A later session: real route-number shields (A1, A6, E79, ...) found directly in `eeu.rd` itself — not `eeuz.fea`
+
+The map-rendering tile format (`eeuz.mp0`/`.mg1`-`.mg4`,
+[MAP_COMPRESSED Tiles](MAP_COMPRESSED-Tiles-mp0-mg1-mg4)) has no route-
+number field of its own, and the one file that looked most likely to
+carry route-shield TEXT, [`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer),
+was already shown (real `DBAL.OUT` disassembly) to have no recoverable
+absolute position for its own entries — a likely dead end for placing
+anything from it on the map. A session working on map-viewer road
+styling found a much simpler path that needed no new file format at
+all:
+
+**`eeu.rd` already contains a SEPARATE record, at or very near a real
+highway's own coordinates, whose `name` field is JUST the bare route
+code** — e.g. a real `"LYULIN"` record (Sofia's A6 ring motorway, its
+own descriptive name) sits ~2m from a sibling record reading `"A6"` at
+the exact same spot. Same pattern for Hemus/A2 (`"HEMUS"` + a nearby
+`"A2"`, ~30m apart). This is the same `eeu.rd`-name-is-a-bare-route-
+code phenomenon [`eeu.iof`'s own anchor-enrichment finding](eeu-iof-Parallel-Road-Array)
+already documented (`is_route_like_name()`, real examples `R102`/
+`B32`/`SS1`) — just applied directly to `eeu.rd` itself instead of via
+an `eeu.iof` anchor specifically.
+
+**Validated at scale**: of all real `eeu.rd` records with the cracked
+`highway` bit set, **89.75%** already have a route-code-shaped name
+themselves (`is_route_like_name()`, no new regex needed). A random
+sample of real highway points, matched to their nearest such
+route-code record, resolves within 1km **98.0%** of the time (98.7%
+within 5km/15km) — Bulgaria-wide, not just the 2 hand-checked motorways
+above.
+
+**One real limitation, not yet worked around differently**: `eeuz.mg4`
+(the actual highway RENDERING tile layer) has zero address-list
+entries on every tile sampled (see [`eeu.si`'s own page](eeu-si-Segment-Classification-Table)
+for where this was first established), so a rendered `mg4` motorway
+segment has no `road_id` to look up a name from directly. The working
+fix is SPATIAL, not a direct road_id join: build a flat index of every
+highway-flagged, route-code-named `eeu.rd` record's own (lon, lat,
+name) — vectorizable straight off `road_naming.RdCache`'s already-
+resident `lon`/`lat`/`highway` arrays, just one Python loop over the
+highway-flagged subset to test each name (not further vectorizable,
+`is_route_like_name()` is a regex, not a numpy op) — then do a nearest-
+neighbor lookup (same `cos_lat`-scaled distance metric and
+`np.argmin()` pattern already used for `eeu.iof`'s own anchor lookup,
+see [Road Naming Join](Road-Naming-Join)) from a rendered motorway
+segment's own midpoint, capped at ~1km.
+
+**Shipped in the map viewer**: `MapData._ensure_route_code_index()`/
+`nearest_route_code()`, called once per motorway-tier segment per
+redraw and rendered as a small bordered badge (visually distinct from
+an ordinary road-name label) — confirmed directly on the real A6
+ground-truth coordinate, which renders a real "A6" shield right on the
+motorway line.
+
 ## Practical notes
 
 - `eeu.rd` is **not spatially sorted** — looking up "what roads are near
