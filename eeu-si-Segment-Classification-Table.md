@@ -202,6 +202,96 @@ format are two separate representations of the road network. Not
 pursued further this session (would require reopening the tile format's
 own segment record parser).
 
+## A later session: the real per-segment join is CRACKED — `seginfo_index`, decoded off the tile's own segment record, independent of `eeu.rd`/address lists entirely
+
+The "more likely" lead above (`seginfoID` lives on the MAP_COMPRESSED
+tile format's own segment records, not `eeu.rd`) is now confirmed and
+wired up. The missing piece turned out to already exist:
+[`research/parcel_reader.py`](https://github.com/krcenov/RNS510-Map-Viewer/blob/main/research/parcel_reader.py)'s
+real per-segment decoder (`db_upack_segment_data`, independently
+validated against a Unicorn PowerPC emulator running the actual
+firmware — see [Tile Geometry and Topology](Tile-Geometry-and-Topology)/
+`research/mp0-parcel-internals.md` §3) already extracts a bit-exact
+`seginfo_index` for every segment:
+
+```
+b0:  bit0 has_left
+     bit1 has_right
+     bit2 has_restr
+     bits3-4 ext_count
+     bits5-7 low 3 bits of seginfo index
+ext_count bytes: high bits of seginfo index:
+     idx = (b0 >> 5) | (byte[k] << (3 + 8*k))
+```
+
+— it just had never been joined against this table before. Note this
+supersedes the OLD `decode_features()` polyline model's own `seg_list`
+"tail region" heuristics (the 8-byte-record/`byte1-3==0` divided-status
+correlation documented at length in `research/
+map_compressed_reader.py`'s `resolve_topology_adjacency()` docstring,
+and the `mp0` zone 2/3 speed-limit lead) — those were a real, honest
+multi-session effort against the *superseded* model, not wasted, but
+this join makes that whole heuristic byte-pattern search unnecessary:
+the real field was already being decoded elsewhere, just never looked
+up.
+
+**Large-scale statistical validation** (1,500 random `eeuz.mp0` tiles,
+568,880 segments with a valid `seginfo_index`, grouped by `eeu.rd`'s own
+already-cracked `is_highway` bit as an independent proxy for
+"real-world-major road" — `mg4` itself has zero address-list records on
+every tile sampled, so `is_highway` can't be resolved there directly;
+`mp0` was used for this specific test instead, see caveat below):
+
+| field | highway segments (n=37,767) | non-highway segments (n=531,113) |
+|---|---|---|
+| `divided` | 19.23% | 2.68% |
+| `paved` | 97.61% | 64.66% |
+| `rank` ≥ 1 (vs. `rank`=0) | 97.5% | 15.4% |
+| `route_num_type` ≠ 0 | 100% | 6.1% |
+
+All four fields separate cleanly, in the real-world-plausible direction,
+at a sample size far beyond anything this investigation had before.
+
+**Direct ground-truth cross-check**, against this project's own 5
+human-confirmed real segments (exact-coordinate matches, `dist =
+0.000000°`): `rank` cleanly separates all 3 confirmed motorways + the
+confirmed-non-divided A6 (all `rank=4`) from Vladimir Bashev's confirmed
+local one-way street (`rank=0`) — 5/5. **An honest open wrinkle**:
+`divided` itself did NOT read `True` on either precisely-matched
+confirmed-divided A1 ground-truth point (both read `False`) — plausibly
+real segment-level local variation (a "divided" motorway can have
+short non-divided stretches, e.g. near an interchange) rather than a
+join error, given how clean the bulk 19.23%-vs-2.68% separation is, but
+not independently resolved either way. Treat `rank` as the trustworthy
+field for now; treat `divided` as a real, large-scale-validated
+correlate that is NOT a precise per-point oracle.
+
+**`seginfo_index` works on `mg4`, fixing a real, previously-silent
+gap**: unlike `is_highway` (which requires an address-list → `road_id`
+lookup, and `mg4` tiles carry zero address-list entries), `seginfo_index`
+is decoded directly off the segment record itself, with no such
+dependency — confirmed directly in the map viewer (1,310/1,310 real
+`mg4` features in a test load all resolved a valid `seginfo_index`).
+Before this session, `mg4`'s own highways never got the viewer's
+bordered-motorway rendering style at all (the `is_highway` check they
+depended on was always `False` there) — a real, accidental regression
+nobody had isolated as "specifically an `mg4` problem" before.
+
+**Wired into the map viewer**: `App._redraw_process_chunk()` now looks
+up each feature's real `rank` via `self.data.si_records[seginfo_index]`
+and draws the bordered motorway style for `rank ≥ 3`, falling back to
+the old `is_highway` bit only when no `eeu.si` record resolves. The
+`rank ≥ 3` cutoff is a reasoned estimate, not independently confirmed —
+only `rank`'s own 2 extremes (0 and 4) have direct ground truth; the 1-3
+boundary doesn't.
+
 ## Reader code
 
-`research/si_reader.py` — `read_si()`.
+`research/si_reader.py` — `read_si()` (now also accepts an
+`rns510_iso.IsoFileRef`, same direct-from-ISO pattern as
+`research/ctr_reader.py`, so the map viewer never has to extract
+`eeu.si` to a temp file). `research/map_compressed_reader.py`'s
+`build_tile_features_from_parcel()` tags each returned feature with its
+own `seginfo_index`; `rns510_map_viewer.py`'s `MapData.si_records`
+(`SI_ISO_PATH`) holds the whole table in memory, indexed directly by
+that value.

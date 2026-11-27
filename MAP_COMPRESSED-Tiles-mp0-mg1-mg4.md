@@ -37,4 +37,9 @@ identically across `mp0`/`mg1`–`mg4`.
 with per-layer visibility checkboxes and a "Draw connected roads" mode
 built on the topology resolver — see
 [Map Viewer Tool](Map-Viewer-Tool) and the README's §10 changelog for the
-full feature history.
+full feature history. Each segment also carries a real `seginfo_index`,
+joinable against [`eeu.si`](eeu-si-Segment-Classification-Table) for its
+real rank/class/divided/paved/route_num_type/urban attributes — see that
+page's own "the real per-segment join is CRACKED" section — now used to
+style roads by real road class instead of only the coarser `is_highway`
+bit.
