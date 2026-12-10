@@ -152,7 +152,7 @@ real close handler (`App.on_close()`, wired via `root.protocol
 ("WM_DELETE_WINDOW", ...)`) that closes `self.data` before the window
 exits.
 
-## "Show tile boundaries" checkbox ("v25 → v26"), user-requested
+## "Show tile boundaries" checkbox ("v25 → v26"), user-requested — REMOVED a later session
 
 Prompted directly by [the real cross-tile adjacency
 gap](Tile-Geometry-and-Topology#known-remaining-gaps) found this
@@ -169,6 +169,13 @@ overlay (never individual canvas items — a wide viewport can pool
 1,000+ tiles). Makes it easy to visually spot a dead-end point sitting
 right on a tile edge — a strong hint it's a candidate cross-tile
 connection worth reporting. OFF by default.
+
+**REMOVED, a later session** (user's explicit request, alongside 3
+other debug checkboxes — see "Highlight unresolved topology"/"Draw
+cross-tile connections" below, both also removed the same request):
+the checkbox, its handler, and `active_tile_bboxes()`'s own rendering
+use are gone from the UI. Same "API survives, UI surface doesn't"
+pattern as "Hide decode garbage" above.
 
 ## "Hide decode garbage" checkbox REMOVED ("v26 → v27"), user-requested
 
@@ -726,6 +733,10 @@ now comes straight from each tile's real `nodes` section
 shared-link-id count — same checkbox, same visual behavior, exact
 real degree instead of a resolved estimate.
 
+**UPDATE, a still later session**: default changed to OFF (user's
+explicit request, alongside the boot-logo swap and the removal of the
+3 debug checkboxes below) — was ON by default before this.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine
@@ -736,7 +747,7 @@ with a full round trip through the real background-load flow: a fresh
 `App` instance reads the saved path at startup, the button is enabled,
 and clicking it successfully reopens the real ISO.
 
-## "Highlight unresolved topology" checkbox
+## "Highlight unresolved topology" checkbox — REMOVED a later session
 
 Prompted by a user right-clicking a real point that rendered as an
 ordinary dot with no way to tell it apart from one with real resolved
@@ -755,7 +766,16 @@ heuristic result as before. This should now be rare: the real decoder
 handles the overwhelming majority of tiles, so seeing gray here is a
 genuine decode failure worth investigating, not routine noise.
 
-## "Draw cross-tile connections" checkbox
+**REMOVED, a still later session** (user's explicit request, same
+request that removed "Draw cross-tile connections" and "Show tile
+boundaries" and defaulted "Highlight junctions" off): the checkbox and
+its own `BooleanVar`/handler are gone entirely. `decode_tile()`'s own
+"topology_unresolved" tagging on each feature is unaffected — still
+real, still used internally (e.g. `App._redraw_process_chunk()`'s own
+connected-roads-line-drawing gate) — only the dedicated gray-recolor
+UI surface for it is gone.
+
+## "Draw cross-tile connections" checkbox — REMOVED a later session
 
 Surfaces [`resolve_cross_tile_adjacency()`'s](Tile-Geometry-and-Topology#known-remaining-gaps)
 real, validated mutual-nearest-neighbor matches as orange connecting
@@ -777,3 +797,10 @@ for the full investigation). Real degree-1 nodes are common on `mp0`
 checkbox will now draw lines mostly when viewing `mp0` and rarely fire
 on the coarser layers — that is accurate, not a sign it stopped
 working.
+
+**REMOVED, a still later session** (user's explicit request — see
+"Highlight unresolved topology" above for the full list of what this
+same request removed): the checkbox, its handler, and the redraw-time
+`resolve_cross_tile_adjacency()` call it gated are gone from the UI.
+The function itself still exists in `research/map_compressed_reader.py`
+— only the live rendering call site was removed, not the function.
