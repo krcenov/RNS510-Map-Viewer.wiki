@@ -737,6 +737,26 @@ real degree instead of a resolved estimate.
 explicit request, alongside the boot-logo swap and the removal of the
 3 debug checkboxes below) — was ON by default before this.
 
+## "Speed limits" checkbox
+
+Colors connected roads by their real speed limit from the parcel's
+[ADAS section](Parcel-ADAS-Speed-Limits) instead of by road tier:
+≤30 purple, 40–50 red, 60–70 orange, 80–90 yellow, 100–110 green,
+120+ blue; roads with no limit in the data are muted grey (thinner).
+Line width still follows the road tier, and divided motorways keep their
+double line. A legend appears next to the checkbox while it is on.
+Off by default; toggling is a plain redraw (the limits are decoded with
+every tile).
+
+The limit uses the both-directions value, else the higher of the two
+per-direction values. Clicking a road adds a
+`speed limit (ADAS): …` line to the picked-points panel with the exact
+values, e.g. `140 km/h left->right`.
+
+ADAS data exists only on `mp0`, and only on ranked roads, so local
+streets always show as "none", and zoomed-out views that only load
+`mg1`–`mg4` show no colors.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine

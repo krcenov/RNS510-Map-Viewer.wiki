@@ -33,6 +33,7 @@
 - [mp0 / mg1-mg4](MAP_COMPRESSED-Tiles-mp0-mg1-mg4)
 - [Tile geometry & topology](Tile-Geometry-and-Topology)
 - [Parcel header (pcl_offs)](Parcel-Header-pcl_offs)
+- [Parcel ADAS (speed limits)](Parcel-ADAS-Speed-Limits)
 - [eeuz.fea gazetteer](eeuz-fea-Place-Name-Gazetteer)
 
 **Container formats**
