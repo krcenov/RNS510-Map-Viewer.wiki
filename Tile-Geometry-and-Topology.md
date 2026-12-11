@@ -11,17 +11,20 @@ Reader: `research/map_compressed_reader.py`.
 
 ## Tile header
 
-- `0x0000`: magic `0x0146` (constant across every tile sampled)
-- `0x0002`–`0x0017`: small header fields, uint16 values never exceed
-  ~2000 — likely local tile-relative extents/counts, not decoded.
-- `0x0018` onward: a **spatial sub-index** of individual uint16 LE words
-  (each either `declen`, used as an "empty cell" sentinel, or `0`, a
-  second pad marker). Ends at a variable but heavily-clustered position:
-  byte 326 for ~83% of `mg2`/`mg3`/`mg4` tiles, byte 24 for
-  sparse/degenerate tiles. `mp0`'s sub-index is deeper/differently shaped.
-- Some header fields are now separately decoded via `decode_tile_header()`
-  (e.g. an exact "this feature's own topology-graph node count" field) —
-  see the Topology section below.
+**✅ Fully decoded — see [Parcel Header (`pcl_offs`)](Parcel-Header-pcl_offs).**
+The first 326 bytes are the parcel header named `pcl_offs` in `eeu.mod`:
+section offsets and counts, a 24-row segment/shape count table, and two
+node-radius counts. This replaces the older reading below, kept for
+history:
+
+- ~~`0x0000`: magic `0x0146`~~ — it is `pos_list` = 326, the offset of
+  the first section (= the header size).
+- ~~`0x0002`–`0x0017`: small undecoded header fields~~ — `pos_cnt`, then
+  the offsets/counts of `alt`, `exc_pos`, `exc_alt`, `node` and `seg`.
+- ~~`0x0018` onward: a spatial sub-index of `declen`/`0` words~~ — the
+  rest of the header; the `declen` words are offsets of **empty**
+  sections, which point at the end of the blob.
+- `decode_tile_header()` (below) predates this and reads the old model.
 
 ## Coordinate geometry — ✅ cracked, validated at scale
 
