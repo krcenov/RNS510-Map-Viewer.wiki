@@ -751,7 +751,14 @@ every tile).
 The limit uses the both-directions value, else the higher of the two
 per-direction values. Clicking a road adds a
 `speed limit (ADAS): …` line to the picked-points panel with the exact
-values, e.g. `140 km/h left->right`.
+values, e.g. `140 km/h left->right`, plus one
+`conditional limit: …` line per conditional limit with its decoded time
+window, e.g. `60 km/h 23:00-24:00 or 00:00-05:00 (time-dependent)` or
+`80 km/h Nov-Dec or Jan-Mar (seasonal)`. Only the two confirmed types
+are named; the others show as `type N` (see
+[Parcel ADAS](Parcel-ADAS-Speed-Limits)). Conditional limits do not
+change the map colors. They are decoded only when a road is clicked, so
+they add nothing to load time.
 
 ADAS data exists only on `mp0`, and only on ranked roads, so local
 streets always show as "none", and zoomed-out views that only load
