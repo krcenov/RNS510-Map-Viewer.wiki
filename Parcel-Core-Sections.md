@@ -104,11 +104,23 @@ them lie outside their own tile's box. `research/tmc_reader.py`'s
 `RoadGraph` uses this rule to walk TMC chains across tiles
 ([`eeu.tmc`](eeu-tmc-TMC-Traffic-Data)).
 
-On the generalized layers (`mg1`–`mg4`) node-less `exc` ends are mostly
-something else: about 85–90% lie **inside** their own tile box, have no
-node at that coordinate, and are nearly always used by a single segment.
-Of the ones outside the box, 78–85% resolve with the same rule. What the
-inside ones are is open.
+**Generalized layers (`mg1`–`mg4`): node-less `exc` ends also link down to
+`eeuz.mp0`.** Most of them (about 85–90%) lie *inside* their own tile.
+Each is the **exact coordinate of an `mp0` node**: the point where the
+simplified road meets roads that exist only in finer layers. Of the ones
+outside the tile, 78–85% resolve to a same-layer neighbour as above. The
+rest are again exact `mp0` nodes.
+
+| Sample | Node-less `exc` ends | Exact `mp0` node | No exact node anywhere |
+|---|---|---|---|
+| `mg1`, inside own tile | 600 | 600 | 0 |
+| `mg2`, inside own tile | 600 | 600 (60 also an `mg1` node) | 0 |
+| `mg4`, inside own tile | 598 | 598 (often also `mg1`–`mg3` nodes) | 0 |
+| `mg2`, outside own tile, no same-layer match | 600 | 600 | 0 |
+
+So every segment end without a node in its own parcel is either a node of
+the neighbouring parcel on the same layer, or a node of the full-detail
+`mp0` network at exactly that coordinate.
 
 ## 2. Segments
 
@@ -276,7 +288,6 @@ All points are in 1/100000 degree.
 ## 8. Open questions
 
 * Units of the segment `length` field.
-* What the node-less `exc` ends inside a generalized-layer (`mg1`–`mg4`) tile are.
 * `sRank` / `sDepth` (and `lRank` / `lDepth`, `nodeinfo3`) semantics.
 * The low bits of shape bounds; the exact semantics of `nameinfo`.
 
