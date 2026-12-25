@@ -865,6 +865,15 @@ The names of the widest water bodies, islands, parks and airports on
 screen are drawn too, one label per name. Town names still come from
 [`eeu.cty`](eeu-cty-and-Place-Search).
 
+**Route shields from `eeuz.fea`.** The file's road-number labels add
+shields everywhere in Europe and at every zoom, on top of the
+[`eeu.rd`](eeu-rd-Road-Routing-Graph) motorway shields, which only show
+close in. These are always shown, whatever the checkbox. E-roads get a
+green badge, motorways a blue one, and other roads the plain white badge.
+The best route class wins first (E-road, motorway, national, …), at most
+30 per view. A shield is never placed within 48 px of another, nor within
+220 px of one with the same number.
+
 Right-clicking names the areas under the click, topmost first. A road
 pick adds a panel line such as `in area: park BORISOVA GRADINA; built-up
 area SOFIA`. A click that hits no road or POI reports the areas in the

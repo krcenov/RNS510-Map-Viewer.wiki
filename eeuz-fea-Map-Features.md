@@ -105,6 +105,30 @@ names take 399 bytes. Language indices are the
 | road (8) | 3 | `segRank`, `segClass`, `segLandMark` |
 | label (16) | 4 | `label_type`, packed `rank` / `name_type`, … |
 
+**Road-number labels** (category 16, type 195). The 4 attribute bytes
+decode as follows:
+
+| Byte | Meaning |
+|---|---|
+| 0 `label_type` | bits 2–4: route class (1 E-road, 2 motorway, 3 national, 4 regional, 5 local); bits 5–7: importance group 1–4 (higher groups also appear on coarser layers); bits 0–1: a variant, not decoded |
+| 1 | `rank` in bits 0–1 (`name_type`, bits 2–4, is almost always 0) |
+| 2 | always 0 |
+| 3 `vcountryID` | [`eeu.ctr`](eeu-ctr-Country-Table) country index |
+
+The classes check out against the names: E-65 / E-75 are class 1; A1,
+M3, RA6 are class 2; SS, SH, DN roads class 3; SP, SR class 4; plain
+numbers class 5. The country index also checks out: labels with byte 3 = 2
+average 12.4 E 42.6 N (Italy, `SP…`), = 8 Germany (`B…`, `K…`),
+= 19 Bulgaria, = 20 Romania (`DN…`), = 31 Turkey (`D-400`).
+
+A label's points are **candidate positions** scattered along the road,
+not a path (one part, unordered). The viewer uses them for route
+shields.
+
+**Overview roads** (category 8, type 190; layers 1–4): `segRank` 1–4,
+`segClass` 0–9 and `segLandMark` 0 or 5. They duplicate the coarse road
+layers, so the viewer doesn't draw them.
+
 `labelPoint` and `centrePoint` use the same local coordinates as the
 points. `0x8000` in either half means "none". For built-up areas,
 `feaDimension` is a 0–2 size class.
@@ -211,7 +235,8 @@ islands completely, so a working paint order (the viewer's) is:
 ## What is still open
 
 - Type 95 ("watercourse"): too few POIs fall inside it to confirm.
-- The `road` (8) and `label` (16) attribute fields beyond their schema names.
+- The label variant bits (byte 0, bits 0–1) and what the overview roads'
+  `segClass` / `segLandMark` values mean.
 - `feaType` (0 vs 190) and the 8 bytes at 0x5C.
 
 ## Correction of earlier conclusions
