@@ -856,11 +856,21 @@ The "Land & water" checkbox ("Map data" row, **on by default**) draws the
 - islands in the background colour, on top of the sea
 - forests, parks, national parks and golf courses in greens
 - built-up areas in a darker tan, airports in lavender
+- beaches in sand, cemeteries in grey-green, and their own light tints for
+  hospitals, parking, shopping centres, commercial / industrial areas,
+  universities and sports complexes
 - national borders (purple), railways (grey) and runway outlines
 
 The names of the widest water bodies, islands, parks and airports on
 screen are drawn too, one label per name. Town names still come from
 [`eeu.cty`](eeu-cty-and-Place-Search).
+
+Right-clicking names the areas under the click, topmost first. A road
+pick adds a panel line such as `in area: park BORISOVA GRADINA; built-up
+area SOFIA`. A click that hits no road or POI reports the areas in the
+status bar instead, e.g. `Area at (27.800000, 43.190000): lake VARNENSKO
+EZERO; sea.` The sea polygon lies under coastal lakes, so it is listed
+after them.
 
 It picks the finest of the file's five layers that covers the view in at
 most 48 parcels, and keeps the last 3,000 decoded parcels in memory. The

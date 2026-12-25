@@ -160,8 +160,39 @@ fall on the map. The firmware's Java layer has no enum for them.
 | 190 | road | overview road (layers 1–4) | 514, 58 |
 | 195 | label | road number label | R504 |
 | 200 | line | railway | |
+| 201 | polygon | hospital | (unnamed) |
+| 202 | polygon | parking area | (unnamed) |
+| 203 | polygon | parking garage | (unnamed) |
 | 204 | polygon | golf course | CESENATICO GOLF CLUB |
-| 201–214 (others) | polygon | unnamed small areas, not identified | |
+| 206 | polygon | shopping centre | (unnamed) |
+| 207 | polygon | commercial / industrial area | (unnamed) |
+| 208 | polygon | university / school | (unnamed) |
+| 210 | polygon | sports complex | (unnamed) |
+| 211 | polygon | cemetery | (unnamed) |
+| 214 | polygon | beach | (unnamed) |
+
+### Naming the unnamed area types
+
+Types 201–214 carry no names. They were identified by which POI
+categories (`EDB/POI/POI.DB3`) fall inside their polygons, over 60,000
+random layer-0 parcels. The control types confirm the method: 70% of golf
+courses contain a "golfing" POI, airports contain "airport" POIs, and
+parks contain "park" POIs.
+
+| Type | Polygons | Strongest POI category inside | POI names inside, e.g. |
+|---|---|---|---|
+| 201 | 650 | hospitals (80%) | |
+| 202 | 1,317 | parking (67%) | |
+| 203 | 63 | parking (27%) | PARKHAUS …, TIEFGARAGE …, FRANKFURT-TERMINAL 1-P1 |
+| 206 | 602 | shopping centers (71%) | |
+| 207 | 8,531 | restaurants, gas station, shopping centers (~10% each) | LIDL, ALDI, SHELL, MCDONALD'S (MCDRIVE) |
+| 208 | 280 | education (78%) | |
+| 210 | 409 | sports complexes (62%) | |
+| 211 | 1,517 | cemetery (75%) | |
+| 214 | 399 | park (16%) | SPIAGGIA DI …, ПЛЯЖ, RÅGELEJE STRAND |
+
+For unnamed areas, `labelPoint` is simply a boundary vertex, not an
+interior point.
 
 ### Draw order: the `style` byte
 
@@ -179,7 +210,7 @@ islands completely, so a working paint order (the viewer's) is:
 
 ## What is still open
 
-- The meaning of the unnamed area types 201–203, 206–208, 210, 211 and 214.
+- Type 95 ("watercourse"): too few POIs fall inside it to confirm.
 - The `road` (8) and `label` (16) attribute fields beyond their schema names.
 - `feaType` (0 vs 190) and the 8 bytes at 0x5C.
 
