@@ -36,6 +36,7 @@
 - [Parcel ADAS (speed limits)](Parcel-ADAS-Speed-Limits)
 - [Parcel turn restrictions](Parcel-Turn-Restrictions)
 - [Parcel signposts](Parcel-Signposts)
+- [Parcel traffic signs](Parcel-Traffic-Signs)
 - [eeuz.fea gazetteer](eeuz-fea-Place-Name-Gazetteer)
 
 **Container formats**

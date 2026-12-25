@@ -795,6 +795,18 @@ language variant ([eeu.abc](eeu-abc-Alphabet-and-Languages)). This
 replaces the earlier tile-level "area label(s)" row, which read the same
 data without knowing which road each entry belonged to.
 
+## "Traffic signs" checkbox
+
+Puts an amber dot in the middle of every road segment carrying a traffic
+sign, from the parcel's [traffic-sign section](Parcel-Traffic-Signs)
+(`mp0` only; the data does not store where along the segment the sign
+stands). Off by default; toggling is a plain redraw.
+
+Clicking a road lists its signs, e.g. `traffic sign: left->right: curve
+to the right, in 100M(ITA)` or `traffic sign: right->left: warning type
+14`. Only the types the data identifies are named (no overtaking, curve
+left/right, winding road); the others show their category and number.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine
