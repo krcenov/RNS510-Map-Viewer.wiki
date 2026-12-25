@@ -82,6 +82,34 @@ chain produces the old zig-zag.
 stored in another parcel), otherwise `positions`. Node ids are position
 indices.
 
+### Cross-parcel links (`eeuz.mp0`)
+
+A segment that crosses a parcel border is stored in **both** parcels. In
+each, its far end is an `exc_positions` entry that is not in the node
+table, and that coordinate is **exactly** the position of a real node in
+the neighbouring parcel. That node lists its own copy of the segment,
+whose other end is in turn the exact coordinate of the first parcel's
+node. So the link is resolved by exact coordinate, with no tolerance:
+
+1. Take the border end's `exc_positions` coordinate.
+2. Find the neighbouring parcel (via the [k-d tree tile boxes](MAP_COMPRESSED-Container-Format))
+   whose `positions` contain it. Node id = position index.
+3. At that node, the arriving slot is the segment whose other end equals
+   the near end's coordinate.
+
+Audit, 400 random `mp0` tiles: every segment end is either in its
+parcel's node table (293,376) or such a border end (15,890), with no third
+kind, and **99.87%** of the border ends (15,870) resolve this way. All of
+them lie outside their own tile's box. `research/tmc_reader.py`'s
+`RoadGraph` uses this rule to walk TMC chains across tiles
+([`eeu.tmc`](eeu-tmc-TMC-Traffic-Data)).
+
+On the generalized layers (`mg1`–`mg4`) node-less `exc` ends are mostly
+something else: about 85–90% lie **inside** their own tile box, have no
+node at that coordinate, and are nearly always used by a single segment.
+Of the ones outside the box, 78–85% resolve with the same rule. What the
+inside ones are is open.
+
 ## 2. Segments
 
 Header fields `seg_list` / `seg_cnt`. Variable-length records, decoded
@@ -248,6 +276,7 @@ All points are in 1/100000 degree.
 ## 8. Open questions
 
 * Units of the segment `length` field.
+* What the node-less `exc` ends inside a generalized-layer (`mg1`–`mg4`) tile are.
 * `sRank` / `sDepth` (and `lRank` / `lDepth`, `nodeinfo3`) semantics.
 * The low bits of shape bounds; the exact semantics of `nameinfo`.
 

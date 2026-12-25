@@ -269,6 +269,13 @@ file or a genuinely different kind of lead.
   remains genuinely unsolved; this specific approach is closed, not
   just untried. Full writeup: `resolve_topology_adjacency()`'s own
   docstring in `research/map_compressed_reader.py`.
+- **CROSS-TILE edges — superseded by an exact on-disk rule (`mp0`)**:
+  a border-crossing segment is stored in both parcels, and its border
+  end's `exc_positions` coordinate is exactly a node of the neighbouring
+  parcel. 99.87% of `mp0` border ends resolve with no tolerance; see
+  [Parcel Core Sections § Cross-parcel links](Parcel-Core-Sections#cross-parcel-links-eeuzmp0).
+  The geometric matcher below found 30–60% of real neighbour pairs. It
+  predates the parcel model and is kept for history.
 - **CROSS-TILE edges — ✅ cracked, a later session, via pure geometry
   instead of an on-disk reference.** The original real example: 2
   `mg4` points expected to connect, tile 2384 point 132 (23.45508,
