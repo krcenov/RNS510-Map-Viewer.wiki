@@ -104,6 +104,44 @@ sample). Type 14 shows no preference (49% left).
   1 exception sign, 15 overtaking records, all checked by
   `py test_parcel_reader.py`.
 
+## Where each type sits (evidence for the open types)
+
+4,000 random `mp0` tiles; shares of signs per type. *junction*: the
+segment end ahead (in the sign's direction) has ≥ 3 roads; *minor*: …and
+another road there has a higher eeu.si rank; *zone*: the segment is in or
+touches an overtaking zone; *zone end*: it is in a zone whose next
+segment is not. Control: random segments of the same tiles.
+
+| type | n | urban | rank 1 | rank 4 (motorway) | junction | minor | zone | zone end |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 7,664 | 55% | 29% | 12% | 42% | 2% | 93% | 4% |
+| 1 | 2,391 | 27% | 24% | 19% | 27% | 0% | 95% | 13% |
+| 3 | 342 | 90% | 9% | 61% | 20% | 0% | 96% | 2% |
+| 4 | 28 | 86% | 0% | 79% | 4% | 0% | 100% | 0% |
+| 6 | 79 | 75% | 3% | 47% | 22% | 0% | 37% | 6% |
+| 7 | 49 | 20% | 4% | 73% | 20% | 0% | 47% | 10% |
+| 8 | 60 | 50% | 3% | 45% | 27% | 2% | 35% | 10% |
+| 9 | 177 | 69% | 15% | 34% | 41% | 2% | 23% | 1% |
+| 10 | 276 | 83% | 6% | 32% | 24% | 1% | 24% | 2% |
+| 12 | 723 | 79% | 49% | 4% | 53% | 3% | 8% | 1% |
+| 13 | 698 | 57% | 59% | 1% | 54% | 4% | 6% | 1% |
+| 14 | 2,064 | 70% | 62% | 3% | 47% | 2% | 14% | 2% |
+| 19 | 320 | 33% | 42% | 19% | 36% | 1% | 32% | 3% |
+| 20 | 504 | 50% | 45% | 16% | 39% | 0% | 30% | 5% |
+| 21 | 78 | 81% | 6% | 56% | 19% | 0% | 24% | 0% |
+| control | 52,520 | 64% | 13% | 2% | 60% | 5% | 4% | 0% |
+
+What this does and does not show:
+
+* No type behaves like a stop / give-way sign (*minor* is 0–4% for every
+  type, below the 5% control).
+* Type 1 ends a zone more often than type 0 (13% vs 4%), consistent with
+  "end of no overtaking", but weakly.
+* Types 3 and 4 are mostly on motorways and always in zones: consistent
+  with "no overtaking for trucks" and its end, not proven.
+* A lane-drop test for the category-2 types (6–8) had too few segments
+  with lane data (16 / 2 / 14) to say anything.
+
 ## Open
 
 * Meanings of types 1, 4, 6–14, 19–21, and of `applicableVehicles` bits.
