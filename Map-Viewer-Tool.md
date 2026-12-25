@@ -816,13 +816,18 @@ left/right, winding road); the others show their category and number.
 
 ## TMC locations in click-identify
 
-Clicking an `mp0` road whose segment starts a TMC location's segment
-chain ([`eeu.tmc`](eeu-tmc-TMC-Traffic-Data)) adds e.g.
-`TMC location starts here: 801 3686 (positive direction); 801 3685
-(negative direction)` (Bulevard Gen. M. D. Skobelev, Sofia). The file is
-read and indexed on the first click (about 0.4 s for its 1.7M chains).
-Only each chain's start segment is known, so roads further along a chain
-show nothing.
+Clicking an `mp0` road adds the TMC locations
+([`eeu.tmc`](eeu-tmc-TMC-Traffic-Data)) whose segment chains run along it,
+e.g. `TMC location (point #1): 801 3209 (negative direction)` for a
+segment in the middle of that chain in central Sofia. The lookup walks
+every chain that starts in the clicked tile or a touching one (see the
+walking rule on the `eeu.tmc` page). It runs on a worker thread
+(0.2–0.9 s on a cold cache; the window stays responsive), so the line
+appears shortly after the other panel lines and names its pick number. A
+chain that starts further away and runs into the clicked tile is not
+found. Until the `mp0` tile boxes are loaded the line falls back to
+`TMC location starts here:`, i.e. chain starts only. The file is read and
+indexed on the first click (about 0.4 s for its 1.7M chains).
 
 ## Lanes in click-identify
 

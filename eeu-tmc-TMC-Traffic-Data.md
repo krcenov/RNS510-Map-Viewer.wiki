@@ -1,8 +1,6 @@
 # `eeu.tmc` — TMC Traffic-Data File
 
-**Status: ✅ Cracked** (every record decoded; following a chain's later
-segments through the road graph is not implemented) · 25.8 MB ·
-NOT_COMPRESSED
+**Status: ✅ Cracked** · 25.8 MB · NOT_COMPRESSED
 
 `eeu.tmc` links TMC / ALERT-C traffic locations to the road network. For
 each location in each of 44 location tables it stores, per direction,
@@ -111,16 +109,46 @@ throughout the [parcel](Parcel-Core-Sections) sections). Checks:
 - Each table's segments fall inside one country (table above).
 
 `no_of_segments` counts segments **along the road from the start
-segment**, not a range of consecutive segment numbers: 2% of sampled
-chains run past their tile's last segment number. At junctions the path is
-steered by `exploration_point`s, which pick an arm. The extra bytes after
-the chains never exceed the sum of `no_of_segments` (all 1.2M non-empty
-records), which fits at most one decision per segment.
+segment**, not a range of consecutive segment numbers.
+
+### Walking a chain
+
+Using the [parcel](Parcel-Core-Sections) node table (each node lists its
+segments as slots, each with a left/right end):
+
+1. Start on the `vseg_id` segment. Leave it by its **right** end when
+   `side` is 0, by its **left** end when `side` is 1.
+2. At a node with two slots, continue on the other one.
+3. At a node with **three or more** slots, take the next **decision**:
+   the node slot (0-based) to leave by. The exploration-point bytes are a
+   stream of decisions, **two per byte** (`arm0` first, then `arm1`). An
+   odd count leaves a trailing `arm1` of 0 (always 0 in a check of 182
+   such records).
+4. A segment that crosses a tile border is stored in **both** tiles. Its
+   border end in one tile (an `exc` position) is the exact coordinate of
+   a real node in the neighbouring tile. There, the arriving slot is the
+   copy whose other end is the coordinate of the node the walk came
+   from. The crossing segment is counted once.
+5. Stop after `no_of_segments` segments. In a location with several
+   chains, the decisions continue from one chain to the next.
+
+Checks on random samples:
+
+| Sample | Walks completely, every decision used | Fails |
+|---|---|---|
+| 1,500 single-chain locations | 1,495 (614 tile crossings) | 3 border ends without a match, 2 impossible slots |
+| 800 two-chain locations | 796 | 4 |
+| 2,882 chains, any kind (`research/tmc_reader.py`) | 2,877 (99.8%) | 5 |
+
+A walk that stays in one tile never fails. The first experiments without
+rule 4 stopped at every tile border. Treating each decision as relative
+to the entry slot, or as one decision per byte, leaves hundreds of walks
+stranded.
 
 Example, table 117 location 7001, positive direction: `01 f5414415 0500
 8a 09` is 1 chain, `vseg_id` 356,794,869 (tile 87108, segment 501),
 side 0, 5 segments, start arm 2 and end arm 0 (both valid), then one
-exploration point (arm0 1, arm1 1).
+exploration-point byte, i.e. decisions 1 and 1.
 
 The earlier byte-by-byte statistics (byte 2's "16 × 3" split, byte 4's
 "6 high-nibble values", byte 7's "excess-8" shape) are all explained by
@@ -129,8 +157,7 @@ the `exception` byte, whose valid flags are bits 3 and 7.
 
 ## What is still open
 
-- How the exploration points divide between the chains of a location with
-  more than one chain, and the role of `no_of_internal_chains`.
-- Walking a chain's later segments needs the road graph across tile
-  borders. The viewer therefore only knows each chain's start segment.
+- `no_of_internal_chains` (almost always `total_no_of_chains − 1`) and
+  the meaning of the exception arms.
 - `max_segment_chain_len` (1716).
+- The 0.2% of walks that fail (unmatched border ends, impossible slots).
