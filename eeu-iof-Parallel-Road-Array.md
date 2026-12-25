@@ -1,15 +1,12 @@
 # `eeu.iof` — Parallel Road Array
 
-**Status: 🟡 Partially cracked** · 52.8 MB · NOT_COMPRESSED · A real
-"nearby street names" pointer mechanism is now cracked and validated for a
-0.36% subset of records; which records become that 0.36% is substantially
-narrowed (route-numbered roads strongly enriched); the common case's own
-`count` field remains open. A later session **disassembled real firmware
-code** (not just symbol names) and confirmed the real struct is called
-`IOF_Record`, all 3 fields have real firmware names (`offset`/`count`/
-`type`, the latter an `IlTypeFlag_e` enum), and `type`'s real role is a
-tri-state cache/resolution flag, not a simple classifier — see "Cracked
-via real DBAL.OUT disassembly" below.
+**Status: 🟡 Mostly cracked** · 52.8 MB · NOT_COMPRESSED · Every bit of
+the record is now named and placed from `eeu.mod`'s bit descriptors:
+`offset` (u32) + `countAndType` (u16: `count` bits 0–14, `type` bit 15).
+`type` 0 marks the 0.36% of roads with a stored "nearby streets" list in
+[`eeu.il`](eeu-il-Name-Intersection-Index); `type` 1 marks the rest, whose
+`count` the firmware recomputes at runtime. Open: what that stored
+common-case `count` counts, and which roads get a list.
 
 A fixed per-record array parallel to `eeu.rd` — same 94-byte header, then
 one 6-byte record per road record, in the same order.
@@ -19,12 +16,31 @@ one 6-byte record per road record, in the same order.
 - Same 94-byte header.
 - Fixed **6-byte records**, exactly the same count as `eeu.rd`
   (`(filesize - 94) / 6` matches `eeu.rd`'s own record count).
-- `[uint32 LE "zero4"][uint8 "vb"][uint8 "c80"]`.
+- `[u32 LE offset][u16 LE countAndType]`, with `count` =
+  `countAndType & 0x7FFF` and `type` = `countAndType >> 15`.
 
-The earlier `[00 00 00 00][varying byte][0x80 constant]` sketch (from only
-15 hand-checked records) turns out to describe just the common case — at
-full-file scale (8,809,081 records) neither `zero4` nor `c80` is a true
-constant.
+### `countAndType`: one 16-bit field, not two bytes
+
+`eeu.mod`'s descriptor for `countAndType` is 2 bytes wide, with `count` 15
+bits at bit 0 and `type` 1 bit at bit 15. Earlier sessions read byte 4
+(`vb`) and byte 5 (`c80`) separately. With the real layout, the full file
+(8,809,081 records) splits with **zero exceptions**:
+
+| `type` | `offset` | records |
+|---|---|---|
+| 0 | nonzero (`eeu.il` byte offset) | 31,318 — every anchor |
+| 1 | 0 | 8,777,763 — every other record |
+
+This explains every "outlier" earlier sessions noted. Byte 5 = 0x80 is
+`type` 1 with a small count. The anchors' byte 5 = 0 or 1 is `type` 0 with
+the count's high byte 0 or 1: anchor lists hold up to **370** entries. The
+rare byte-5 values 129–255 are `type` 1 with counts above 255 (up to
+4,691). All 1,500 sampled anchor lists parse with the full 15-bit count,
+including all 7 with more than 255 entries. The viewer read only the low
+byte until this fix.
+
+The older sections below still use the earlier names: `zero4` = `offset`,
+`vb` = the low byte of `count`, `c80` = its high byte plus `type`.
 
 ## Cracked: the `.il` "nearby street names" pointer
 
@@ -291,7 +307,9 @@ whatever `count` is actually counting.
    enrichment above — which specific segment of a multi-segment route
    becomes the anchor, and what determines the remaining ~55% of
    settlement-name anchors.
-3. ~~`type`'s exact bit-level meaning~~ — **substantially CLOSED (a still
+3. ~~`type`'s exact bit-level meaning~~ — **CLOSED**: bit 15 of
+   `countAndType` (see "Layout"); all earlier "outlier" values are
+   high bits of a 15-bit `count`. Earlier, **substantially CLOSED (a still
    later session, real DBAL.OUT disassembly, see "Cracked via real
    DBAL.OUT disassembly" above)**: `type == 0` = statically-correct count/
    offset, use as stored; `type == 1` = provisional on-disk count,
