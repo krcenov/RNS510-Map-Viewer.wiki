@@ -40,7 +40,7 @@
 - [Parcel traffic signs](Parcel-Traffic-Signs)
 - [Parcel lanes](Parcel-Lanes)
 - [Parcel z-levels & time restrictions](Parcel-Z-Levels-and-Time-Restrictions)
-- [eeuz.fea gazetteer](eeuz-fea-Place-Name-Gazetteer)
+- [eeuz.fea map features](eeuz-fea-Map-Features)
 
 **Container formats**
 - [FLAT_COMPRESSED](FLAT_COMPRESSED-Container-Format)

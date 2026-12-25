@@ -847,6 +847,28 @@ frontage, ramp, connector, misc, access, ferry, walkway, rail ferry;
 "unnamed" for value 12). Ferry routes (class 9 / 11) are drawn as dashed
 blue lines instead of a road line straight across the water.
 
+## "Land & water" background map
+
+The "Land & water" checkbox ("Map data" row, **on by default**) draws the
+[`eeuz.fea`](eeuz-fea-Map-Features) background map under the roads:
+
+- seas, harbours, lakes and rivers in water blue
+- islands in the background colour, on top of the sea
+- forests, parks, national parks and golf courses in greens
+- built-up areas in a darker tan, airports in lavender
+- national borders (purple), railways (grey) and runway outlines
+
+The names of the widest water bodies, islands, parks and airports on
+screen are drawn too, one label per name. Town names still come from
+[`eeu.cty`](eeu-cty-and-Place-Search).
+
+It picks the finest of the file's five layers that covers the view in at
+most 48 parcels, and keeps the last 3,000 decoded parcels in memory. The
+areas are drawn into one texture 25% larger than the view on each side,
+so a short drag does not show empty edges before the redraw. Building it
+takes about 10–50 ms on a warm cache and about 110 ms for a cold
+country-wide view.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine

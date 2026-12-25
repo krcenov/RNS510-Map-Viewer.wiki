@@ -39,7 +39,7 @@ compression types:
 | `0` | NOT_COMPRESSED | Raw fixed/variable-length records, straight after a 94-byte `SIEMENS`/`(C) SIEMENS AG` header |
 | `1` | FLAT_COMPRESSED | A block-based zlib container (own header, offset table, sequential zlib blocks) — see [FLAT COMPRESSED Container Format](FLAT_COMPRESSED-Container-Format) |
 | `2` | MAP_COMPRESSED | A tile-based zlib container (own header, directory, back-to-back independent zlib streams) — see [MAP COMPRESSED Container Format](MAP_COMPRESSED-Container-Format) |
-| `3` | FEATURE_COMPRESSED | Same directory-then-zlib-streams shape as MAP_COMPRESSED but a different, still partly unresolved directory encoding — only `eeuz.fea` uses this |
+| `3` | FEATURE_COMPRESSED | A layer table, then one row-major parcel-grid directory per layer, then zlib (or raw) parcels — only `eeuz.fea` uses this |
 
 The underlying disc itself is a UDF+ISO9660 "bridge" image with a broken
 (vestigial) UDF layer — see [ISO Container Handling](ISO-Container-Handling).
@@ -104,7 +104,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | `eeuz.mg2` | 113 MB | MAP_COMPRESSED | ✅ | Generalized tiles, 2 levels up. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
 | `eeuz.mg3` | 46 MB | MAP_COMPRESSED | ✅ | Generalized tiles, 3 levels up. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
 | `eeuz.mg4` | 16.5 MB | MAP_COMPRESSED | ✅ | Most-generalized (lowest zoom) tiles. [Details](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) |
-| `eeuz.fea` | 553 MB | FEATURE_COMPRESSED | 🟡 | Multi-language gazetteer (cities/seas/islands/route shields) — *not* road geometry. What each entry contains is cracked, and so is the directory format (a big-endian offset/length index, 4 of its tables located and validated). Real `DBAL.OUT` disassembly (a still later session) fully cracked the *relative* point-geometry delta-chain format, and found strong direct evidence the *absolute* anchor is supplied externally, not stored in this file at all — see its own page for why that may not be resolvable by further firmware disassembly. [Details](eeuz-fea-Place-Name-Gazetteer) |
+| `eeuz.fea` | 553 MB | FEATURE_COMPRESSED | ✅ | The background map: seas, lakes, rivers, forests, parks, built-up areas, islands, airports, borders and railways, with multi-language names. Five detail layers, each a spatial parcel grid; coordinates are int16 deltas from the parcel centre. Drawn by the viewer as "Land & water". [Details](eeuz-fea-Map-Features) |
 
 ### Speech / misc small files
 

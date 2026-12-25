@@ -271,9 +271,8 @@ offset by the size delta.
 
 ### `eeuz.fea` does not use this table format
 
-Its first real tile was found fine, but the literal offset value doesn't
-appear anywhere in its ~11.8MB pre-tile region — a genuinely different
-directory encoding. See [`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer).
+It has its own layout: a 5-layer `MapHeader` table and one row-major
+parcel-grid directory per layer. See [`eeuz.fea`](eeuz-fea-Map-Features).
 
 ## Tile data
 

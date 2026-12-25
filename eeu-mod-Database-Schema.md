@@ -51,7 +51,7 @@ strong corroboration the extraction is correct, not coincidental:
 | `affix`/... | `eeu.aff` |
 | `"Ordinary Map File"`/... (parcels, segments, nodes, shapes, turn restrictions, lanes, ADAS/truck speed limits, intersection+junction views, traffic signs, ...) | [`eeuz.mp0`/`.mg1`-`.mg4`](MAP_COMPRESSED-Tiles-mp0-mg1-mg4) (+`mpa`/`mpb`, not present as real files here) |
 | `seginfo`/... | [`eeu.si`](eeu-si-Segment-Classification-Table) |
-| `feature`/... | [`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer) |
+| `feature`/... | [`eeuz.fea`](eeuz-fea-Map-Features) |
 | `catalogList`/... | [`eeu.cal`](eeu-cal-Country-Names) |
 | `cityTree`/... | [`eeuz.ct`](eeu-cty-and-Place-Search) |
 | `cityList`/... | [`eeuz.cl`](eeu-cty-and-Place-Search) |
@@ -458,13 +458,12 @@ elsewhere resolved several previously-open questions:
   type-specific geometry (`line`/`poly`/`point`/`road`), each carrying
   `delta_long`/`delta_lat` fields. `ParcelHeader`'s 3 uint32 fields
   independently confirm and name the already-cracked 12-byte directory
-  index triple on [`eeuz.fea`'s own page](eeuz-fea-Place-Name-Gazetteer)
-  — found two different ways in the same session. The schema's
-  `delta_long`/`delta_lat` fields are also the most promising lead yet
-  for that file's own still-open coordinate problem (coordinates are
-  relative deltas, not absolute values) — though this sits in real
-  tension with that page's own "hash table, not a spatial grid"
-  finding, not yet reconciled. See that page for the full picture.
+  index triple on [`eeuz.fea`'s own page](eeuz-fea-Map-Features)
+  — found two different ways in the same session. **Resolved
+  later**: this schema describes `eeuz.fea` exactly — the `MapHeader`
+  records sit at byte 0x64, the directory is a spatial parcel grid (not
+  a hash table), and the `delta_long`/`delta_lat` points are relative
+  to the parcel centre. See [`eeuz.fea`](eeuz-fea-Map-Features).
 
 ## The per-field binary descriptor — CRACKED (a much later session), triple-validated against `eeu.ctr`'s already-known exact byte widths
 

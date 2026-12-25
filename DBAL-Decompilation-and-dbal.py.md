@@ -143,7 +143,7 @@ Given the above, `dbal.py` doesn't (and can't) port "the extraction" —
 instead it ports the real logic DBAL.OUT applies on TOP of already-
 extracted fields, confirmed fully self-contained (no external calls):
 
-- **`FeaCoordReceiverInternal`** — [`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer)'s
+- **`FeaCoordReceiverInternal`** — [`eeuz.fea`](eeuz-fea-Map-Features)'s
   real point-chain decoder (`get_coordinates()`) and its real Douglas-
   Peucker-style line-simplification pass (`thinout()`/
   `_thinout_recursive()`), ported instruction-by-instruction. The core

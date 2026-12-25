@@ -82,7 +82,7 @@ lives.
 `db_road.cpp` has a real, dedicated record-unpacking function,
 `read_current_record_from_database`, disassembled directly (same
 technique already used for [`eeu.iof`](eeu-iof-Parallel-Road-Array) and
-[`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer) — `capstone` plus a hand-
+[`eeuz.fea`](eeuz-fea-Map-Features) — `capstone` plus a hand-
 rolled ELF relocation-table parser, since `DBAL.OUT` is a small unlinked
 object with no `FHDD6.FLI`-style disassembly wall). Its relocations name
 the real, in-order sequence of generic field-accessor calls it makes:
@@ -180,10 +180,10 @@ coordinates.
 The map-rendering tile format (`eeuz.mp0`/`.mg1`-`.mg4`,
 [MAP_COMPRESSED Tiles](MAP_COMPRESSED-Tiles-mp0-mg1-mg4)) has no route-
 number field of its own, and the one file that looked most likely to
-carry route-shield TEXT, [`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer),
-was already shown (real `DBAL.OUT` disassembly) to have no recoverable
-absolute position for its own entries — a likely dead end for placing
-anything from it on the map. A session working on map-viewer road
+carry route-shield TEXT, [`eeuz.fea`](eeuz-fea-Map-Features),
+was at the time believed to have no recoverable absolute position for
+its own entries (later disproved: its features are fully positioned, and
+its overview roads carry road-number labels, type 195). A session working on map-viewer road
 styling found a much simpler path that needed no new file format at
 all:
 

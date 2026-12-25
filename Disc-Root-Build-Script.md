@@ -301,11 +301,11 @@ already-cracked `db/` files by name almost one-to-one:
 | `db_page.cpp`/`db_page_pcl_dir.cpp`/`db_kd.cpp` | the MAP_COMPRESSED/`eeuz.fea` "parcel"/kd-tree concepts |
 | `ZlibDecompressor.cpp` | this project's own empirically-cracked FLAT_COMPRESSED/MAP_COMPRESSED decompression logic |
 
-**A runtime log string independently confirms an already-established
-empirical finding, from the source's own words**: `"db_page::
-update_pnext: element is already in the hash"` confirms
-[`eeuz.fea`](eeuz-fea-Place-Name-Gazetteer)'s directory really is a
-hash table, not a spatial/sequential index.
+**A runtime log string**: `"db_page::update_pnext: element is already
+in the hash"` was once read as proof that
+[`eeuz.fea`](eeuz-fea-Map-Features)'s directory is a hash table. It
+refers to a parcel cache; the file's directory turned out to be a plain
+spatial parcel grid.
 
 **A real, dated ClearCase build history** names dozens of individual
 bug-fix branches, several directly relevant to open problems on this
