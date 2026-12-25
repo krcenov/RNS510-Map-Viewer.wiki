@@ -188,6 +188,14 @@ adjacency of the parcel**: a node lists the segments that meet there and
 which end of each. Slot indices are what turn restrictions and lane
 connections refer to ("arms").
 
+**`sRank` / `lRank` (low 3 bits of `nodeinfo1` / `nodeinfo2`) is the
+coarsest road layer the junction exists in**: 0 = `mp0` only, 1–4 =
+also on `mg1`…`mg4`, where a node sits at exactly the same coordinate.
+This held for 1,600 of 1,600 sampled `mp0` nodes (values 0–4, short and
+long records). `sDepth` / `lDepth` (high 5 bits) is almost always 0,
+occasionally 1 on junctions that reach layers 1–3; its meaning is open.
+`parcel_reader` exposes both as `rank` / `depth`.
+
 `node_cnt` counts **10-byte slots**, not nodes (a long node takes two).
 In every sampled tile the final node id equals `pos_cnt`.
 
@@ -293,7 +301,7 @@ All points are in 1/100000 degree.
 
 ## 8. Open questions
 
-* `sRank` / `sDepth` (and `lRank` / `lDepth`, `nodeinfo3`) semantics.
+* `sDepth` / `lDepth` and `nodeinfo3` semantics (`sRank` / `lRank` is the top layer, see section 3).
 * The low bits of shape bounds; the exact semantics of `nameinfo`.
 
 ## 9. Reproduce

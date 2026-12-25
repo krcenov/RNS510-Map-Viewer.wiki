@@ -52,7 +52,14 @@ Together: one road's own list of *other* nearby street names.
 **Each list entry also carries its junction**: an `eeu.il` entry's
 `vnodeID` is the `eeuz.mp0` node where that road meets another one (see
 [`eeu.il`](eeu-il-Name-Intersection-Index)). An anchor's list is therefore
-a list of crossings, each tied to a real junction node.
+a list of crossings, each tied to a real junction node. Example: the Sofia anchor
+for Bulevard Aleksandar Stamboliyski lists Gen. M. D. Skobelev, Hristo
+Botev (junction tile 88146 node 216), Vardar, …, each at its junction.
+Lists of neighbouring anchors on the same road overlap, sharing entries.
+They appear alphabetical under some collation, but strict byte order
+holds for only 253 of 2,000 sampled lists of 3 or more entries. The
+viewer's "Intersect." button is built on these lists
+([Map Viewer Tool](Map-Viewer-Tool#intersect-in-address-entry-nav)).
 
 **Validated directly against the real ISO:**
 

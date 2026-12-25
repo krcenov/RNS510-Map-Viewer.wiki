@@ -157,7 +157,10 @@ the `exception` byte, whose valid flags are bits 3 and 7.
 
 ## What is still open
 
-- `no_of_internal_chains` (almost always `total_no_of_chains − 1`) and
-  the meaning of the exception arms.
+- `no_of_internal_chains` (almost always `total_no_of_chains − 1`).
+- The exception arms. A valid start arm is always a real slot at the
+  chain's start junction (588 of 588), and never the chain's own
+  segment. Which road it names doesn't follow the neighbouring locations
+  (location numbers ±1): "neither" is the largest group at both ends.
 - `max_segment_chain_len` (1716).
 - The 0.2% of walks that fail (unmatched border ends, impossible slots).

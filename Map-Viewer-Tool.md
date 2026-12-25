@@ -829,6 +829,44 @@ found. Until the `mp0` tile boxes are loaded the line falls back to
 `TMC location starts here:`, i.e. chain starts only. The file is read and
 indexed on the first click (about 0.4 s for its 1.7M chains).
 
+**Highlighting and TMC-code search.** The roads of every TMC location
+found for a click are drawn as a wide cyan line over the map (walked with
+the same chain rule). Typing a TMC code into the Address search box,
+e.g. `801 3209` (table code, then location number), walks that location
+in both directions, highlights it and jumps there zoomed to fit (no
+closer than 600 m across). "Clear points" removes the highlight. Both
+need the `mp0` tile boxes to be loaded.
+
+## "Intersect." in Address entry (NAV)
+
+The "Intersect." button next to Number used to be decorative. With a City
+and Street chosen, it now lists the streets crossing that street and lets
+you pick one. Number then shows `x <cross street>`, and Start jumps to the
+junction. Example: SOFIA / TSAR BORIS III gives 81 crossings. Picking
+BULEVARD GENERAL E.I.TOTLEBEN jumps to 23.29973 E 42.68678 N.
+
+The crossings come from the disc's own intersection data
+(`MapData.intersections_for()`):
+
+- If the street is an [`eeu.iof`](eeu-iof-Parallel-Road-Array) anchor
+  road in the city, its anchor lists are used directly. Each list is a run
+  of [`eeu.il`](eeu-il-Name-Intersection-Index) entries: a cross street
+  and the `mp0` junction where they meet.
+- For any street, every `eeu.il` entry carrying its name adds the anchor
+  road whose list holds that entry, plus the other names at the same
+  junction.
+
+Street names match with or without the type prefix `eeu.il` stores
+("TSAR BORIS III" = "BULEVARD TSAR BORIS III"). Duplicate names merge into
+the prefixed form, and bare route numbers sort last. A junction is placed
+at its `mp0` node when the road graph is loaded, else at the crossing
+road's `eeu.rd` point. Coverage is what the disc has: main roads have long
+lists, minor streets only a few crossings or none.
+
+The lookup runs on a worker thread. The first use takes about 6 s while
+it indexes which anchor lists hold each entry; later lookups take about
+1.5 s. Changing Country, City or Street clears a chosen intersection.
+
 ## Junction names in click-identify
 
 Clicking an `mp0` road adds the names of the roads met at each end, from
@@ -838,7 +876,10 @@ POZITANO`. A border end is followed into the neighbouring tile, and the
 clicked road's own name is left out. The same lookup adds the segment's
 stored length, e.g. `length (point #1): 44 m` (the parcel stores feet).
 `eeu.il` only covers named crossings,
-so many ends have no line. It is looked up on a worker thread like the TMC
+so many ends have no line. On the generalized layers (`mg1`–`mg4`),
+each segment end is looked up as the `mp0` node at exactly the same
+coordinate (600 of 600 `mg2` ends in a Sofia check), so junction names work
+there too. Length and TMC stay `mp0`-only. It is looked up on a worker thread like the TMC
 line (`eeu.il` loads once, about 2 s).
 
 ## Lanes in click-identify
