@@ -838,6 +838,15 @@ a road whose end nodes are raised or lowered gets
 with time-dependent access gets e.g.
 `time restriction: closed both ways (Mon-Sat 08:00-08:45) or (Mon-Sat 12:45-13:00) except Jul-Aug (traffic type 3)`.
 
+## Road class and ferry routes
+
+`eeu.si`'s `class` field is named by the head unit's own RoadClass enum
+([eeu.si](eeu-si-Segment-Classification-Table)). Clicking a road adds
+`road class: freeway (eeu.si class 0)` (or expressway, artery, street,
+frontage, ramp, connector, misc, access, ferry, walkway, rail ferry;
+"unnamed" for value 12). Ferry routes (class 9 / 11) are drawn as dashed
+blue lines instead of a road line straight across the water.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine

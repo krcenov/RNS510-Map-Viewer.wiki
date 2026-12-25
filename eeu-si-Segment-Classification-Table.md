@@ -53,6 +53,41 @@ consistent with the inconsistent spelling ("driveable" vs "drivable"),
 a real quirk of the original compiler's packing (a single logical value
 split low/high across non-adjacent bits), not a project typo.
 
+## `class` values — named by the head unit's RoadClass enum
+
+The main firmware image (`Firmware/1500/APPS/SILVER_1/RNSMIDEC/PROG/A_HDD.frg`)
+carries the head unit's own Java enum
+`vdo/nav/api/shared/types/db/RoadClass` (an intact streamed class, ids
+read from its static initialiser). Its numbering is `class`'s numbering;
+each class behaves like its name over real `mp0` segments (2,500 random
+tiles; speeds from the [ADAS](Parcel-ADAS-Speed-Limits) records, names
+from the address lists):
+
+| class | RoadClass | segments | rank | one-way | median length | median limit | sample names |
+|---:|---|---:|---|---:|---:|---:|---|
+| 0 | `FREEWAY` | 4,716 | 87% rank 4 | 100% | 131 m | 120 | A1, A7, A3, A5, OLYMPIA ODOS |
+| 1 | `EXPRESSWAY` | 12,637 | ranks 2–4 | 63% | 76 m | 90 | DON, VOLGA, ROSSIYA |
+| 2 | `ARTERY` | 169,566 | mostly 0–1 | 7% | 96 m | 80 | R438 |
+| 3 | `STREET` | 273,085 | 72% rank 0 | 7% | 66 m | 50 | |
+| 4 | `FRONTAGE` | 1,374 | 94% rank 0 | 34% | 55 m | 50 | FRANCIA, INDUSTRIA |
+| 5 | `RAMP` | 180 | ranks 2–4 | 100% | 120 m | 80 | AS DEIDESHEIM, MAINSPITZ-DREIECK, RAZCEP DRAGUČOVA |
+| 6 | `CONNECTOR` | 3,419 | ranks 1–3 | 80% | 73 m | 60 | |
+| 7 | `MISC` | 438,991 | 98% rank 0 | 2% | 103 m | 30 | |
+| 8 | `ACCESS` | 2,859 | rank 0 | 57% | 49 m | – | |
+| 9 | `FERRY` | 216 | mixed | 2% | 12,844 m | – | WILHELMSHAVEN-HELGOLAND, LIVORNO-CAGLIARI, FREDERICIA-KLAIPEDA |
+| 10 | `WALKWAY` | 34,593 | rank 0 | 0% | 53 m | – | |
+| 11 | `RAIL_FERRY` | (13 records in eeu.si, none sampled) | | | | | |
+| 12 | *(none)* | 1,236 | ranks 3–4 | 100% | 108 m | 90 | S7, 2, B2, S3, B49 |
+
+Value 12 occurs on the disc but is the enum's `NUM_ROAD_CLASSES` sentinel,
+so the firmware has no name for it; the data looks like motorway-style
+expressways (dual carriageways named S7, B2, B49). The same firmware has
+a `RoadRank` enum, but it only says `ROAD_RANK_0` … `ROAD_RANK_4`.
+
+The map viewer shows the class name on click and draws `FERRY` /
+`RAIL_FERRY` segments as dashed blue lines
+([Map Viewer Tool](Map-Viewer-Tool)).
+
 ## Cracked: byte 0 = `rank` / `class` / `divided`, in exact schema order
 
 ```
