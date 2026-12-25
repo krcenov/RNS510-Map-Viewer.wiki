@@ -1,7 +1,7 @@
 # Unexamined Files
 
 **Status: ✅ Historical — every file on the disc has now been examined
-at least once.** `eeu.tmc` (partially cracked — see
+at least once.** `eeu.tmc` (cracked — see
 [TMC Traffic-Data File](eeu-tmc-TMC-Traffic-Data)) and `zone.cfg`
 (identified — see [Disc-Root Subsystems](Disc-Root-Build-Script)) were
 the last two. This page is kept as a historical record of how each file

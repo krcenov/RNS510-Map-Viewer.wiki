@@ -814,6 +814,16 @@ to the right, in 100M(ITA)` or `traffic sign: right->left: warning type
 14`. Only the types the data identifies are named (no overtaking, curve
 left/right, winding road); the others show their category and number.
 
+## TMC locations in click-identify
+
+Clicking an `mp0` road whose segment starts a TMC location's segment
+chain ([`eeu.tmc`](eeu-tmc-TMC-Traffic-Data)) adds e.g.
+`TMC location starts here: 801 3686 (positive direction); 801 3685
+(negative direction)` (Bulevard Gen. M. D. Skobelev, Sofia). The file is
+read and indexed on the first click (about 0.4 s for its 1.7M chains).
+Only each chain's start segment is known, so roads further along a chain
+show nothing.
+
 ## Lanes in click-identify
 
 Clicking a road with lane data (`mp0`; [Parcel Lanes](Parcel-Lanes))
