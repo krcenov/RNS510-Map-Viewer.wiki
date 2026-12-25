@@ -147,8 +147,14 @@ length:        4-byte field in the schema; read as u24 LE + a tail byte
 segment's **ordinal** (`seg_index < shape_cnt`), not a field; the
 `adas_shape_counts` table in the header explains why (segments are stored
 grouped by shape flags). The record's `left_node` / `right_node` are only
-an initial hint: the node lists overwrite them (next section). `length`'s
-unit is not established.
+an initial hint: the node lists overwrite them (next section).
+
+**`length` is in feet.** It equals the segment's polyline length × 3.28
+on every layer: median ratio 3.275 against an equirectangular metre
+estimate that runs ~0.2% long (1 m = 3.2808 ft), with an interquartile range of
+3.271–3.280 and correlation 1.000 over 53,503 `mp0` segments. `mg2` and
+`mg4` give 3.280 and 3.279. Spot checks in the viewer: stored 44 / 20 /
+88 m against 44 / 19 / 88 m of drawn geometry.
 
 ## 3. Nodes (topology)
 
@@ -287,7 +293,6 @@ All points are in 1/100000 degree.
 
 ## 8. Open questions
 
-* Units of the segment `length` field.
 * `sRank` / `sDepth` (and `lRank` / `lDepth`, `nodeinfo3`) semantics.
 * The low bits of shape bounds; the exact semantics of `nameinfo`.
 

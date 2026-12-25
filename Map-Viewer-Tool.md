@@ -835,7 +835,9 @@ Clicking an `mp0` road adds the names of the roads met at each end, from
 [`eeu.il`](eeu-il-Name-Intersection-Index) entries at the end junctions,
 e.g. `junctions (point #2): left end: ULITSA DAMYAN GRUEV / ULITSA
 POZITANO`. A border end is followed into the neighbouring tile, and the
-clicked road's own name is left out. `eeu.il` only covers named crossings,
+clicked road's own name is left out. The same lookup adds the segment's
+stored length, e.g. `length (point #1): 44 m` (the parcel stores feet).
+`eeu.il` only covers named crossings,
 so many ends have no line. It is looked up on a worker thread like the TMC
 line (`eeu.il` loads once, about 2 s).
 
