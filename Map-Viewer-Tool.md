@@ -739,6 +739,10 @@ explicit request, alongside the boot-logo swap and the removal of the
 
 ## "Speed limits" checkbox
 
+(This and the "Turn restrictions", "Signposts" and "Traffic signs"
+checkboxes sit on their own second row, "Map data:", below "Show
+layers": on one row they no longer fit the default 1150 px window.)
+
 Colors connected roads by their real speed limit from the parcel's
 [ADAS section](Parcel-ADAS-Speed-Limits) instead of by road tier:
 ≤30 purple, 40–50 red, 60–70 orange, 80–90 yellow, 100–110 green,
