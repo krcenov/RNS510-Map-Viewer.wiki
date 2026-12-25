@@ -823,6 +823,14 @@ a neighbouring tile, which cannot be resolved from this tile alone. Lane
 numbers are shown as stored (which side they count from is not
 established). There is no map overlay for lanes.
 
+## Levels and time restrictions in click-identify
+
+From the parcel's [z-level and time-restriction sections](Parcel-Z-Levels-and-Time-Restrictions):
+a road whose end nodes are raised or lowered gets
+`level (grade separation): left end +1 (over), right end 0`, and a road
+with time-dependent access gets e.g.
+`time restriction: closed both ways (Mon-Sat 08:00-08:45) or (Mon-Sat 12:45-13:00) except Jul-Aug (traffic type 3)`.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine
