@@ -142,6 +142,17 @@ What this does and does not show:
 * A lane-drop test for the category-2 types (6–8) had too few segments
   with lane data (16 / 2 / 14) to say anything.
 
+## No names in the head unit
+
+Unlike the conditional speed types (named by the firmware's
+`VAdasSpeedLimitType` enum, see [Parcel ADAS](Parcel-ADAS-Speed-Limits)),
+nothing in the main firmware image names these sign types: a string scan
+of `Firmware/1500/.../A_HDD.frg` finds no traffic-sign class, enum or
+icon name, only `DBAL.OUT`'s own unpacking code. The RNS-510 apparently
+never uses this section (its map library reads it; its user interface
+has nothing that shows it), so the type meanings have to come from the
+data or another product's documentation.
+
 ## Open
 
 * Meanings of types 1, 4, 6–14, 19–21, and of `applicableVehicles` bits.

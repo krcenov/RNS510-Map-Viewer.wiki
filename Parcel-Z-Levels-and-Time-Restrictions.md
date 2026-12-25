@@ -1,7 +1,8 @@
 # Parcel Z-Levels and Time-Dependent Restrictions
 
 **Status: ✅ decoded and validated** (traffic_type, restclass /
-timeInfoID and time-window term type 5 not identified) · all layers
+timeInfoID and the fields of time-window term type 5 not identified) ·
+all layers
 
 Two smaller parcel sections (located through the
 [parcel header](Parcel-Header-pcl_offs)).
@@ -53,10 +54,13 @@ presence condition (field `type`, operator "==", value 0).
 `drivable_oot` uses the time-window record layout of the
 [ADAS conditional speed limits](Parcel-ADAS-Speed-Limits) and the same
 postfix expressions, with one more **operator, type 1 = EXCEPT**, and one
-more term type, 5 (not identified, 1,530 uses, often the right side of
-EXCEPT). Of 160,610 expressions, 160,060 reduce to one term with types
-0 / 1 / 2 as AND / EXCEPT / OR; the other 550 have an operator short of
-its left operand (e.g. `[Jul–Aug] EXCEPT`), read as "always except".
+more term type, 5 (1,530 uses, often the right side of EXCEPT). Of
+160,610 expressions, 160,060 reduce to one term with types 0 / 1 / 2 as
+AND / EXCEPT / OR; the other 550 have an operator short of its left
+operand (e.g. `[Jul–Aug] EXCEPT`), read as "always except". The head
+unit's own `VAdasOpOrTimeType` enum confirms the operators and names the
+term: 1 = `ADAS_OP_MINUS`, 5 = `ADAS_TIME_YMF` (its fields are not
+decoded); see [Parcel ADAS](Parcel-ADAS-Speed-Limits) → *Firmware names*.
 
 Examples (decoded):
 

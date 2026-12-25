@@ -758,9 +758,12 @@ per-direction values. Clicking a road adds a
 values, e.g. `140 km/h left->right`, plus one
 `conditional limit: …` line per conditional limit with its decoded time
 window, e.g. `60 km/h 23:00-24:00 or 00:00-05:00 (time-dependent)` or
-`80 km/h Nov-Dec or Jan-Mar (seasonal)`. Only the two confirmed types
-are named; the others show as `type N` (see
-[Parcel ADAS](Parcel-ADAS-Speed-Limits)). Conditional limits do not
+`80 km/h Nov-Dec or Jan-Mar (seasonal)`. Every type is named after the
+head unit's own firmware enum (advisory, school, rain, snow,
+time-dependent, seasonal, lane-dependent, variable speed sign; see
+[Parcel ADAS](Parcel-ADAS-Speed-Limits)); a variable speed sign shows
+its likely position instead of a speed, e.g. `sign at right end,
+overhead`. Conditional limits do not
 change the map colors. They are decoded only when a road is clicked, so
 they add nothing to load time.
 

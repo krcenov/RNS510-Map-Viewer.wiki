@@ -1,8 +1,8 @@
 # Parcel ADAS Section — Speed Limits
 
 **Status: ✅ decoded and validated** (speed limits and conditional
-limits; the meaning of 4 of the 7 conditional types is still open) ·
-`eeuz.mp0` only
+limits; every conditional type named from the head unit's own firmware
+enums) · `eeuz.mp0` only
 
 Each `mp0` parcel can carry an `adas` section (located through the
 [parcel header](Parcel-Header-pcl_offs): `adas_list` / `adas_cnt`) with
@@ -92,16 +92,21 @@ u16 comp5  bit7     start_year:7  duration_weeks:6  f_l_count:3
 ```
 
 **The *n* records are a postfix (reverse Polish) expression.** `type`
-0 = **AND** and `type` 2 = **OR** of the two previous terms; the other
-types are terms:
+0 = **AND**, 1 = **MINUS** (except) and 2 = **OR** of the two previous
+terms; the other types are terms. Names from the head unit's own
+`VAdasOpOrTimeType` enum (see *Firmware names* below): 0 `ADAS_OP_AND`,
+1 `ADAS_OP_MINUS`, 2 `ADAS_OP_OR`, 3 `ADAS_TIME_YMD`, 4 `ADAS_TIME_YWT`,
+5 `ADAS_TIME_YMF`, 6 `ADAS_TIME_YML`, 7 `ADAS_TIME_YMT`.
 
-* `type 4`: day-of-week range (`start_day`, 1 = Sunday … 7 = Saturday,
-  for `duration_days`) and/or time of day (`start_hour`, plus
+* `type 4` (`YWT`): day-of-week range (`start_day`, 1 = Sunday … 7 =
+  Saturday, for `duration_days`) and/or time of day (`start_hour`, plus
   `start_minute` from comp3 when present, for `duration_hours` /
   `duration_minutes`).
-* `type 3`: date range: months (`start_month_or_week` 1–12 for
+* `type 3` (`YMD`): date range: months (`start_month_or_week` 1–12 for
   `duration_months`), or a week-based rule (`duration_weeks`,
   `f_l_count`, …) whose exact semantics are **not decoded**.
+* `types 5–7` (`YMF`, `YML`, `YMT`): not decoded (`YMF` appears in the
+  time-dependent restrictions, usually as the right side of MINUS).
 * `63` / `127` are "unset" values (the firmware's own defaults).
 
 Examples, decoded:
@@ -115,18 +120,53 @@ Examples, decoded:
 
 ### Conditional types
 
-The firmware passes `type` through without interpreting it, so the
-meanings below come from the data (counts over every `mp0` tile):
+`DBAL.OUT` passes `type` through without interpreting it, but the head
+unit's Java layer names it: the `VAdasSpeedLimitType` enum (see
+*Firmware names* below). The data patterns found first agree with every
+name:
 
-| type | records | typical | evidence | meaning |
-|---:|---:|---|---|---|
-| 4 | 600,329 | 60 km/h **above** base 50, 23:00–05:00, central Poland | Polish law: built-up areas 50 by day, 60 at night; only type with `time_zone_id` | ✅ **time-dependent** |
-| 5 | 36,813 | 80 km/h below base 100, Nov–Mar, 61–64°N | Finland's winter speed limits | ✅ **seasonal** |
-| 1 | 11,444 | 30 km/h below base, mostly Mon–Fri daytime windows | school-zone shape, but also some night windows | ❓ |
-| 2 | 23,364 | lower, no time window; motorway 130→80 or 130→110 | the pattern of wet-weather limits (DE "bei Nässe" 80, IT 130→110 in rain) | ❓ likely wet weather |
-| 3 | 14,473 | lower, no time window; e.g. 140→70, 130→60 | | ❓ |
-| 0 | 65,139 | lower, mostly no time window; 90→70/50, 50→40/30 | | ❓ |
-| 7 | 23,398 | `speed` byte 0–5 (not km/h), no direction; motorways, usually with no fixed base limit; Zürich, Stockholm, Ruhr | variable-sign motorways | ❓ |
+| type | firmware name | records | typical | data evidence |
+|---:|---|---:|---|---|
+| 0 | `SPEED_LIMIT_TYPE_ADVISORY` | 65,139 | lower, mostly no time window; 90→70/50, 50→40/30 | advisory limits |
+| 1 | `SPEED_LIMIT_TYPE_SCHOOL` | 11,444 | 30 km/h, mostly Mon–Fri daytime windows | school-zone shape |
+| 2 | `SPEED_LIMIT_TYPE_RAIN` | 23,364 | lower, no time window; motorway 130→80 or 130→110 | wet-weather limits (DE "bei Nässe" 80, IT 130→110 in rain) |
+| 3 | `SPEED_LIMIT_TYPE_SNOW` | 14,473 | lower, no time window; e.g. 140→70, 130→60 | |
+| 4 | `SPEED_LIMIT_TYPE_TIME` | 600,329 | 60 km/h **above** base 50, 23:00–05:00, central Poland | Polish law: built-up areas 50 by day, 60 at night; only type with `time_zone_id` |
+| 5 | `SPEED_LIMIT_TYPE_SEASON` | 36,813 | 80 km/h below base 100, Nov–Mar, 61–64°N | Finland's winter speed limits |
+| 6 | `ADAS_SPEED_LANE_DEPENDENT` | 0 | | not on this disc |
+| 7 | `ADAS_SPEED_VARIABLE_SPEED_SIGN` | 23,398 | value byte 0–5, no direction; motorways, usually no fixed base limit; Zürich, Stockholm, Ruhr | variable-message-sign motorways |
+
+For type 7 the value byte is not a speed. Its range 0–5 matches the
+firmware's `VAdasSpeedSignPosition` enum (0 left node / left side of the
+street, 1 left node / right side, 2 left node / overhead, 3–5 the same
+at the right node), and `VAdasSpeedLimit` carries a
+`m_speedSignPosition` field, so it is most likely the sign's position;
+that reading is an inference, the type name is not.
+
+### Firmware names
+
+The names come from fully intact Java classes inside the main firmware
+image (`Firmware/1500/APPS/SILVER_1/RNSMIDEC/PROG/A_HDD.frg`, streamed
+ZIP entries found with `research/firmware_java_reader.py`):
+`vdo/nav/api/shared/types/db/VAdasSpeedLimitType`, `VAdasOpOrTimeType`,
+`VAdasSpeedSignPosition` and `VAdasSpeedLimit`. Each enum's constants and
+their ids were read from the class's static initialiser (`id` argument
+to the constructor), not inferred from declaration order:
+
+| id | `VAdasSpeedLimitType` | `VAdasOpOrTimeType` | `VAdasSpeedSignPosition` |
+|---:|---|---|---|
+| 0 | `SPEED_LIMIT_TYPE_ADVISORY` | `ADAS_OP_AND` | `ADAS_LEFT_NODE_LEFT_SIDE_OF_STREET` |
+| 1 | `SPEED_LIMIT_TYPE_SCHOOL` | `ADAS_OP_MINUS` | `ADAS_LEFT_NODE_RIGHT_SIDE_OF_STREET` |
+| 2 | `SPEED_LIMIT_TYPE_RAIN` | `ADAS_OP_OR` | `ADAS_LEFT_NODE_OVERHEAD` |
+| 3 | `SPEED_LIMIT_TYPE_SNOW` | `ADAS_TIME_YMD` | `ADAS_RIGHT_NODE_LEFT_SIDE_OF_STREET` |
+| 4 | `SPEED_LIMIT_TYPE_TIME` | `ADAS_TIME_YWT` | `ADAS_RIGHT_NODE_RIGHT_SIDE_OF_STREET` |
+| 5 | `SPEED_LIMIT_TYPE_SEASON` | `ADAS_TIME_YMF` | `ADAS_RIGHT_NODE_OVERHEAD` |
+| 6 | `ADAS_SPEED_LANE_DEPENDENT` | `ADAS_TIME_YML` | `ADAS_SPEED_SIGN_POSITION_DEFAULT` |
+| 7 | `ADAS_SPEED_VARIABLE_SPEED_SIGN` | `ADAS_TIME_YMT` | |
+| 8 | `ADAS_SPEED_TYPE_DEFAULT` | | |
+
+The same firmware has no class or string for parcel traffic signs (see
+[Parcel Traffic Signs](Parcel-Traffic-Signs)).
 
 ---
 
