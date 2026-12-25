@@ -72,6 +72,10 @@ combination appears:
 32 of the 52 languages get more than one record (up to all 3 pairs — e.g.
 `pol` and `scr` each get all three); the other 20 get exactly one.
 
+(That "district-name table" is the parcel signpost section, see
+[Parcel Signposts](Parcel-Signposts); every sign text tags its language
+variants with indices into this table.)
+
 **Found via [`mp0`'s own embedded district-name table](eeu-mod-Database-Schema)**:
 some entries near the Bulgaria/Turkey and Bulgaria/Greece border tiles
 pair a plain name with a syllable-broken PHONETIC transcription using

@@ -780,6 +780,21 @@ including U-turns, e.g. `turn restriction: no turn from this road onto
 NEZAVISIMOST` or `turn restriction: no manoeuvre A -> B -> C` for a
 multi-segment ban (up to 10 lines).
 
+## "Signposts" checkbox
+
+Puts a green dot where a signed road meets the junction its sign points
+towards, from the parcel's [signpost section](Parcel-Signposts)
+(`mp0` only). Off by default; toggling is a plain redraw.
+
+Clicking a road lists its signposts in the picked-points panel, one line
+per sign, with the travel direction, the destinations and the kind:
+e.g. `signpost: right->left: A1 / E80 / PLOVDIV / SVILENGRAD (destinations)`
+or `signpost: left->right: 8 / 1 (route)`, plus `exit N` where the sign
+carries an exit number. Each destination shows its first non-phonetic
+language variant ([eeu.abc](eeu-abc-Alphabet-and-Languages)). This
+replaces the earlier tile-level "area label(s)" row, which read the same
+data without knowing which road each entry belonged to.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine

@@ -428,6 +428,11 @@ elsewhere resolved several previously-open questions:
   and generalizes to 4 of 5 more tiles — including a Sofia-airport tile
   showing a wider but still clean multiple-of-10-km/h range
   (`0,20,40,50,60,70,80`), a nice extra real-world sanity check.
+- **Correction, a later session:** the "district-name table" is the
+  parcel's `attr` section — signposts (route numbers and destinations
+  per segment and travel direction), now decoded field by field; see
+  [Parcel Signposts](Parcel-Signposts). The viewer's tile-level
+  "area label(s)" row was replaced by exact per-segment signpost lines.
 - **The district-name table, the zone-2 candidate-flag-slot finder, and
   the zone-3a candidate speed-limit finder are all now wired into
   [the map viewer](Map-Viewer-Tool)'s point-pick panel** (EXPERIMENTAL,
