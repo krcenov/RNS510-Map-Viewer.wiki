@@ -76,7 +76,7 @@ Sizes are from the reference disc's extracted `db/` folder.
 | File | Size | Type | Status | Summary |
 |---|---|---|---|---|
 | `eeu.rd` | 590 MB | NOT_COMPRESSED | ✅ | Road/routing graph — 67-byte records, coordinates + name. Fully cracked (a still later session): every header byte now accounted for — `cityID`/`countryID`/`prefixID`/`suffixID`/`typeID`/`roadInfo` (highway/preferred/explicate/ramp/name-type/interchange), via real `DBAL.OUT` disassembly + a newly-cracked `eeu.mod` binary field-descriptor format, validated against real data (geographic clustering, route-name correlation, `eeu.typ`'s own entry count). [Details](eeu-rd-Road-Routing-Graph) |
-| `eeu.il` | 39 MB | NOT_COMPRESSED | ✅ | Name/intersection index into `eeu.rd`. [Details](eeu-il-Name-Intersection-Index) |
+| `eeu.il` | 39 MB | NOT_COMPRESSED | ✅ | Intersection list: each entry is an `eeu.rd` road plus the `eeuz.mp0` junction (`vnodeID` = tile << 12 \| node) where it meets another road. [Details](eeu-il-Name-Intersection-Index) |
 | `eeu.iof` | 52.8 MB | NOT_COMPRESSED | 🟡 | Parallel per-road array to `eeu.rd`: `offset` + 16-bit `countAndType` (15-bit `count`, `type` bit). `type` 0 (0.36%, exactly the records with an offset) = a stored "nearby streets" list in `eeu.il`; `type` 1 = no list, count recomputed by the firmware. Open: the stored common-case count's meaning and the anchor-selection rule. [Details](eeu-iof-Parallel-Road-Array) |
 | `eeu.typ` | 105 KB | NOT_COMPRESSED | ✅ | Localized street-type word dictionary (`VIA`, `RRUGA`, `SOKAK`, ...). [Details](eeu-typ-Street-Type-Dictionary) |
 | `eeuz.rt` | 62.1 MB | FLAT_COMPRESSED | ✅ | Road-name character-trie (search/autocomplete). [Details](Name-Search-Catalog-rt-rl-prl) |

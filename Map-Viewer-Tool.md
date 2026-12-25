@@ -829,6 +829,16 @@ found. Until the `mp0` tile boxes are loaded the line falls back to
 `TMC location starts here:`, i.e. chain starts only. The file is read and
 indexed on the first click (about 0.4 s for its 1.7M chains).
 
+## Junction names in click-identify
+
+Clicking an `mp0` road adds the names of the roads met at each end, from
+[`eeu.il`](eeu-il-Name-Intersection-Index) entries at the end junctions,
+e.g. `junctions (point #2): left end: ULITSA DAMYAN GRUEV / ULITSA
+POZITANO`. A border end is followed into the neighbouring tile, and the
+clicked road's own name is left out. `eeu.il` only covers named crossings,
+so many ends have no line. It is looked up on a worker thread like the TMC
+line (`eeu.il` loads once, about 2 s).
+
 ## Lanes in click-identify
 
 Clicking a road with lane data (`mp0`; [Parcel Lanes](Parcel-Lanes))

@@ -14,19 +14,30 @@ without scanning the whole 590MB road file.
   Confirmed by decoding 20 real entries and cross-checking against
   `eeu.rd` (this corrected an earlier off-by-one guess from an older
   session).
-- The remaining 7 prefix bytes are unresolved. When the GUI tool appends a
-  new `.il` entry, they're best-effort copied from a nearby similar entry.
-  [`eeu.mod`](eeu-mod-Database-Schema)'s own schema names one of them a
-  `vnodeID` ("virtual node id") field — a promising lead for the
-  long-standing GLOBAL routing-graph topology node-id↔coordinate mapping
-  problem (distinct from the already-cracked per-tile local vertex
-  adjacency). **A later session, from the firmware side** (README §2.6):
-  found a complete, real, named resolution pipeline for this exact id —
-  `db_vid_get_map_id_V000`/`db_vid_get_pcl_id_V000` → `db_find_node`/
-  `db_node` → a real `VNode` struct → `readNodeMP0` reads it from an
-  `.mp0` MAP_COMPRESSED tile. Names only, byte-level encoding of
-  `vnodeID` itself still unrecovered — see the `eeu.mod` page and
-  `research/swl_5238_reader.py` for the full writeup.
+- **Bytes 4–7: `vnodeID` = `eeuz.mp0` tile index << 12 | node id** —
+  the junction where this road meets another one. `eeu.mod` names the
+  entry fields `roadID` (u32), `vnodeID` (u32), `prefix` (3 bytes, always 0
+  on the reference disc), then the name. Checks:
+  - The largest tile index is 194,620 (`eeuz.mp0` has 194,705 tiles).
+  - All 400 sampled `vnodeID`s name a node that exists in its tile. The
+    node lies a median 0.22 km from the road's own `eeu.rd` coordinate
+    (90% within 1.3 km). Splitting at bit 11 instead puts it a median
+    990 km away.
+  - 98.8% of the referenced nodes are real junctions with 3 or more arms,
+    against 57% of all nodes.
+  - Example (tile 88146, central Sofia): node 216 carries BULEVARD HRISTO
+    BOTEV and BULEVARD ALEKSANDAR STAMBOLIYSKI, node 208 ULITSA DAMYAN
+    GRUEV and ULITSA POZITANO. These are real crossings.
+
+  So `eeu.il` (`intersectionListFile`) is literally a list of
+  intersections: 1,448,723 entries over 624,096 distinct junctions. It
+  covers named crossings, not every junction (tile 88146 has 19 entries
+  for 239 nodes). Earlier sessions traced the firmware's `vnodeID` path
+  (`db_vid_get_map_id_V000`/`db_vid_get_pcl_id_V000` → `db_find_node` →
+  `VNode` → `readNodeMP0`), which this encoding fits. The node id is the
+  parcel's own node number, and `positions[node]` is its coordinate.
+- When the GUI tool appends a new `.il` entry, it copies bytes 4–10 from a
+  nearby similar entry, i.e. it reuses that entry's junction.
 
 ## Practical notes
 
@@ -43,4 +54,4 @@ without scanning the whole 590MB road file.
 
 ## Reader code
 
-`rns510_core.py` (used by the GUI editing tool's search feature).
+`research/il_reader.py` (`IntersectionList`: entries as arrays, `entries_at(tile, node)`); `rns510_core.py` (the GUI editing tool's search feature). The viewer names the roads met at a clicked road's ends ([Map Viewer Tool](Map-Viewer-Tool#junction-names-in-click-identify)).
