@@ -764,6 +764,22 @@ ADAS data exists only on `mp0`, and only on ranked roads, so local
 streets always show as "none", and zoomed-out views that only load
 `mg1`–`mg4` show no colors.
 
+## "Turn restrictions" checkbox
+
+Puts a red dot on every junction that has a banned turn, from the
+parcel's own restriction data ([Parcel Turn Restrictions](Parcel-Turn-Restrictions)).
+Two kinds of ban are left out so the dots mark real turn bans: U-turn
+bans, and bans that only repeat a one-way street's direction. Off by
+default; toggling is a plain redraw (the bans are decoded with every
+tile). Dense city centres have many: after the filter, 8–13% of
+3- and 4-road `mp0` junctions are marked across the disc, more in
+central Sofia or Warsaw.
+
+Clicking a road lists every ban involving it in the picked-points panel,
+including U-turns, e.g. `turn restriction: no turn from this road onto
+NEZAVISIMOST` or `turn restriction: no manoeuvre A -> B -> C` for a
+multi-segment ban (up to 10 lines).
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine

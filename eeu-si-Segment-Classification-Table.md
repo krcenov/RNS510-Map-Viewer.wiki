@@ -104,6 +104,15 @@ possibilities. The near-identical `(0,1)`/`(1,0)` counts are consistent
 with "lower"/"upper" being an arbitrary node-order label rather than a
 real-world-meaningful compass direction.
 
+**Which way each bit points, in the parcel's own node order:**
+`drivable_upper` = drivable from the segment's **left** node to its
+**right** node, `driveable_lower` = right → left. Established from the
+parcel turn restrictions ([Parcel Turn Restrictions](Parcel-Turn-Restrictions)):
+with this reading only **1.2%** of allowed turns on `mp0` enter a
+segment against its one-way direction, while **45%** of banned
+(non-U-turn) turns do (the reverse reading gives 2.4% vs 12.8%). `mg2`
+shows the same split (4.9% vs 57.0%).
+
 ### Cracked (identity): `tollbooth_direction` = byte 1, bits[4:6]
 
 Joint distribution: `(0,0)`=23,729 (97.4%), `(1,0)`=314, `(0,1)`=310,
