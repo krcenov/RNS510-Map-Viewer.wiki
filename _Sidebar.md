@@ -37,6 +37,7 @@
 - [Parcel turn restrictions](Parcel-Turn-Restrictions)
 - [Parcel signposts](Parcel-Signposts)
 - [Parcel traffic signs](Parcel-Traffic-Signs)
+- [Parcel lanes](Parcel-Lanes)
 - [eeuz.fea gazetteer](eeuz-fea-Place-Name-Gazetteer)
 
 **Container formats**

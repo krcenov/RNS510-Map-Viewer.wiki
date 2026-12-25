@@ -807,6 +807,22 @@ to the right, in 100M(ITA)` or `traffic sign: right->left: warning type
 14`. Only the types the data identifies are named (no overtaking, curve
 left/right, winding road); the others show their category and number.
 
+## Lanes in click-identify
+
+Clicking a road with lane data (`mp0`; [Parcel Lanes](Parcel-Lanes))
+adds its lanes per travel direction with their painted arrows, and its
+lane connections at each junction, e.g. (fixture tile 170360, Moscow)
+
+```
+lanes right->left: [straight] [straight] [straight]
+at the right end: lanes 1,2,3 -> arm 1
+```
+
+`[-]` is a lane with no arrow; `arm N` is an exit at a junction stored in
+a neighbouring tile, which cannot be resolved from this tile alone. Lane
+numbers are shown as stored (which side they count from is not
+established). There is no map overlay for lanes.
+
 ## "Load last ISO" button and persistence
 
 The last successfully-opened ISO path is now saved to a small per-machine
