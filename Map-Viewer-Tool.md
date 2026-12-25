@@ -801,7 +801,7 @@ data without knowing which road each entry belonged to.
 
 ## "Traffic signs" checkbox
 
-Puts an amber dot in the middle of every road segment carrying a traffic
+Puts a magenta dot in the middle of every road segment carrying a traffic
 sign, from the parcel's [traffic-sign section](Parcel-Traffic-Signs)
 (`mp0` only; the data does not store where along the segment the sign
 stands). Off by default; toggling is a plain redraw.
