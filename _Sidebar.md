@@ -33,6 +33,7 @@
 - [mp0 / mg1-mg4](MAP_COMPRESSED-Tiles-mp0-mg1-mg4)
 - [Tile geometry & topology](Tile-Geometry-and-Topology)
 - [Parcel header (pcl_offs)](Parcel-Header-pcl_offs)
+- [Parcel core sections](Parcel-Core-Sections)
 - [Parcel ADAS (speed limits)](Parcel-ADAS-Speed-Limits)
 - [Parcel turn restrictions](Parcel-Turn-Restrictions)
 - [Parcel signposts](Parcel-Signposts)
