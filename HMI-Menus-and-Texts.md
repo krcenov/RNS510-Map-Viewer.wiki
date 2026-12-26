@@ -196,14 +196,24 @@ part an image id) drawn scaled to the widget's bounds.
 - `font_bin.ser`: 8 font names (VW Thesis Sans Semibold/Light/Regular) and
   16 sizes; `FontNameIdx`/`FontSizeIdx` index them.
 
-**Images larger than their widget.** `WImage` is painted by `ImageUI` →
-`ImagePainter` → `NewImagePainter.drawNoTexture`: the image at its own
-size from the widget's top-left corner (plus the image's stored offset),
-clipped to the widget. Map/GPS's OK button is the case that shows: `Icon_8`
-is 70×59 at (0, 80) in the 100×160 button, but the "OK" image is 100×80
-with the text in its middle, so the text lands centred in the lower half.
-54 widgets have an image larger than their bounds; 594 have a smaller one
-(the viewer centres those).
+**Image placement.** `WImage` is painted by `ImageUI` → `ImagePainter` →
+`NewImagePainter.drawNoTexture`: the image at its own size from the
+widget's top-left corner plus the image's offset, clipped to the widget.
+`ImageInfo(id, w, h, alpha, offset, count, top, left, bottom, right)`
+holds that offset, but `ImageInfoTable` builds every image with the
+6-argument constructor, which passes 0 for all four margins; the skin's
+image and DDB sizes agree. So every plain image is drawn from the top-left,
+never centred. `ImageUI` passes the widget's `Orientation` as a texture
+mode (16 horizontal, 32 vertical, 48 full tiling) when it is set; no
+widget sets it. Two cases that show it:
+
+- Map/GPS's OK button: `Icon_8` is 70×59 at (0, 80) in the 100×160 button,
+  the "OK" image 100×80 with the text in its middle, so the text lands
+  centred in the button's lower half.
+- Route options: the avoid icons (70×80) in 100×80 boxes sit at the left,
+  clear of the button text.
+
+54 widgets have an image larger than their bounds and 594 a smaller one.
 
 Skins: `HighLine/Day` (silver buttons, blue title band, orange Setup band),
 `Skoda/Day`, `Sport/Day`, `Touareg/Day`, `Touareg/Night`. In both firmware
@@ -263,7 +273,13 @@ draws it, and the map configuration only holds vehicle colours.
 `Menu_MAP_MAIN` holds the map itself (`WMap`) and its buttons:
 
 - `WMap` `CenterPointX` = 400, `CenterPointY` = 330: the car position sits
-  there, below the screen centre, when the map follows the car. Every
+  there when the map follows the car, but `Menu_MAP_MAINRules` changes it
+  at run time. `CenterPointY` is 240 (the screen's middle) with north up
+  in 2D and 330 otherwise (heading up, or `Nav_Map_Perspective` 3D).
+  `CenterPointX` follows `Nav_SplitScreen_Content`: 600 with the split
+  screen on the left (visible area `400.75.300.320`, the compass column at
+  x 700), 200 with it on the right (`100.75.300.320`, compass at x 0), 400
+  without (`100.75.600.320`). Every
   screen with a map has its own centre point: Map/GPS
   (`Menu_NAV_DEST_INPUT_MAP_GPS_MAIN`, where the crosshair is) 400, 265;
   the destination-info and POI maps (`Menu_NAV_SELECT_POIDEST_MAP`,
@@ -412,6 +428,60 @@ destination" / "New destination" in 1500 but vCard texts in 6276). Each
 `*Rules` class lists the numbers it formats as plain numeric strings in
 its constant pool, so they can be read from the firmware in use
 (`HmiFirmware.rule_text_ids()`).
+
+## Guidance pictograms
+
+The turn arrows are composed by the firmware from parts, in
+`resources/VWModelTarget/Guidance/`:
+
+- the Guidance image set (skin image ids 2xxxx, 220 images): road arms,
+  arrowheads, roundabout pieces, 16-direction arrows, the compass dial in
+  16 rotations, the distance bar's frame and segments;
+- `<variant>/guidanceInfoFile.bin` (`VWHU_2D`, `VWHU_25D`): int count,
+  then per pictogram `id`, `n`, and `n` ints in 7-int layers `(group,
+  image id, x, y, w, h, 0)`, in the guidance canvas's coordinates. Group 0
+  is always drawn; groups 1… are optional: the side roads of a junction,
+  or the distance bar's fill (group *n* = *n* of 13 segments);
+- `PictogramDescriptions_<variant>.idx`: named entries, each `u32 size`,
+  `u32 name length`, the name, then the pictogram id and the junction-arm
+  description used to pick the optional groups. Names include `Turn-0`,
+  `Turn-045_r`/`_l`, `Turn-090_*`, `Turn-135_*`, `Roundabout-RHD-*` /
+  `-LHD-*`, `Exit_L`/`_R`, `Exit_Exit_*`, `Exit-Parallel_*`, `Fork-*`,
+  `Follow`, `U-Turn-Left`/`-Right`, `Arrived`, `Destination-000`…`-337`
+  (the arrow towards the destination off the road network), `Compass-000`
+  …`-337`, `DistanceBar` and `Prepare-*`.
+
+The `VWICD_2D` / `VWICD_25D` descriptions (the instrument cluster) use
+other pictogram ids and have no `guidanceInfoFile.bin`; `VWICD_BAP` maps
+the same names to the codes sent to the cluster over BAP (with extra
+`DirectionToRoute-*`, `DirectionToTarget-*`, `DirectionToWaypoint-*` and
+`Prepare-Turn-*` entries), and the cluster draws its own symbols.
+
+The head unit shows them in `VWGUICanvasGuidance` (`NavSymbol_1` of
+`Splitscreen_Container`, 400×309): `Arrows2DBounds` (31, 13, 309, 231),
+the distance bar `Bargraph2DBounds` (337, 60, 32, 166), the distance
+`Distance2DBounds` (235, 194, 145, 41, right-aligned), the destination
+`DestStreet2DBounds` at the top and the current street at the bottom,
+colour 64 in font 1/0. The split screen container also holds the compass
+(`VWGUICanvasCompass`), maneuver list, tour plan, GPS viewer, off-road and
+overview maps, chosen by its dropdown.
+
+`Menu_NAV_ROUTE_MANEUVERLIST_LIST` ("Manoeuvre list"),
+`..._MANEUVERLIST_DETAIL` (text 669 "In %1 %2:\n%3") and
+`Menu_NAV_ROUTE_ROUTELIST_LIST` ("Route list", 712 "Destination:\n%1")
+list the route; the NAV main screen's Route button opens them during
+guidance.
+
+## Tour memory
+
+Tour mode's Memory button: *Load tour* (`Menu_NAV_LOAD_TOUR_LIST`, then
+`Menu_NAV_LOAD_TOUR_DETAIL` with Next / Prev / Select and the tour formatted
+from 511–521 "Tour: %1 / Stopover dest. n / Destination"), *Save tour*
+(`Menu_NAV_EDIT_TOUR_NAME`, a free speller `VWGUISpellerFree`, then
+`Overlay_PO_NAV_TOUR_SAVED_SUCCESS` "Tour saved.") and the tour memory
+`Menu_NAV_TOUR_MEM_MANAGE_MAIN` (829 "%1 tour(s) in memory", *Delete all
+tours* with `Overlay_PO_NAV_DEL_TOUR_MEM_CONFIRM`, *Delete/rename tours* →
+`Menu_NAV_MODIFY_TOUR_LIST`).
 
 ## Lists and number entry
 

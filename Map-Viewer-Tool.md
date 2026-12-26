@@ -891,6 +891,59 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   dragged away (car centre resumes). With guidance on, coming within 40 m
   of the next stopover takes it off the tour, and of the destination ends
   guidance. The car drives freely; it is not matched to roads.
+- **Centre point by orientation and split screen**, as the firmware's map
+  rules set it: the car at (400, 240) north up, (400, 330) heading up, and
+  x 600 with the split screen on the left. Switching orientation moves a
+  map that follows the car to the new point.
+- **Route calculation** (`rns510_route.py`, with guidance on): an A* search
+  over the road segments of the map tiles, from the car via the stopovers
+  to the destination, on a worker thread. Segment ends are junction
+  coordinates in 1/100000 degree, and a junction of `mg1`–`mg4` lies exactly
+  on the `mp0` junction at that coordinate, so one graph keyed by
+  coordinate spans all five layers: `mp0` is searched within 2.5 km of the
+  start or destination, `mg1` 10 km, `mg2` 30 km, `mg3` 90 km, `mg4`
+  everywhere (×4 if no route is found). Start and destination snap to the
+  nearest road within 400 m. Costs use the stored speed limits, else a
+  speed per `eeu.si` road class (the viewer's own figures: the disc has no
+  speed table); one-way directions and simple turn bans are respected;
+  walkways are skipped; Route options pick fastest, shortest or economic
+  and avoid motorways (classes 0–1), ferries (9, 11) or toll roads.
+  Examples: 5 km in Sofia in 2.5 s, Sofia → Plovdiv 150 km (1:26 h) in
+  2.6 s, the same avoiding motorways 186 km in 9 s. The route is drawn as
+  a blue line. It is calculated again when the destination, stopovers or
+  options change, and when the car has been more than 45 m off it for 3 s.
+  Mid-route the line follows the generalized layers' simplified shape.
+- **Manoeuvres**: at each junction of the route the turn angle between the
+  arriving and leaving segments picks a firmware pictogram name
+  (`Turn-045`/`090`/`135` left or right, `U-Turn`, `Exit` from a motorway
+  onto a ramp), skipping bends where only two roads meet; turns closer than
+  40 m are merged; each leg ends in `Arrived`. Roundabouts show as turns.
+- **Guidance display**: the firmware's guidance pictograms
+  ([HMI Menus and Texts](HMI-Menus-and-Texts#guidance-pictograms)) in the
+  layout of its guidance canvas: the next manoeuvre within 1.5 km (else
+  `Follow`) with the distance, the bar counting down the last 300 m, the
+  road and the destination. Off the route it shows `Destination-NNN`
+  towards the next stop; without guidance the compass dial for the
+  heading. Shown in:
+  - the **instrument cluster** window ("Instrument cluster" checkbox, on by
+    default): the Touareg cluster photo `assets/cluster_photo.png` with the
+    display in its middle screen, masked to the screen outline drawn in red
+    on a copy (`assets/cluster_photo_outline.png`) so the dial rims overlap
+    it as in the car;
+  - the **split screen** (Setup Map "Split-screen"): `Splitscreen_Container`
+    on the left of the map, its close button turning it off.
+- **Route lists**: during guidance the NAV Route button offers Route
+  options, the Manoeuvre list (rows "distance, turn, road"; a row opens the
+  details with its pictogram) and the Route list (roads with lengths,
+  then the destination). Tour-plan details show the remaining time or
+  arrival time (Setup's time display) and distance per stop.
+- **Tours**: in tour mode Memory offers Load tour, Save tour and the tour
+  memory (the firmware's screens). Save tour asks for a name on the free
+  speller (`Free_Upper_Latin` keyboard) and shows "Tour saved."; the NAV
+  screen then reads "Tour: <name>". Loading a tour makes its stops the
+  stopovers and destination and starts guidance. Tours are kept in
+  `viewer_config.json` (up to 50). The normal Memory push-up also offers
+  Load tour, which the firmware does not.
 - The speller is `Menu_NAV_DEST_INPUT_<field>_SPELLER` with the
   `Upper_Match` keyboard from `Alphabet/English.alf`; keys grey out from the
   live name index, *Hits* opens the matches in the firmware list screen,
@@ -999,13 +1052,14 @@ Menus and actions:
     come from `POI.DB3`; partitions without a category name are skipped.
   - *Home*: set from the map centre, from an address or from Map/GPS.
   - *Route options*: Fastest / Shortest / Most economic, Dynamic route,
-    and avoid Motorways, Ferries, Toll roads, Tunnels. They are only stored
-    — the viewer does not calculate routes.
+    and avoid Motorways, Ferries, Toll roads, Tunnels. They steer the route
+    calculation; Dynamic route and Tunnels are only stored (no traffic
+    data, no tunnel field).
 - **Destination**: a chosen destination is added to Last destinations and
   drawn on the map as a flag (the firmware's `Zielflagge`, or a pole and
   red pennant without the firmware), and the map moves
-  there. Guidance (Start / Stop) is a state of the menus; there is no
-  route calculation.
+  there. Guidance (Start / Stop) calculates and shows the route (see
+  *Route calculation* above).
 - **MAP** → the map. On the map it hides or shows the firmware control bar
   (`ControlBar_Map`: minimise, View → map options, Navigation → NAV menu,
   clock, Extras → overview / car centre / zoom, Scale → zoom) and the
