@@ -56,6 +56,12 @@ bits 18-21  lane_use_2
 `0xFF` (all eight directions) is by far the most common mask (no arrow
 painted). Common combinations: straight + right, straight + left.
 
+**Lane order:** a segment's lanes are stored left to right for traffic
+left node → right node (`flow` 2) and right to left for `flow` 3. In 60
+Sofia `mp0` tiles, lanes with only right-turn arrows sit at mean position
+0.96 of the list (0 = first, 1 = last) for flow 2 and 0.06 for flow 3;
+left-turn-only lanes at 0.04 and 0.95.
+
 **`lane_conn`** (7 bytes):
 
 ```

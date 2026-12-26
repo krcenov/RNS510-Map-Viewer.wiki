@@ -912,12 +912,23 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   2.6 s, the same avoiding motorways 186 km in 9 s. The route is drawn as
   a blue line. It is calculated again when the destination, stopovers or
   options change, and when the car has been more than 45 m off it for 3 s.
-  Mid-route the line follows the generalized layers' simplified shape.
+  Once found, the route is refined in the background: every step on
+  `mg1`–`mg4` is replaced by the `mp0` path between the same two junctions
+  (A* inside an ellipse around the step), so the line follows the real
+  roads and manoeuvres and lanes come from the detailed network
+  (Sofia → Plovdiv: 620 generalized steps in 0.5 s).
 - **Manoeuvres**: at each junction of the route the turn angle between the
   arriving and leaving segments picks a firmware pictogram name
   (`Turn-045`/`090`/`135` left or right, `U-Turn`, `Exit` from a motorway
   onto a ramp), skipping bends where only two roads meet; turns closer than
-  40 m are merged; each leg ends in `Arrived`. Roundabouts show as turns.
+  40 m are merged; each leg ends in `Arrived`. Roundabouts are recognized
+  from the road shape (`eeu.si` has no roundabout flag): a run of short
+  (≤ 120 m) one-way non-ramp steps turning left by ≥ 150° in all, or
+  ≥ 100° over three or more steps (straight across, the ring part turns
+  about 120–150°; loop ramps are excluded), becomes one
+  `Roundabout-RHD-<exit>` manoeuvre at the entry. The other roads at a
+  junction are kept with the manoeuvre (directions relative to arriving)
+  and switch on the pictogram's side-road groups.
 - **Guidance display**: the firmware's guidance pictograms
   ([HMI Menus and Texts](HMI-Menus-and-Texts#guidance-pictograms)) in the
   layout of its guidance canvas: the next manoeuvre within 1.5 km (else
@@ -934,9 +945,28 @@ in the repository; it is read at startup on a worker thread (about 2 s).
     the display in its middle screen, masked to the screen outline drawn in
     red on a copy (`assets/cluster_photo_outline.png`) so the dial rims
     overlap it as in the car. The screen stays dark until the unit is
-    switched on (map loaded);
+    switched on (map loaded). The speedometer and rev counter needles
+    follow the simulated car (the speedometer reads mph; engine speed from
+    the viewer's own five-gear model, 800 /min idle): the photo's own
+    resting needles are painted out (their axis fitted through the red
+    pixels, the band blended from the dial face, the covered "0"s redrawn)
+    and the new needles drawn at the angles of the dial labels, measured on
+    the photo (the speedometer scale is not linear);
   - the **split screen** (Setup Map "Split-screen"): `Splitscreen_Container`
     on the left of the map, its close button turning it off.
+- **Map bar during guidance**: the Navigation button shows
+  `GuidanceSingle_1` / `GuidanceTour_1` (flag icon, distance to the
+  destination and arrival time or time left); tapping it opens the
+  firmware's push-up for the route state (Start route guidance / Enter new
+  destination / Route options; with guidance Stop route guidance, Enter
+  stopover destination, Congestion ahead (greyed out), Route options, and
+  in a tour Tour plan and Save).
+- **Lane guidance**: within 500 m of a manoeuvre whose approach has lane
+  arrows (`mp0` lanes, looked for up to 200 m back along the approach),
+  the firmware's lane plate shows at `Control_LaneGuidance_1` on the map
+  and on the top line of the guidance display. Recommended lanes (filled)
+  are the ones whose lane connection leads onto the route's next road,
+  else those with an arrow on the manoeuvre's side.
 - **Route lists**: during guidance the NAV Route button offers Route
   options, the Manoeuvre list (rows "distance, turn, road"; a row opens the
   details with its pictogram) and the Route list (roads with lengths,

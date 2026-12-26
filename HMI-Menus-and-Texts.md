@@ -476,6 +476,55 @@ overview maps, chosen by its dropdown.
 list the route; the NAV main screen's Route button opens them during
 guidance.
 
+## The map bar's Navigation button
+
+`ControlBar_Map`'s `ControlBar_Button3_1` (`VWControlMapNavButton`) holds
+one panel per state: `NoGuidance_1` ("Navigation"), `GuidanceSingle_1`
+(flag icon 14035 and a two-line `%F`), `GuidanceTour_1` (icon 13619),
+the waypoint variants and `NoCorridor_1`. The `%F` text is filled from
+`Nav_Guidance_DistanceToDestination` and
+`Nav_Guidance_EstimatedTimeOfArrival`.
+
+Its push-up is the generic `GUI_PushUp_Dynamic_Map`; `Menu_MAP_MAINRules`
+reacts to item ids `NOGUIDANCE_NAV_1`–`4`, `GUIDANCE_NAV_SINGLE_1`–`5`,
+`GUIDANCE_NAV_TOUR_1`–`6` and the waypoint ones. Each item is its own list
+item class (`VWList_Item_1_1_182` = `NOGUIDANCE_NAV_1`, …) whose
+`initialize()` loads its text with `sipush`:
+
+| Item | Text | Action |
+|---|---|---|
+| `NOGUIDANCE_NAV_1` | Start route guidance | `Load_NAV_CALC_ROUTE_FROM_MAP` |
+| `NOGUIDANCE_NAV_2` | Enter new destination | `Load_NAV_DEST_INPUT_DESTINATION_FROM_MAP` |
+| `NOGUIDANCE_NAV_3` | Route options | `ShowMenu_NAV_ROUTE_OPTIONS_MAP_MAIN` |
+| `NOGUIDANCE_NAV_4` | (flag destination) | `Nav_AddressBook_SaveFlag` |
+| `GUIDANCE_NAV_SINGLE_1` / `TOUR_1` | Stop route guidance | `Nav_Journey_StopGuidance` |
+| `GUIDANCE_NAV_SINGLE_2` (and `TOUR_1`'s 2nd text) | Enter stopover destination | `Nav_Tour_NewIntermediateDestination` |
+| `GUIDANCE_NAV_SINGLE_3` / `TOUR_3` | Congestion ahead / Congest. ahead | `ShowMenu_MAP_ROUTE_CONGESTION_AHEAD` |
+| `GUIDANCE_NAV_SINGLE_4` / `TOUR_4` | Route options | route options |
+| `GUIDANCE_NAV_TOUR_5` | Save | save the tour |
+| `GUIDANCE_NAV_TOUR_6` | Tour plan | `Show_NAV_TP_MAIN` |
+
+## Lane guidance plate
+
+`Menu_MAP_MAIN`'s `Control_LaneGuidance_1` (`VWGUICanvasLaneGuidancePlate`,
+`Nav_Guidance_LanePlateInfo`, 300×52 at (250, 15)) is painted by
+`LaneManager`. `resources/VWModelTarget/Lane/Lane.info` lists
+`type,mask,image` lines; the images are Generic skin images (set 0):
+
+- type 1, the lane tiles (31×52): masks 1 sharp right (137), 4 right
+  (133), 8 slight right (129), 16 straight (125), 32 slight left (127),
+  64 left (131), 128 sharp left (135), 256 U-turn (135), 512 no arrow
+  (142); mask + 1024 is the filled tile of a recommended lane (136, 132,
+  128, 124, 126, 130, 134);
+- type 2, the plate's ends (5×52): 1 → 140, 2 → 138, 4 → 141, 8 → 139
+  (solid and dashed left / right ends);
+- type 3, the separator between lanes: 143.
+
+`paintLaneGuidance` draws an end, the lane tiles with separators between
+them, and the other end, centred in the plate. These masks are the
+navigation engine's, not the parcel's lane arrow bits
+([Parcel Lanes](Parcel-Lanes)): straight is 16 here, bit 0 there.
+
 ## Tour memory
 
 Tour mode's Memory button: *Load tour* (`Menu_NAV_LOAD_TOUR_LIST`, then
