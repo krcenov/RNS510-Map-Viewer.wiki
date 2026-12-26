@@ -504,6 +504,36 @@ item class (`VWList_Item_1_1_182` = `NOGUIDANCE_NAV_1`, …) whose
 | `GUIDANCE_NAV_TOUR_5` | Save | save the tour |
 | `GUIDANCE_NAV_TOUR_6` | Tour plan | `Show_NAV_TP_MAIN` |
 
+## Waypoint navigation
+
+The NAV main screen has three waypoint variants: `..._NOGUIDANCE_WPMODE`
+(*Start*, *Waypoint tour*, the tour text `%F` beside "Tour: / From: / To: /
+Next Waypoint:", title "Waypoint navigation"), `..._RECORDING_WPMODE`
+(*Stop recording*, *Save current position as waypoint*) and
+`..._GUIDANCE_WPMODE` (*Stop*, *Previous* / *Next*, *Turn around waypt
+tour*, *Select waypoint*). The rules use `Nav_WaypointNavigation_*`
+controls (`ActivateNextWaypoint`, `ReturnToStart`,
+`AddPositionAsWaypointManNow`, `StopRecording`, `RecordingMode` …).
+`Menu_NAV_WP_START_TOUR_MAIN` ("Start from which waypoint tour?") offers
+*From the first*, *From the closest*, *Turn around waypt tour* and *Select
+waypoint*. On the map bar the Navigation button has `NoGuidanceWP_1`,
+`GuidanceWP_1` and `RecordWP_1`; the push-up items' texts are
+`GUIDANCE_NAV_WP_1` "Stop route guidance", `_2` "Next" / "Previous", `_3`
+"Turn around waypoint tour" / "Add current position as waypoint",
+`NOGUIDANCE_NAV_WP` "Start waypoint tour" / "Enter new destination"
+(`RECORD_NAV_WP_*` load no text).
+
+## Congestion and blocked roads
+
+`Menu_MAP_ROUTE_CONGESTION_AHEAD` ("Set length of congestion") is a map
+screen with a length field (`FieldClickResolver_1`, `Text_1` `%D`,
+`Nav_MapNav_CongestionLength`), zoom buttons and OK
+(`Nav_MapNav_ConfirmCongestion`, then
+`ShowOverlay_PO_MAP_ROUTE_CHANGED_HINT`). Temporary blocks are listed in
+`Menu_NAV_ROUTE_DEL_TEMP_CONGESTION_LIST` ("Remove exclusion"); permanent
+ones have their own screens (`Menu_NAV_ROUTE_PERMANENT_MAIN`,
+`..._BLOCK_BEGIN/END_LIST/MAP`, `..._DEL_PERMANENT_CONGESTION_*`).
+
 ## Speech files
 
 `resources/speech_de_DE_LONG.properties` / `_SHORT.properties` (German,

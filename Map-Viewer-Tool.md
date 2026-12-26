@@ -984,8 +984,43 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   through the car match the flat view, so the car stays put. The car sits
   at y 330 (the firmware's rule for 3D). Screen overlays keep the flat
   projection; touches and clicks map back through the inverse projection;
-  tiles are loaded over a larger square ahead. Labels and icons lie in the
-  tilted plane.
+  tiles are loaded over a larger square ahead. Labels, road-number badges
+  and icons are placed through the tilt and drawn upright on the screen
+  (icons scaled with their distance, 0.5–1.25; anything appearing smaller
+  than 0.42 of the car's plane, near the horizon, left out); one-way
+  arrows are not drawn in 3D. After a drag the map is redrawn within
+  0.15 s so the labels follow.
+- **Congestion ahead** (the map bar push-up's *Congestion ahead*):
+  `Menu_MAP_ROUTE_CONGESTION_AHEAD` over the map, the stretch ahead on the
+  route in the blocked-road colour (`Highlight/BlockedRoad/color`); tapping
+  the length field steps 0.5, 1, 2, 3, 5, 10, 20 km; OK blocks it, a new
+  route is calculated and `Overlay_PO_MAP_ROUTE_CHANGED_HINT` shows. A
+  block is the set of junctions along the stretch: a segment with both
+  ends in it (or, on `mg1`–`mg4`, with two or more points within 25 m of
+  it) costs 25 times as much, so it is avoided whenever there is a detour
+  but still driven where it is the only way (a one-way street whose only
+  exit is the blocked road). Blocks last for the session; Route options'
+  *Excluded rds.* opens `Menu_NAV_ROUTE_DEL_TEMP_CONGESTION_LIST` ("Remove
+  exclusion") to delete them (with
+  `Overlay_PO_NAV_ROUTE_DEL_TEMP_CONGESTION_CONFIRM`).
+- **Alternative routes** (Setup "Suggest 3 alternative routes"): starting
+  guidance calculates the fastest, shortest and most economic routes, draws
+  them together in three colours and offers them in a push-up with length
+  and time (the firmware has no screen for this); closing it keeps the
+  fastest. Reroutes don't ask again.
+- **Waypoint navigation** (NAV Extras → "Waypoint navigation"): the NAV key
+  shows `Menu_NAV_MAIN_<NOGUIDANCE|RECORDING|GUIDANCE>_WPMODE`. *Waypoint
+  tour* → "Start recording waypoint tour" records a waypoint every 250 m
+  driven (and *Save current position as waypoint* by hand); *Stop
+  recording* names the tour (`Menu_NAV_WP_TOUR_NAME`). "Load waypoint
+  tour" → details (`Menu_NAV_WP_LOAD_TOUR_DETAIL`) → *Select* →
+  `Menu_NAV_WP_START_TOUR_MAIN` (from the first, from the closest, turned
+  around, or a chosen waypoint, `Menu_NAV_WP_SEL_NEXT_WP`). Guidance shows
+  the arrow towards the next waypoint (`Destination-NNN`) with its
+  distance; a waypoint within 30 m is reached. Next / Previous / Turn
+  around on the screen and in the map bar push-up (`GuidanceWP_1`, its
+  text distance and waypoint number); the tour drawn dashed with its
+  waypoints. Tours are kept in `viewer_config.json`.
 - **Map bar during guidance**: the Navigation button shows
   `GuidanceSingle_1` / `GuidanceTour_1` (flag icon, distance to the
   destination and arrival time or time left); tapping it opens the
@@ -1108,9 +1143,10 @@ Menus and actions:
     map and a side bar with Latitude, Longitude (GPS speller entry),
     zoom +/−, Save and OK. Drag the map to place the crosshair.
   - *POI search*: search area (Position, Near dest., Home, Select point on
-    map, near a last or memory destination; Along the route is greyed
-    out), then the categories found nearby with counts, then the POIs by
-    distance, then details with Map / Save / Start. *Map* opens
+    map, near a last or memory destination, Along the route with a
+    route: POIs within 1 km of the next 200 km, by distance along the
+    route), then the categories found nearby with counts, then the POIs
+    by distance, then details with Map / Save / Start. *Map* opens
     `Menu_NAV_SELECT_POIDEST_MAP` over the live map: the POI (blue dot) at
     that screen's centre point (387, 225), its category icon and name in
     the title, overview, centre on the POI, zoom +/−, and Details back to
