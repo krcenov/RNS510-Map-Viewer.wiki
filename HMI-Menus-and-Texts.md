@@ -1,9 +1,12 @@
 # HMI Menus and Texts
 
 **Status: ✅ Found** — the head unit's own list of screens, the buttons and
-transitions on each screen, and every on-screen text in all languages.
-They are read from firmware 1500 (`APPS/SILVER_1/RNSMIDEC/PROG/A_HDD.frg`).
-The exact pixel layout of the screens was **not** recovered (see the end).
+transitions on each screen, every on-screen text in all languages, the
+**exact pixel layout of every screen**, the speller keyboards and the
+skins (colours, images, fonts). Everything is read from
+`APPS/SILVER_1/RNSMIDEC/PROG/A_HDD.frg`; firmware 1500 and the newer
+6276_MOD_C14 have the same structure. `research/hmi_firmware.py` reads it
+all and draws any screen as an 800×480 image.
 
 ## Where things are
 
@@ -11,9 +14,14 @@ The exact pixel layout of the screens was **not** recovered (see the end).
 |---|---|---|
 | Screen list, buttons, transitions | `vdo/rns/ui/*Rules.class` (962 classes) | zip entries (deflate), plain Java classes |
 | Screen groups ("menu nets") | `vdo/rns/ui/mgr/UIDescriptionManager.class` | Java class |
-| On-screen texts | `Language_<lang>.bgl` (10 files) | UTF-16BE text + serialized `int[]` |
+| Screen layouts | `vdo/rns/ui/PresSpaceManager.class` (1.5 MB) | one builder method per screen |
+| List item layouts | `vdo/rns/uig/xbc/list/*Component.class` | builder code |
+| Button looks | `vdo/rns/uig/gen/op/std/AppearancePlugin.class`, `TextColorPlugin.class` | static `int[]` tables |
+| On-screen texts | file system: `resources/VWModelTarget/<LCID>.bin` + `.inf` | UTF-16BE text + serialized `int[]` |
+| Speller keyboards | `resources/VWModelTarget/Alphabet/<language>.alf` | Java object stream |
+| Skin | `resources/VWModelTarget/<car>/<Day\|Night>/color_bin.ser`, `font_bin.ser`, `imagesInfo.bin`, `multiImage`; `Generic/`, `Guidance/`; `imgdefArray.ser` | see below |
+| Fonts | `arial.ttf`, `VWThesisSans{,Light,Semibold}Caps.ttf` | TrueType |
 | Voice-control grammar per screen | `Menu_*.cfg`, `Menu_*/Menu_*.grm`, `.voc` | zip entries (SVOX grammars) |
-| Skin | `color_bin.ser`, `font_bin.ser`, `imgdefArray.ser`, `imagesInfo.bin`, `monocolorImages.bin` | not decoded yet |
 
 The `Menu_*.cfg` files that sit next to the screen names are **speech**
 files (the `.grm` starts `VSGF6.00`, `$GR_NAME=Menu_MAP_MAIN`). They name
@@ -63,12 +71,33 @@ The address screen only lets you go down the fields in order: each field
 button's `..._ButtonState_True/False` value enables it only once the field
 above it is filled in.
 
-## Texts: `Language_*.bgl`
+## The file system inside A_HDD.frg
 
-The file directory at the start of A_HDD.frg lists `Language_Chinese`,
-`_Czech`, `_Dutch`, `_EnglishUK`, `_EnglishUS`, `_French`, `_German`,
-`_Italian`, `_Portuguese` and `_Spanish.bgl`. Eight of them were found as
-the same structure, one after another from 0x1a19a8d:
+A_HDD.frg starts with a file directory (from 0x6f4 in firmware 1500), then
+the file contents. Each directory entry is:
+
+| Bytes | Meaning |
+|---|---|
+| 1 | `0x1N`: N = width of the size field (1–4 bytes) |
+| 2 | checksum (?) |
+| N | file size, big-endian |
+| 1 + n | n, then n bytes: `00 02` and the folder ids of the path |
+| 1 + len | name length, name |
+
+Folder ids index a NUL-separated name table that starts with `tffs0`
+(`resources` = 0x16, `VWModelTarget` = 0x17, `HighLine` = 0x1e, `Day` = 0x1f
+...). The files of a directory block are stored **back to back in directory
+order**, so one known file position fixes all of them; `hmi_firmware.py`
+anchors on the first `color_bin.ser` (the colour stream that has the font
+stream exactly `size` bytes later).
+
+## Texts: `<LCID>.bin` + `<LCID>.inf`
+
+The language tables are `resources/VWModelTarget/<LCID>.bin` (the text)
+and `<LCID>.inf` (the index), named by Windows language id: 0405 Czech, 0407
+German, 040A Spanish, 040C French, 0410 Italian, 0413 Dutch, **0809 English
+UK**, 0816 Portuguese. (The `Language_*.bgl` files in the directory are
+something else.)
 
 1. the text: every string in **UTF-16 big-endian**, back to back, with no
    separators;
@@ -77,9 +106,10 @@ the same structure, one after another from 0x1a19a8d:
    holding `[count, offset0, length0, offset1, length1, ...]`. The offsets
    and lengths are in **bytes** from the start of the text.
 
-Every table has **3,425 strings**, and the same index means the same text
-in every language. English is the table whose string 2 is `CD list`; in
-firmware 1500 it starts at 0x1af39b1. `\n` inside a string is a line break
+In firmware 1500 every table has **3,425 strings** (6276_MOD_C14: 2,847),
+and the same index means the same text in every language of one firmware;
+indices differ between firmware versions. English is the table whose string
+2 is `CD list`; in firmware 1500 it starts at 0x1af39b1. `\n` inside a string is a line break
 and `%1`, `%2` ... are placeholders.
 
 The strings are grouped by screen, in a fixed order. For example, the
@@ -93,18 +123,123 @@ address screen's strings are 575–585: `City/P.cd.`, `Country`,
 `english_table()`). `test_parcel_reader.py` checks the menu labels used by
 the map viewer against firmware 1500.
 
-## Not recovered: the screen layout
+## Screen layouts: `PresSpaceManager`
 
-The widget positions are not in the `*Rules` classes. Widget names listed
-next to their widget classes (`Background_5 vdo/uis/wdg/WImage`,
-`Zoom_1 vdo/uis/wdg/WPanel`, `OverallZoom_Button` ...) were found only in
-`FHDD6.FLI`, inside Jeode's compacted class data (see
-[Firmware Embedded Java Application Layer](Firmware-Embedded-Java-Application-Layer)).
-That data has not been decoded. So the map viewer's screens use the
-firmware's screens, buttons, texts and transitions, but lay them out in
-its own simple grid.
+The UI bundle registers itself as a `GuiResourceService` (format
+`compiled`); `getPresentationSpace(name)` calls
+`PresSpaceManager.get(name)`, which calls a method of the same name — one
+per screen (865 in firmware 1500, 889 in 6276). Each method builds the
+screen in straight-line bytecode:
+
+```text
+new MGraphicPresSpace; setName("Menu_NAV_DEST_INPUT_ADDRESS_MAIN_EU"); setSize(800, 480)
+new WRootPane "defaultPanel"; setBounds(0, 0, 800, 480); add
+new VWPushButton "Button_City_1"; setBounds(10, 155, 200, 80); setAppearances(51);
+    setEventSender("City"); setTextColors(5); setState(8)
+  new WLabel "LabelText_3"; setBounds(20, 15, 160, 50); setLabelIdx(575);
+      setForeground(59); setFontNameIdx(1); setFontSizeIdx(0); setHorizontalAlignment(1)
+  new WImage "ButtonImage_4"; setBounds(0, 0, 200, 80)
+...
+new WImage "Background_1"; setBounds(0, 0, 800, 480); setImage(0x80000065)
+```
+
+So every widget has its class, name, bounds (relative to its parent), text
+index, colours, font, alignment, image and event sender. The first child
+added is drawn on top. `hmi_firmware.py` runs these methods with a small
+bytecode interpreter (about 40 opcodes; 2–3 s for all screens) and returns
+widget trees.
+
+Widget classes: `VWPushButton`, `VWToggleButton`, `VWCheckBoxButton`
+(`AppearanceChecked`/`AppearanceUnchecked` icons), `VWDropDownControlButton`
+(left label + value), `WLabel`, `VWGUITextfield*` (text fields; the
+two-line ones keep their style in `*SingleLine` properties), `WImage`,
+`VWGUIList*` (rows of item components placed at
+`VWListLayoutFixPositions` `AnchorsX`/`AnchorsY`), `VWGUISpellerMatch`.
+`%D`/`%S` texts are filled at run time; widgets with `Visible(0)` are
+alternatives switched on at run time (the map control bar has panels
+`Minimized_1`, `Zoom_1`, `Buttons_1`). Widget numbers can differ between
+firmware versions (the control bar's), names of most screens stay the same.
+
+List items (`VWList_Item1_1_205` ...) are separate classes whose
+`<name>Component` builds the row in its constructor and `initComponents()`,
+storing widgets in fields (e.g. Setup rows: a 390×80 button with a `%S`
+label at 20, 15, 350×50).
+
+## Button looks
+
+`AppearancePlugin.OBJECTS[n]` (132 entries) is a 12-slot `int[]` of image
+ids per button state: 0 normal, 1 pressed, 2 disabled, 3 selected, 4
+selected+pressed, 9 selected+disabled. `TextColorPlugin` holds the matching
+colour indices for the label (−1 = the label's own colour). Appearance 43
+is the standard silver button, 51 the address field buttons, 84 the Setup
+rows.
+
+## Skin
+
+Image id `i`: file `i // 10000` (0 `Generic`, 1 the car skin, 2 `Guidance`),
+record `i % 10000`. An id with bit 31 set is an **image definition**
+(`imgdefArray.ser`, 816 in firmware 1500: type 1 = left/middle/right
+strip, 2 = top/middle/bottom, 4 = 3×3 nine-patch, 5 = image list, each
+part an image id) drawn scaled to the widget's bounds.
+
+- `imagesInfo.bin`: int count, then per image 5 ints (width, height,
+  alpha, offset, length) into `multiImage`.
+- `multiImage`: images back to back, each `DDBDDB\x01B__RGB555`, u16 width,
+  u16 height, u16 format (`0x0041`), then zlib of an RGB555 big-endian plane
+  followed by an 8-bit alpha plane.
+- `color_bin.ser`: object stream of block data: int 4·n, then R, G, B, A per
+  colour (108 colours in 1500, 110 in 6276); widget colours index it.
+- `font_bin.ser`: 8 font names (VW Thesis Sans Semibold/Light/Regular) and
+  16 sizes; `FontNameIdx`/`FontSizeIdx` index them.
+
+Skins: `HighLine/Day` (silver buttons, blue title band, orange Setup band),
+`Skoda/Day`, `Sport/Day`, `Touareg/Day`, `Touareg/Night`. In both firmware
+1500 and 6276 the Touareg Night files are byte-identical to Touareg Day.
+
+## Speller keyboards: `.alf`
+
+`Alphabet/<language>.alf` is a Java object stream of block data and
+strings: the number of layouts (42 in 1500, 70 in 6276), then per layout
+its name (`Upper_Match`, `Lower_Match`, `SpecialChar_Match`, `GPS_LAT`,
+`Numbers` ...), XML name, the key templates it uses (`LetterButton`,
+`ButtonDel`, `UmlautButton`, `ButtonOK`, `CursorButton`), and per key: x, y,
+width, height, flags (2, −1), index, label, template index and typed value,
+plus icon image ids for special keys. Keys at y = 20/100/180/260 are the
+accent pop-up of the letter before them (À Á Â ... behind A). `Upper_Match`
+(the address speller) is 7 letters of 97×80 per row from (10, 75), two
+delete keys and a 100×160 OK key on the right, `-`, the accent key, a
+special-character key and the space bar. The template buttons themselves
+(`LetterButton_1` ...) are in the speller screen at (0, 0).
+
+## Map icons: `map/*.png` and `mappoiicons.prop`
+
+The file system's `map/` folder holds the map renderer's own PNG icons (134
+in firmware 1500, 129 in 6276_MOD_C14): the destination flag `Zielflagge`
+and stopover flags `ZWISCHENZIEL` (`_PASSED`, `_SOFT`), the car cursor
+`can_h_UL` / `can_sh_3_UL` / `can_tch_UL`, POI shadows `POI_SCHATTEN_*`,
+`DOWNTOWN`, `EXIT_ACCESS`, `INTERSECTION`, the ten `VIP_*` destination
+categories, `DestMarker_UL`, `AvoidAreaMarker_UL`, 26 TMC event signs in a
+`_G` (grey) and `_R` (red) version plus `TMC_SHADOW_TYPE1-3`, `traffic_light`,
+US shields (`highway_icon`, `interstate_icon`, `us_state_highway_UL`),
+`fog_day`/`fog_night` (800×30 horizon fog for the 3D view), and in 6276 the
+`GooglePin_A`–`J`, `google_blue` search-result pins. Most come as `_2D` and
+`_3D` (perspective) versions with a matching shadow image.
+
+`map/mappoiicons.prop` (text) ties them to POI categories (`Category_ID` of
+`POI.DB3`):
+
+- `Shadows`: 7 shadow shapes (0 square, 1 small, 2 round, 3 small round,
+  4 downtown, 5 exit, 6 intersection), 2D and 3D; default 0.
+- `CatIDWithShadow`: border crossing 7366 → round, city centre 7379 →
+  downtown, rest area 11026 → small round, VW centre 40020 → round, parking
+  11023 → small, motorway access 9970 / exit 9971 / access+exit 11035 →
+  exit, motorway intersection 9969 → intersection.
+- `Perspective`: categories drawn with the firmware's own icon instead of
+  the database's: 7379 `DOWNTOWN`, 9970/9971/11035 `EXIT_ACCESS`, 9969
+  `INTERSECTION`.
+- `TrafficInfo`: 28 TMC event categories → icon id, severity, priority.
 
 ## Map viewer
 
-The map viewer's on-screen menus are built from these screens; see
+The map viewer draws its on-screen menus from these screens; see
 [Map Viewer Tool](Map-Viewer-Tool#on-screen-menus-nav-map-traffic-setup).

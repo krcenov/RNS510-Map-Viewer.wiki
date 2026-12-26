@@ -842,15 +842,49 @@ need the `mp0` tile boxes to be loaded.
 
 ## On-screen menus (NAV, MAP, TRAFFIC, SETUP)
 
-The bezel keys open menus copied from the head unit's own screens in
-firmware 1500: the same screens, buttons and transitions, and the
-firmware's own English texts ([HMI Menus and Texts](HMI-Menus-and-Texts)).
-The code is `rns510_hmi.py`; each label is `HMI_TEXT[index]`, the string's
-index in `Language_EnglishUK.bgl`, and `test_parcel_reader.py` checks all
-140 against the firmware. The layout is the viewer's own: black screen,
-grey-framed buttons, title row at the top (tapping it goes back, like the
-firmware's `TopRow_Button`). Pressing another bezel key closes the open
-menus.
+The bezel keys open the head unit's own screens. When a firmware image is
+present (`BASE/Firmware/6276_MOD_C14/.../A_HDD.FRG`, else `1500/.../A_HDD.frg`)
+they are **drawn from the firmware** (`rns510_fwmenus.py`, reading with
+`research/hmi_firmware.py`, see [HMI Menus and Texts](HMI-Menus-and-Texts)):
+exact 800×480 layouts, the skin's images, colours and VW Thesis fonts, and
+the firmware's texts, scaled into the unit's screen. Clicks are matched to
+the firmware's own button rectangles. Nothing from the firmware is stored
+in the repository; it is read at startup on a worker thread (about 2 s).
+
+- **Menu day / night dropdowns** (next to Palette): the firmware skin for
+  the Day and Night palettes — `HighLine/Day`, `Skoda/Day`, `Sport/Day`,
+  `Touareg/Day`, `Touareg/Night`. Defaults: Touareg/Day and Touareg/Night
+  (identical in the firmware). Saved in `viewer_config.json`.
+- Screens over the live map (Map/GPS crosshair, the map control bar and
+  north-up button) are cut into regions so the map stays visible and
+  draggable around them.
+- The speller is `Menu_NAV_DEST_INPUT_<field>_SPELLER` with the
+  `Upper_Match` keyboard from `Alphabet/English.alf`; keys grey out from the
+  live name index, *Hits* opens the matches in the firmware list screen,
+  the special-character key switches to `SpecialChar_Match`.
+- Push-up menus are made of copies of a firmware button.
+- **Firmware map icons** (`map/*.png`, with the firmware): the destination
+  flag (or `DestMarker_UL` at 1:1,000,000 and wider), stopover flags, the
+  car cursor of the chosen skin (`can_h` HighLine, `can_tch` Touareg,
+  `can_sh_3` others) at the point the map was last centred on, VIP symbols
+  for saved destinations and home (Setup Map "Show VIP destination
+  symbols"), pins A–J for the first ten POI search results and the blue dot
+  for a POI shown from its detail screen, the grey TMC sign on a highlighted
+  TMC location, and POI shadows / downtown / motorway exit and intersection
+  icons from `mappoiicons.prop`. Shadows go only under POI icons that fill
+  their canvas (the firmware's are drawn for 34×39 tiles). Not used: the 3D
+  variants and fog (no 3D view), the TMC event signs other than the default
+  one (no traffic messages), US shields (European map), `traffic_light`
+  (no traffic-light data decoded), `AvoidAreaMarker_UL` (no avoid areas)
+  and `ZWISCHENZIEL_PASSED`/`_SOFT` (no route guidance).
+- With a destination set, choosing another asks *New destination* or
+  *Stopover destination* (up to 10 stopovers, kept in `viewer_config.json`).
+- Without a firmware image, the same menus appear in a simple Tk layout
+  (`rns510_hmi.py`) with the same actions; each label there is
+  `HMI_TEXT[index]` from firmware 1500's English table, checked by
+  `test_parcel_reader.py`.
+
+Menus and actions:
 
 - **NAV** → *Navigation* (`NAV_MAIN_NOGUIDANCE_SINGLEDESTMODE`): the
   destination, and *New dest.*, *Memory* (push-up: Load destination / Save
@@ -878,9 +912,11 @@ menus.
 - **Destination**: a chosen destination is added to Last destinations and
   drawn on the map as a flag (pole and red pennant), and the map moves
   there. There is no route guidance.
-- **MAP** → the map. On the map it shows or hides the control bar (zoom +/−,
-  *Overview* = the 1:1,000,000 step, ◎ = back to the last centre point,
-  *Options*). *Options* (`MAP_POSITIONMAP_OPT`) has 2D (3D greyed out),
+- **MAP** → the map. On the map it shows or hides the firmware control bar
+  (`ControlBar_Map`: minimise, View → map options, Navigation → NAV menu,
+  clock, Extras → overview / car centre / zoom, Scale → zoom) and the
+  north-up button. The simple layout has zoom +/−, *Overview* (the
+  1:1,000,000 step), ◎ (back to the last centre point) and *Options*. *Options* (`MAP_POSITIONMAP_OPT`) has 2D (3D greyed out),
   Topographic (the land & water layer), Traffic (the TMC highlight), POIs
   in map, and Day / Night.
 - **TRAFFIC** → *Traffic messages*: "No message available." (no TMC
