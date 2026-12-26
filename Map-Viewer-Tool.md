@@ -23,7 +23,8 @@ Run with `py rns510_map_viewer.py`.
   `eeu.il`-based list, if one exists within ~3.3km of the click. A real
   **POI icon** is checked first of all — a click on one shows its real
   name and category in the status bar (with a firmware image the status
-  bar is replaced by the firmware map bar, so this text is not shown).
+  bar is replaced by the firmware map bar; a left click on a POI then
+  opens the firmware's POI options screen instead, see below).
 - **On-screen menus from the firmware**: NAV, MAP, TRAFFIC and SETUP open
   the head unit's own screens with its own English texts — see
   [On-screen menus](#on-screen-menus-nav-map-traffic-setup) below.
@@ -904,6 +905,15 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   one (no traffic messages), US and Canadian shields (European map), `traffic_light`
   (no traffic-light data decoded), `AvoidAreaMarker_UL` (no avoid areas)
   and `ZWISCHENZIEL_PASSED`/`_SOFT` (no route guidance).
+- **Touching the map** (a left click without dragging, with the firmware)
+  follows the unit: the objects drawn under the click — the destination
+  flag and stopovers, VIP symbols of saved destinations and home, and the
+  POI icons on screen — open their options screen (one), *Select object:*
+  (several) or *No objects found in selected area.* (none). POI options
+  show the name, category, place and coordinates with Save and Start (the
+  phone button is greyed out); saved destinations the same without Save;
+  the destination its own screen with Start. The hit area is each icon's
+  middle, from its hotspot. Right-click identify is unchanged.
 - With a destination set, choosing another asks *New destination* or
   *Stopover destination* (up to 10 stopovers, kept in `viewer_config.json`).
 - Without a firmware image, the same menus appear in a simple Tk layout

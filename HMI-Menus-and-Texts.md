@@ -264,6 +264,34 @@ separate clock text), Extras and the scale button. The scale button has a
 the one set is the auto-zoom variant. The View button shows the current
 view, the 2D icon being `Button_4`'s image in `Menu_MAP_POSITIONMAP_OPT`.
 
+## Touching the map
+
+A touch on the map is `SystemEvent_MAP_CLICKED` (`MenuNet_GENERALRules`):
+the unit shows `Overlay_PO_MAP_CLICKED_WAIT` while the map engine looks for
+objects in the touched area, then on `SystemEvent_MAP_CLICKED_SEARCH_FINISHED`
+goes by `Nav_MapConfig_NumberOfClickedObjects`:
+
+- none (`..._SEARCH_FINISHED_NO_RESULT`): `Overlay_PO_MAP_CLICKED_NO_OBJECTS`,
+  "No objects found in selected area." with OK;
+- one: `Handler_MAP_OBJECT_OPTIONS` opens the options screen for the
+  object's type (`Nav_MapConfig_ClickedObjectType`);
+- several: `Menu_MAP_SEL_OBJECT`, "Select object:", a list of
+  `Nav_MapConfig_ClickedObjectList`; a row opens that object's options.
+
+Options screens, each in a NOGUIDANCE / SINGLE / TOUR / WPTOUR variant for
+the guidance state:
+
+- `Menu_MAP_OBJECT_OPTIONS_POI_*`: title `%F` (`Nav_MapConfig_ClickedObjectName`),
+  a scrolling text `%D` (`Nav_MapConfig_ClickedObjectData`), Save
+  (`Nav_AddressBook_SaveMapClickedObject`), the phone button (enabled when
+  `Nav_MapConfig_IsPhoneCallPossibleForClickedObject`) and Start (or
+  stopover in a tour).
+- `Menu_MAP_OBJECT_OPTIONS_FAV_*`: a saved destination, the same without
+  Save.
+- `Menu_MAP_OBJECT_OPTIONS_DESTINATION`: "Destination:", the destination's
+  text `%F` with Prev / Next and Start.
+- `Menu_MAP_OBJECT_OPTIONS_TRAFFICEVENT_TMC` / `_MANUEL`: a traffic event.
+
 ## Lists and number entry
 
 Lists (`VWList`) place rows at `VWListLayoutFixPositions` `AnchorsX` /
