@@ -936,6 +936,20 @@ behaviour: every checked layer at every zoom.
 `eeuz.fea` layer serving the current scale, and only features whose
 `scaleFlag` bit is set for it.
 
+**Road-number badges** use the head unit's own per-country styles from
+`maplabel.cfg` (`research/maplabel_styles.py`). Each `eeuz.fea` label's
+country (`eeu.ctr` ISO code) and class pick the shape, colours and shown
+text. The motorway badges from `eeu.rd` use the default motorway style,
+and local roads get no badge, as on the unit.
+
+**One-way arrows** (checkbox, on by default): every 70 px along roads
+that `eeu.si` lets be driven in one direction only, the head unit's
+one-way symbol, a square in the palette's one-way colour (Day #2048a8),
+turned along the road, with a white arrow pointing the legal way. It's
+drawn in the label texture, above the roads. They're drawn only
+at the `mp0` steps (up to 1:20,000), since the firmware's own
+`OneWaySymbols/MaxScale` value isn't on disc.
+
 **Palette** (dropdown, "Map data" row): Day (default) and Night are the
 head unit's own colours from `mapconfig_day.xml` / `mapconfig_night.xml`.
 Road tiers use road classes 0–4 (highway, arterial, secondary, named,
