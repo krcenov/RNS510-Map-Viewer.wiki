@@ -54,6 +54,10 @@ The five layers on the reference disc:
 | 3 | 400,000 × 200,000 | 270 × 85 | 50,000 × 50,000 | 50000, 100000 | 546,882,714 |
 | 4 | 500,000 × 500,000 | 216 × 34 | 50,000 × 50,000 | 200000, 500000 | 551,614,306 |
 
+The scales × 100 are map scale denominators (layer 0 = 1:5,000 – 1:50,000);
+how the head unit uses them per zoom step is on
+[Zoom Levels and Detail](Zoom-Levels-and-Detail).
+
 Layers 0–2 cover Europe (−21.25° to 196.8° E, 32.7° to 90° N). Layers 3–4
 cover a much larger box.
 
@@ -81,7 +85,8 @@ feaCnt x FeatureDataHeader record:
     u8  category      1 line, 2 polygon, 4 point, 8 road, 16 label
     u8  type          what the feature is (table below)
     u8  style         draw style (see below)
-    u8  scaleFlag     bit i set = shown at the layer's scales[i] (15 = all four)
+    u8  scaleFlag     bit i set = shown at the layer's scales[i] (15 = all four);
+                      scales x 100 = map scale 1:n, see Zoom Levels and Detail
     u8  lenAtt        attribute length
     u8  nameCnt       number of names
     u16 lenName       total length of the name block

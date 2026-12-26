@@ -915,6 +915,34 @@ frontage, ramp, connector, misc, access, ferry, walkway, rail ferry;
 "unnamed" for value 12). Ferry routes (class 9 / 11) are drawn as dashed
 blue lines instead of a road line straight across the water.
 
+## Palette and real zoom layers
+
+**Zoom steps.** The mouse wheel steps through the head unit's own 13
+scales, 1:5,000 to 1:50,000,000 ([Zoom Levels and Detail](Zoom-Levels-and-Detail)).
+They replace the earlier 30 invented levels. A step spans
+`n × 0.0849 m` (the 6.5" 5:3 screen's height) across the canvas's smaller
+side: 1:5,000 is 423 m, 1:50,000 is 4.2 km (where jumps open). The scale
+bar shows the step's own label ("50 m" … "500 km") when the view sits on a
+step, otherwise a rounded distance.
+
+**"Real zoom layers"** (checkbox, on by default): only the road layer the
+head unit's table picks for the current step is loaded and drawn (`mp0`
+up to 1:20,000, `mg1` to 1:100,000, `mg2` at 1:200,000, `mg3` to 1:1M,
+`mg4` beyond). If that layer is unchecked in "Show layers" or not loaded
+yet, the nearest usable one stands in. Unchecking it gives the earlier
+behaviour: every checked layer at every zoom.
+
+**Background map detail.** "Land & water" uses the head unit's rule: the
+`eeuz.fea` layer serving the current scale, and only features whose
+`scaleFlag` bit is set for it.
+
+**Palette** (dropdown, "Map data" row): Day (default) and Night are the
+head unit's own colours from `mapconfig_day.xml` / `mapconfig_night.xml`.
+Road tiers use road classes 0–4 (highway, arterial, secondary, named,
+unnamed) with their outline colours drawn underneath. Custom is the
+viewer's original look. Switching rebuilds the render plans, which are
+keyed by palette.
+
 ## "Land & water" background map
 
 The "Land & water" checkbox ("Map data" row, **on by default**) draws the

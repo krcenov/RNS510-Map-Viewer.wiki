@@ -41,6 +41,7 @@
 - [Parcel lanes](Parcel-Lanes)
 - [Parcel z-levels & time restrictions](Parcel-Z-Levels-and-Time-Restrictions)
 - [eeuz.fea map features](eeuz-fea-Map-Features)
+- [Zoom levels and detail](Zoom-Levels-and-Detail)
 
 **Container formats**
 - [FLAT_COMPRESSED](FLAT_COMPRESSED-Container-Format)
