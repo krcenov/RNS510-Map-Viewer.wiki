@@ -144,7 +144,11 @@ new WImage "Background_1"; setBounds(0, 0, 800, 480); setImage(0x80000065)
 ```
 
 So every widget has its class, name, bounds (relative to its parent), text
-index, colours, font, alignment, image and event sender. The first child
+index, colours, font, alignment, image and event sender. Some properties
+take a `java.awt.Point`, `Dimension` or `Rectangle` built in place
+(`new Dimension(178, 65)`); the reader keeps all of its numbers (the map's
+`MaxRange`, `Neutral` and `VisibleArea`, slider thumb sizes, the compass
+and guidance canvas positions ...). The first child
 added is drawn on top. `hmi_firmware.py` runs these methods with a small
 bytecode interpreter (about 40 opcodes; 2–3 s for all screens) and returns
 widget trees.
@@ -191,6 +195,15 @@ part an image id) drawn scaled to the widget's bounds.
   colour (108 colours in 1500, 110 in 6276); widget colours index it.
 - `font_bin.ser`: 8 font names (VW Thesis Sans Semibold/Light/Regular) and
   16 sizes; `FontNameIdx`/`FontSizeIdx` index them.
+
+**Images larger than their widget.** `WImage` is painted by `ImageUI` →
+`ImagePainter` → `NewImagePainter.drawNoTexture`: the image at its own
+size from the widget's top-left corner (plus the image's stored offset),
+clipped to the widget. Map/GPS's OK button is the case that shows: `Icon_8`
+is 70×59 at (0, 80) in the 100×160 button, but the "OK" image is 100×80
+with the text in its middle, so the text lands centred in the lower half.
+54 widgets have an image larger than their bounds; 594 have a smaller one
+(the viewer centres those).
 
 Skins: `HighLine/Day` (silver buttons, blue title band, orange Setup band),
 `Skoda/Day`, `Sport/Day`, `Touareg/Day`, `Touareg/Night`. In both firmware
@@ -267,8 +280,14 @@ draws it, and the map configuration only holds vehicle colours.
   (while the map is dragged), 245×270 pixels — a red cross inside a
   dithered dark ring, centred on the centre point. It is taller than wide
   in pixels, so on the wider-than-5:3 panel it shows round.
-- `MapOrientation_Button_1` at (700, 5, 100, 80): the compass, image 14243
-  for north-up; the following ids are the rotated needles for heading-up.
+- `MapOrientation_Button_1` at (700, 5, 100, 80): the compass.
+  `Menu_MAP_MAINRules` sets its `LabelBitmap_1`: north up
+  (`Nav_Map_IsOrientationNorthUp`) image 14263, a bold N with the needle
+  up; heading up one of 16 images 14243–14258, the needle at the direction
+  of north on the screen (`Nav_PositionInfo_NorthDirectionValue`, degrees
+  clockwise): 14243 + the first of 23, 45, 67, 90, 112, 135, 157, 180, 202,
+  225, 247, 270, 292, 315, 337, 360 above that value. Pressing it
+  (`NorthUpRotation_Button`) toggles the orientation.
 - `CarCenter_Button_1` at (700, 85, 100, 80), icon 13644: shown below the
   compass only while the map is moved away from the car.
 
@@ -294,6 +313,10 @@ goes by `Nav_MapConfig_NumberOfClickedObjects`:
 - several: `Menu_MAP_SEL_OBJECT`, "Select object:", a list of
   `Nav_MapConfig_ClickedObjectList`; a row opens that object's options.
 
+The wait pop-up is `Text_1` "Collecting information for the selected
+area. Please wait..." with Cancel (`Button1_1`), which leads to
+`Overlay_PO_MAP_CLICKED_CANCELLED`.
+
 Options screens, each in a NOGUIDANCE / SINGLE / TOUR / WPTOUR variant for
 the guidance state:
 
@@ -304,6 +327,12 @@ the guidance state:
   stopover in a tour).
 - `Menu_MAP_OBJECT_OPTIONS_FAV_*`: a saved destination, the same without
   Save.
+- The `_TOUR` variants (a route is set) have Save (POI only, 10, 395), the
+  phone button, *Stopover* `ButtonInermDest_1` (330, 395;
+  `Nav_Tour_NewIntermediateDestination`, greyed out at
+  `Nav_Tour_MaxNoOfIntDest`) and *As dest.* `ButtonDestination_1`
+  (560, 395). The title is formatted from text 166 "POI: %1" / 165
+  "Favourite: %1" (firmware 6276 numbering).
 - `Menu_MAP_OBJECT_OPTIONS_DESTINATION`: "Destination:", the destination's
   text `%F` with Prev / Next and Start.
 - `Menu_MAP_OBJECT_OPTIONS_TRAFFICEVENT_TMC` / `_MANUEL`: a traffic event,
@@ -318,9 +347,31 @@ touch only becomes a drag once it has moved more than the map's
 down; until then it stays a click (`m_clickEvt`). Past it, the handler
 sends `MapRendererControl.mapDragEvent(start, now)` and moves the start
 point. `Menu_MAP_MAIN` (type 0) has 10, the list-entry maps (types 12,
-13) 4. Map/GPS is `MAPType` 1 (threshold 50) and takes the other branch:
-a joystick-like scroll using `Neutral` 172, `MaxRange` 178 and
-`SpeedFactorX`/`Y` 300/400.
+13) 4.
+
+### The Map/GPS joystick
+
+Map/GPS is `MAPType` 1 and takes the other branch of the same handler. Its
+`WMap` has `MaxRange` = `Dimension(178, 65)`, `Neutral` = `Point(172, 59)`,
+`SpeedFactorX`/`Y` 300/400 and `TimeoutCenter` 10:
+
+- `mousePressed`: only a press inside the graticule (its 245×270 image
+  around the graticule position) starts dragging; the graticule shows
+  `GraticuleAppearancePressed`. `setNeutralArea()` makes the neutral box
+  `Rectangle(centre − Neutral, 2 × Neutral)`.
+- `mouseDragged`: the graticule follows the finger, limited to `MaxRange`
+  from the centre point in x and y. `mapDragEvent` is sent with type 3 when
+  it enters the neutral box, 2 when it leaves it, 0 while it moves, with
+  the start point and the graticule position.
+- `mouseReleased`: a press that never dragged is `mapClickEvent` at the
+  press point (also off the graticule); otherwise `mapDragEvent` type 1.
+  The graticule goes back to normal, and a `Timer(TimeoutCenter)` (10 ms,
+  no repeat) moves it back to the centre point.
+- `setValuesToControl()` hands `SpeedFactorX`/`Y` to the native map engine
+  (`MapRendererControl.setSpeedFactor`); the scrolling itself happens
+  there, so the units of 300/400 aren't visible in the Java code. The
+  scroll band between `Neutral` and `MaxRange` is only 6 pixels wide, so
+  the map scrolls at full speed once the graticule is pushed to its limit.
 
 ## Destination details
 
@@ -328,6 +379,39 @@ a joystick-like scroll using `Neutral` 172, `MaxRange` 178 and
 Destination memory, Favourite destinations) show one entry `%F`
 (`Text_2`) with Prev / Next, *Show on map* (`MAPBtn_1`, the list's
 `_MAP` screen) and *Select* (`SelectBtn_1`).
+
+## NAV main and the tour plan
+
+The NAV key opens one of four screens for the route state:
+`Menu_NAV_MAIN_<NOGUIDANCE|GUIDANCE>_<SINGLEDESTMODE|TOURMODE>` (also
+`_WPMODE` and `_RECORDING_WPMODE` for waypoint tours). They share one
+layout; the differences:
+
+- `Button_6`: *Start* (`ControlBar_StartRG`) without guidance, *Stop*
+  (`ControlBar_StopRG`, `Nav_Journey_StopGuidance`) with it.
+- `Text_2` (`%D` single, `%F` tour): in tour mode formatted from text 555
+  "Tour: %1", 556 "... Destination: %2" or 557 "... Next stopover
+  destination: %3" (`Nav_Tour_TourName`, `Nav_Tour_DestinationOfTour`,
+  `Nav_Tour_NextIntermediateDestination`). Tapping it
+  (`Text_Area_BTNField_1`) opens the tour plan, `Show_NAV_TP_MAIN`.
+
+`Menu_NAV_TP_MAIN` ("Tour plan: %1", text 855) lists the tour: starting
+point, stopovers, destination. A row opens `Menu_NAV_TP_MAIN_DETAIL`
+("Destination data:"): `Text_2` from 847 "Tour starting point:\n%1",
+844/845 "Stopover destination %1 (direct / nearby):\n%2" or 837
+"Destination:\n%1" (835–843 add the remaining time or arrival time and
+distance during guidance), with Prev / Next, Map (`Map_1`), Delete
+(`Delete_1`, confirmed by `Overlay_PO_NAV_TP_INTDEST_DELETE_CONFIRM`, 1282
+"Are you sure you want to delete?\n%1"), Type (direct / nearby), Move
+(`Menu_NAV_TP_INTDEST_MOVE_SEL`, "Move object"), New and Start. Its map is
+`Menu_NAV_TOURPLAN_INFO_MAP`, the same layout as the list-entry maps
+without Details.
+
+Text numbers differ between firmware versions (733/734 are "Stopover
+destination" / "New destination" in 1500 but vCard texts in 6276). Each
+`*Rules` class lists the numbers it formats as plain numeric strings in
+its constant pool, so they can be read from the firmware in use
+(`HmiFirmware.rule_text_ids()`).
 
 ## Lists and number entry
 

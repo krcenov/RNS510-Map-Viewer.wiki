@@ -165,4 +165,7 @@ table.
 mouse wheel steps through these 13 scales, the scale bar shows their
 labels, "Real zoom layers" draws the table's road layer per step, the
 background map uses the `eeuz.fea` rule above, and the Palette dropdown
-offers Day, Night (these colours) or Custom.
+offers Day, Night (these colours) or Custom. Day and Night are read from
+the loaded firmware's two XMLs at runtime (`HmiFirmware.map_config()`,
+132 settings each in firmware 6276); the copy of firmware 1500's values
+is only the fallback without a firmware image.

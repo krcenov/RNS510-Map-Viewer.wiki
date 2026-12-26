@@ -875,6 +875,22 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   compass (`MapOrientation_Button_1`) sits top right, and below it the
   car-centre button appears while the map is dragged away from the centre
   point; clicking it moves back. MAP hides and shows the bar.
+- **Compass: north up / heading up.** The compass button (also in the map
+  options) switches orientation, with the firmware's images: the bold
+  north-up N, or heading up the needle pointing where north is on screen.
+  Heading up, the map is drawn turned around the car so the way it faces
+  points up. The turn is applied in the projection, so labels, icons and
+  badges stay upright; clicks and the view centre turn back through the
+  inverse, and tile loading covers the square around the turned view.
+- **Driving (arrow keys).** Up accelerates, Down brakes then reverses,
+  Left / Right steer (not while typing in a text field). The car is the
+  current position; the red ring's arrow shows its heading. While it
+  drives, the marker and the pan move every frame and, heading up, the
+  built buffers are turned by OpenGL; every 0.4 s and when it stops the map
+  is rebuilt at the new position. The map follows the car until it is
+  dragged away (car centre resumes). With guidance on, coming within 40 m
+  of the next stopover takes it off the tour, and of the destination ends
+  guidance. The car drives freely; it is not matched to roads.
 - The speller is `Menu_NAV_DEST_INPUT_<field>_SPELLER` with the
   `Upper_Match` keyboard from `Alphabet/English.alf`; keys grey out from the
   live name index, *Hits* opens the matches in the firmware list screen,
@@ -917,7 +933,8 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   options screen (one), *Select object:* (several) or *No objects found in
   selected area.* (none). POI options show the name, category, place and
   coordinates with Save and Start (the phone button is greyed out); saved
-  destinations the same without Save; the destination its own screen
+  destinations the same without Save. With a route set they are the
+  `_TOUR` screens with *Stopover* and *As dest.*; the destination its own screen
   with Start; a TMC location the *TMC message* screen with its code and
   place (Bypass greyed out, no route). The small blue-ring POIs are link
   and entry points: they show the name of the POI they belong to and
@@ -926,7 +943,15 @@ in the repository; it is read at startup on a worker thread (about 2 s).
 - **Touch or drag**: as on the unit, the map only starts to move once the
   press has moved more than the map's `DragDetectionThreshold` (10 pixels
   of the 800×480 screen on the map, 4 on the list maps); less is a tap.
-  Map/GPS drags like the main map (the unit scrolls it joystick-style).
+  A tap first shows *Collecting information ...* for a moment (Cancel →
+  *cancelled*, no result), as the unit does while it searches.
+- **Map/GPS joystick** (checkbox, off by default): off, Map/GPS drags like
+  the main map. On, it behaves like the unit's joystick
+  ([HMI Menus and Texts](HMI-Menus-and-Texts#the-mapgps-joystick)): press
+  the graticule and it follows the finger up to 178×65 pixels from the
+  centre point; outside the 172×59 neutral box the map scrolls that way
+  (speed factors 300/400 taken as screen pixels per second); released, it
+  springs back. A press off the graticule is a tap.
 - **Destination lists** (Last destinations, Destination memory, Favourite
   destinations): a row opens its details screen with Prev / Next,
   *Show on map* (the list's map screen, the entry at (387, 225)) and
@@ -940,10 +965,18 @@ in the repository; it is read at startup on a worker thread (about 2 s).
 
 Menus and actions:
 
-- **NAV** → *Navigation* (`NAV_MAIN_NOGUIDANCE_SINGLEDESTMODE`): the
-  destination, and *New dest.*, *Memory* (push-up: Load destination / Save
-  destination / Edit memory), *Route* (route options), *Curr. pos.* and
-  *Start*.
+- **NAV** → *Navigation*: the screen for the route state,
+  `NAV_MAIN_<NOGUIDANCE|GUIDANCE>_<SINGLEDESTMODE|TOURMODE>` (guidance runs
+  once a destination is chosen; tour mode with stopovers). The destination
+  (tour mode: "Tour: — / Destination / Next stopover destination"), and
+  *New dest.*, *Memory* (push-up: Load destination / Save destination /
+  Edit memory), *Route* (route options), *Curr. pos.* and *Start* / *Stop*.
+  - Tapping the tour text opens the *Tour plan*: starting point (current
+    position), stopovers, destination. A row opens its details with Prev /
+    Next, Map (the tour-plan map), Delete (with the firmware's
+    confirmation), Move (to another position), New (destination input) and
+    Start; the direct / nearby type is greyed out (no routing). The tour
+    has no name ("—"), as the viewer doesn't save tours.
   - *New destination* (`NAV_DEST_INPUT_MAIN_EU`): Address, POI, Map/GPS,
     Home, Last destinations, Dest. memory, Fav. destinations. SD
     destinations is greyed out.
@@ -971,7 +1004,8 @@ Menus and actions:
 - **Destination**: a chosen destination is added to Last destinations and
   drawn on the map as a flag (the firmware's `Zielflagge`, or a pole and
   red pennant without the firmware), and the map moves
-  there. There is no route guidance.
+  there. Guidance (Start / Stop) is a state of the menus; there is no
+  route calculation.
 - **MAP** → the map. On the map it hides or shows the firmware control bar
   (`ControlBar_Map`: minimise, View → map options, Navigation → NAV menu,
   clock, Extras → overview / car centre / zoom, Scale → zoom) and the
@@ -1118,8 +1152,9 @@ the one it starts from. Jumping from 1:2,000,000 into Sofia used to load
 now loads `mg1` once.
 
 **Palette** (dropdown, "Map data" row): Day (default) and Night are the
-head unit's own colours from `mapconfig_day.xml` / `mapconfig_night.xml`.
-Road tiers use road classes 0–4 (highway, arterial, secondary, named,
+head unit's own colours from `mapconfig_day.xml` / `mapconfig_night.xml`,
+read from the firmware image at runtime (the built-in copy of firmware
+1500's values is the fallback without one). Road tiers use road classes 0–4 (highway, arterial, secondary, named,
 unnamed) with their outline colours drawn underneath. Custom is the
 viewer's original look. Switching rebuilds the render plans, which are
 keyed by palette.
