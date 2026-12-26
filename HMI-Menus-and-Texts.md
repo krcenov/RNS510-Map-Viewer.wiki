@@ -451,6 +451,10 @@ The turn arrows are composed by the firmware from parts, in
   (the arrow towards the destination off the road network), `Compass-000`
   …`-337`, `DistanceBar` and `Prepare-*`.
 
+`VWHU_25D` has the same names and layout with the 2.5D images; its
+`Compass-NNN` are the round compass dial (one 323×194 image per 22.5°),
+where the 2D set's are a plain arc.
+
 The `VWICD_2D` / `VWICD_25D` descriptions (the instrument cluster) use
 other pictogram ids and have no `guidanceInfoFile.bin`; `VWICD_BAP` maps
 the same names to the codes sent to the cluster over BAP (with extra

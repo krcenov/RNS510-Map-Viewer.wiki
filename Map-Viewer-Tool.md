@@ -923,13 +923,18 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   layout of its guidance canvas: the next manoeuvre within 1.5 km (else
   `Follow`) with the distance, the bar counting down the last 300 m, the
   road and the destination. Off the route it shows `Destination-NNN`
-  towards the next stop; without guidance the compass dial for the
-  heading. Shown in:
-  - the **instrument cluster** window ("Instrument cluster" checkbox, on by
-    default): the Touareg cluster photo `assets/cluster_photo.png` with the
-    display in its middle screen, masked to the screen outline drawn in red
-    on a copy (`assets/cluster_photo_outline.png`) so the dial rims overlap
-    it as in the car;
+  towards the next stop; without guidance the round compass dial of the
+  2.5D set (`VWHU_25D` `Compass-000`…`-337`, 16 steps of 22.5°) for the
+  car's heading, centred on the display. Shown in:
+  - the **instrument cluster**, centred in the main window above the
+    checkbox rows ("Instrument cluster" checkbox, on by default; 500 px
+    wide, `CLUSTER_WIDTH_PX`): the Touareg cluster photo
+    `assets/cluster_photo.png`, turned level (it is taken 1.14° clockwise),
+    cropped to the cluster with its white surround in the panel colour, and
+    the display in its middle screen, masked to the screen outline drawn in
+    red on a copy (`assets/cluster_photo_outline.png`) so the dial rims
+    overlap it as in the car. The screen stays dark until the unit is
+    switched on (map loaded);
   - the **split screen** (Setup Map "Split-screen"): `Splitscreen_Container`
     on the left of the map, its close button turning it off.
 - **Route lists**: during guidance the NAV Route button offers Route
