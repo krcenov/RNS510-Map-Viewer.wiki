@@ -504,6 +504,15 @@ item class (`VWList_Item_1_1_182` = `NOGUIDANCE_NAV_1`, …) whose
 | `GUIDANCE_NAV_TOUR_5` | Save | save the tour |
 | `GUIDANCE_NAV_TOUR_6` | Tour plan | `Show_NAV_TP_MAIN` |
 
+## Speech files
+
+`resources/speech_de_DE_LONG.properties` / `_SHORT.properties` (German,
+about 1,280 entries each) are the voice-control dialogue prompts
+(`t600113=zwischenziel einfügen.`, `t705=spurempfehlung eingeschaltet.`,
+`… tone_sds_rogerbeep`), keyed by text index. They hold no turn-by-turn
+announcements: those are composed by the navigation engine and spoken by
+the SVOX synthesizer (`speech/synth/`).
+
 ## Lane guidance plate
 
 `Menu_MAP_MAIN`'s `Control_LaneGuidance_1` (`VWGUICanvasLaneGuidancePlate`,

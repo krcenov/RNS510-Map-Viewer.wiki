@@ -951,9 +951,41 @@ in the repository; it is read at startup on a worker thread (about 2 s).
     resting needles are painted out (their axis fitted through the red
     pixels, the band blended from the dial face, the covered "0"s redrawn)
     and the new needles drawn at the angles of the dial labels, measured on
-    the photo (the speedometer scale is not linear);
+    the photo (the speedometer scale is not linear). Clicking the cluster
+    switches its screen to a trip page (driving time, distance and average
+    speed of the simulated drive, in the skin's font; the viewer's own,
+    the head unit has no cluster pages); a double click resets the trip.
+    Without guidance the compass shows the current street under it;
   - the **split screen** (Setup Map "Split-screen"): `Splitscreen_Container`
     on the left of the map, its close button turning it off.
+- **Demo mode** (Setup Navigation "Demo mode", with guidance and a
+  route): the car drives the route by itself at the speeds the route was
+  costed with, slowing to 25 km/h within 120 m of a turn. Reaching the end
+  of a leg counts as arriving (the route ends where the stop meets the
+  road): the stopover is taken off and the next leg's route calculated;
+  at the destination guidance ends. Held arrow keys still drive.
+- **Speed limit**: every 0.7 s the car's road is looked up (nearest `mp0`
+  segment within 30 m): its name and its stored speed limit for the way
+  the car faces. With Setup's "Show speed limitation" on, the firmware's
+  `SpeedLimit_Icon_1` shows that limit in the compass column at
+  (700, 165).
+- **Spoken guidance** (Setup "Nav. announcements" not Off): the next
+  manoeuvre is announced at 800 m (roads costed at 70 km/h or more), at
+  300 m and at 60 m ("In 300 metres, turn right onto Vitosha.", "Now turn
+  right …", roundabout exits, "You have reached your destination /
+  stopover."), spoken by Windows' speech synthesis (PowerShell
+  `System.Speech`) in a background process and shown as status text. The
+  sentences are the viewer's own: the firmware's `speech_de_DE_*`
+  properties hold only voice-control prompts, and the unit's engine
+  composes guidance itself.
+- **3D view** (map options 2D / 3D): the map plane is tilted back 52°
+  about the horizontal line through the car and seen by a perspective
+  camera (`glFrustum`, 40° field of view) whose distance makes the plane
+  through the car match the flat view, so the car stays put. The car sits
+  at y 330 (the firmware's rule for 3D). Screen overlays keep the flat
+  projection; touches and clicks map back through the inverse projection;
+  tiles are loaded over a larger square ahead. Labels and icons lie in the
+  tilted plane.
 - **Map bar during guidance**: the Navigation button shows
   `GuidanceSingle_1` / `GuidanceTour_1` (flag icon, distance to the
   destination and arrival time or time left); tapping it opens the
@@ -1100,7 +1132,7 @@ Menus and actions:
   clock, Extras → overview / car centre / zoom, Scale → zoom) and the
   compass. The simple layout has zoom +/−, *Overview* (the
   1:1,000,000 step), ◎ (back to the last centre point) and *Options*. *Options* (`MAP_POSITIONMAP_OPT`) has 2D (3D greyed out),
-  Topographic (the land & water layer), Traffic (the TMC highlight), POIs
+  2D / 3D (the tilted view), Topographic (the land & water layer), Traffic (the TMC highlight), POIs
   in map, and Day / Night.
 - **TRAFFIC** → *Traffic messages*: "No message available." (no TMC
   broadcast), with the traffic settings under *Options*.
