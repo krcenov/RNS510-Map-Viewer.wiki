@@ -945,7 +945,11 @@ Menus and actions:
   - *POI search*: search area (Position, Near dest., Home, Select point on
     map, near a last or memory destination; Along the route is greyed
     out), then the categories found nearby with counts, then the POIs by
-    distance, then details with Map / Save / Start. The radius widens from
+    distance, then details with Map / Save / Start. *Map* opens
+    `Menu_NAV_SELECT_POIDEST_MAP` over the live map: the POI (blue dot) at
+    that screen's centre point (387, 225), its category icon and name in
+    the title, overview, centre on the POI, zoom +/−, and Details back to
+    the details screen. The radius widens from
     5 to 20, 60 and 200 km until at least 20 POIs are found. Categories
     come from `POI.DB3`; partitions without a category name are skipped.
   - *Home*: set from the map centre, from an address or from Map/GPS.

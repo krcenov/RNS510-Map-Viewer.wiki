@@ -256,6 +256,12 @@ draws it, and the map configuration only holds vehicle colours.
   the destination-info and POI maps (`Menu_NAV_SELECT_POIDEST_MAP`,
   `..._DEST_MEM_INFO_MAP`) 387, 225; others 387, 200 and, for the small
   maps beside a list, 185, 211 and 185, 153.
+- `Menu_NAV_SELECT_POIDEST_MAP`, `..._DESTMEM_MAP` and `..._LASTDEST_MAP`
+  (a list entry shown on the map) share one layout: the title (`%D` /
+  `%F`, the name; the POI screen adds the category icon `Icon_1`, 34×39 at
+  (30, 13)), overview `RocketZoom_Button_1` (10, 75), centre on the object
+  `BT_Auto_Zoom_1` (10, 155), zoom + (10, 315) and − (10, 395), and
+  Details `BT_Show_Details_1` (690, 395) back to the details screen.
 - The Map/GPS crosshair is a skin image named by that screen's `WMap`:
   `GraticuleAppearanceUp` 11007 and `GraticuleAppearancePressed` 11006
   (while the map is dragged), 245×270 pixels — a red cross inside a
