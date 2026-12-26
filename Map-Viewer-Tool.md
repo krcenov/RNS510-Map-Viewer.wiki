@@ -22,7 +22,8 @@ Run with `py rns510_map_viewer.py`.
   nearest [`eeu.iof`](eeu-iof-Parallel-Road-Array) "anchor" record's own
   `eeu.il`-based list, if one exists within ~3.3km of the click. A real
   **POI icon** is checked first of all — a click on one shows its real
-  name and category in the status bar.
+  name and category in the status bar (with a firmware image the status
+  bar is replaced by the firmware map bar, so this text is not shown).
 - **On-screen menus from the firmware**: NAV, MAP, TRAFFIC and SETUP open
   the head unit's own screens with its own English texts — see
   [On-screen menus](#on-screen-menus-nav-map-traffic-setup) below.
@@ -855,18 +856,44 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   the Day and Night palettes — `HighLine/Day`, `Skoda/Day`, `Sport/Day`,
   `Touareg/Day`, `Touareg/Night`. Defaults: Touareg/Day and Touareg/Night
   (identical in the firmware). Saved in `viewer_config.json`.
-- Screens over the live map (Map/GPS crosshair, the map control bar and
-  north-up button) are cut into regions so the map stays visible and
-  draggable around them.
+- **Everything on the map is OpenGL.** With the firmware, every screen,
+  button and menu on or over the map is a layer drawn by the map's OpenGL
+  view, not a Tk widget. Full screens are opaque. Screens over the live map
+  (the map control bar, compass and car-centre buttons, push-up menus,
+  Map/GPS with its red crosshair) are drawn with their transparency, cut
+  into regions so the map stays visible and draggable around them. Clicks
+  go to the top-most layer first; a full screen takes every click.
+- Once the firmware is read, the map canvas is letterboxed to 800×480 so
+  the screens are not stretched.
+- **Map control bar**: shown whenever the map is, as on the unit, in place
+  of the viewer's own status strip (which only appears without a firmware
+  image). The clock is in the source button, the scale button shows the
+  current step as value and unit ("500" "m") with the plain scale bar (the
+  auto-zoom bar when auto zoom is on), and View shows the 2D icon. The
+  compass (`MapOrientation_Button_1`) sits top right, and below it the
+  car-centre button appears while the map is dragged away from the centre
+  point; clicking it moves back. MAP hides and shows the bar.
 - The speller is `Menu_NAV_DEST_INPUT_<field>_SPELLER` with the
   `Upper_Match` keyboard from `Alphabet/English.alf`; keys grey out from the
   live name index, *Hits* opens the matches in the firmware list screen,
-  the special-character key switches to `SpecialChar_Match`.
+  the special-character key switches to `SpecialChar_Match`. When only one
+  name is left it is filled in. Picking a list row closes the list and
+  takes the name.
+- House number uses the firmware number speller and keyboard; Latitude
+  and Longitude in Map/GPS use the firmware GPS spellers (hemisphere,
+  degrees, minutes, seconds; the cursor keys move between fields and a
+  full field moves on to the next).
+- Lists show the firmware scrollbar with its thumb; the arrows scroll.
 - Push-up menus are made of copies of a firmware button.
-- **Firmware map icons** (`map/*.png`, with the firmware): the destination
-  flag (or `DestMarker_UL` at 1:1,000,000 and wider), stopover flags, the
-  car cursor of the chosen skin (`can_h` HighLine, `can_tch` Touareg,
-  `can_sh_3` others) at the point the map was last centred on, VIP symbols
+- *Switch off display* turns the canvas black until it is clicked; with
+  no map loaded the canvas is black too.
+- **Current position**: a red ring with a pointer at the point the map was
+  last centred on, like the unit's (drawn by its map engine, not a
+  firmware image). The viewer keeps it at the canvas centre, not at the
+  firmware's `CenterPoint` (400, 330).
+- **Firmware map icons** (`map/*.png`, with the firmware), drawn at their
+  pixel size on the 800×480 screen: the destination
+  flag (or `DestMarker_UL` at 1:1,000,000 and wider), stopover flags, VIP symbols
   for saved destinations and home (Setup Map "Show VIP destination
   symbols"), pins A–J for the first ten POI search results and the blue dot
   for a POI shown from its detail screen, the grey TMC sign on a highlighted
@@ -874,7 +901,7 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   icons from `mappoiicons.prop`. Shadows go only under POI icons that fill
   their canvas (the firmware's are drawn for 34×39 tiles). Not used: the 3D
   variants and fog (no 3D view), the TMC event signs other than the default
-  one (no traffic messages), US shields (European map), `traffic_light`
+  one (no traffic messages), US and Canadian shields (European map), `traffic_light`
   (no traffic-light data decoded), `AvoidAreaMarker_UL` (no avoid areas)
   and `ZWISCHENZIEL_PASSED`/`_SOFT` (no route guidance).
 - With a destination set, choosing another asks *New destination* or
@@ -897,7 +924,7 @@ Menus and actions:
     *POI* searches POIs around it, *Map* shows it under the Map/GPS
     crosshair, and *Start* makes it the destination.
   - *Map/GPS* (`NAV_DEST_INPUT_MAP_GPS_MAIN`): a red crosshair on the live
-    map and a side bar with Latitude, Longitude (decimal keypad entry),
+    map and a side bar with Latitude, Longitude (GPS speller entry),
     zoom +/−, Save and OK. Drag the map to place the crosshair.
   - *POI search*: search area (Position, Near dest., Home, Select point on
     map, near a last or memory destination; Along the route is greyed
@@ -910,12 +937,13 @@ Menus and actions:
     and avoid Motorways, Ferries, Toll roads, Tunnels. They are only stored
     — the viewer does not calculate routes.
 - **Destination**: a chosen destination is added to Last destinations and
-  drawn on the map as a flag (pole and red pennant), and the map moves
+  drawn on the map as a flag (the firmware's `Zielflagge`, or a pole and
+  red pennant without the firmware), and the map moves
   there. There is no route guidance.
-- **MAP** → the map. On the map it shows or hides the firmware control bar
+- **MAP** → the map. On the map it hides or shows the firmware control bar
   (`ControlBar_Map`: minimise, View → map options, Navigation → NAV menu,
   clock, Extras → overview / car centre / zoom, Scale → zoom) and the
-  north-up button. The simple layout has zoom +/−, *Overview* (the
+  compass. The simple layout has zoom +/−, *Overview* (the
   1:1,000,000 step), ◎ (back to the last centre point) and *Options*. *Options* (`MAP_POSITIONMAP_OPT`) has 2D (3D greyed out),
   Topographic (the land & water layer), Traffic (the TMC highlight), POIs
   in map, and Day / Night.

@@ -215,8 +215,9 @@ special-character key and the space bar. The template buttons themselves
 
 The file system's `map/` folder holds the map renderer's own PNG icons (134
 in firmware 1500, 129 in 6276_MOD_C14): the destination flag `Zielflagge`
-and stopover flags `ZWISCHENZIEL` (`_PASSED`, `_SOFT`), the car cursor
-`can_h_UL` / `can_sh_3_UL` / `can_tch_UL`, POI shadows `POI_SCHATTEN_*`,
+and stopover flags `ZWISCHENZIEL` (`_PASSED`, `_SOFT`), Canadian road
+shields `can_h_UL` / `can_sh_3_UL` / `can_tch_UL` (highway, secondary
+highway, Trans-Canada — not a car cursor), POI shadows `POI_SCHATTEN_*`,
 `DOWNTOWN`, `EXIT_ACCESS`, `INTERSECTION`, the ten `VIP_*` destination
 categories, `DestMarker_UL`, `AvoidAreaMarker_UL`, 26 TMC event signs in a
 `_G` (grey) and `_R` (red) version plus `TMC_SHADOW_TYPE1-3`, `traffic_light`,
@@ -238,6 +239,47 @@ US shields (`highway_icon`, `interstate_icon`, `us_state_highway_UL`),
   the database's: 7379 `DOWNTOWN`, 9970/9971/11035 `EXIT_ACCESS`, 9969
   `INTERSECTION`.
 - `TrafficInfo`: 28 TMC event categories → icon id, severity, priority.
+
+The icons are drawn at their own pixel size on the 800×480 screen (a POI
+tile is 34×39). The current-position marker (a red ring around the car
+position) is not among them and not a skin image: the native map engine
+draws it, and the map configuration only holds vehicle colours.
+
+## The map screen
+
+`Menu_MAP_MAIN` holds the map itself (`WMap`) and its buttons:
+
+- `WMap` `CenterPointX` = 400, `CenterPointY` = 330: the car position sits
+  there, below the screen centre, when the map follows the car.
+- `MapOrientation_Button_1` at (700, 5, 100, 80): the compass, image 14243
+  for north-up; the following ids are the rotated needles for heading-up.
+- `CarCenter_Button_1` at (700, 85, 100, 80), icon 13644: shown below the
+  compass only while the map is moved away from the car.
+
+`ControlBar_Map` is the bar along the bottom: minimise, View, Navigation,
+the source button that carries the clock in its label (`Text_Clock_1` is a
+separate clock text), Extras and the scale button. The scale button has a
+`%D` text for the value and a label for the unit ("500" and "m"), and a
+`LabelBitmap` for the scale bar; the next image id lower is the plain bar,
+the one set is the auto-zoom variant. The View button shows the current
+view, the 2D icon being `Button_4`'s image in `Menu_MAP_POSITIONMAP_OPT`.
+
+## Lists and number entry
+
+Lists (`VWList`) place rows at `VWListLayoutFixPositions` `AnchorsX` /
+`AnchorsY`; the row looks come from `vdo/rns/uig/xbc/list/<Item>Component`
+(built in the constructor and `initComponents()`). The scrollbar
+`WScrollBar` contains a `WSlider` whose thumb is `ThumbAppearanceUp`
+(`ThumbAppearanceDisabledUp` when everything fits) with a `RippleImage`
+grip, sized by the visible share of the list.
+
+- House number: `Menu_NAV_DEST_INPUT_HOUSENUMBER_SPELLER` with the
+  `Numbers` keyboard.
+- GPS: `Menu_NAV_DEST_INPUT_MAP_GPS_LAT` / `_LON` with the `GPS_LAT` /
+  `GPS_LON` keyboards. The fields are `EntryField_1` (hemisphere, N/S or
+  E/W), `EntryField_Hours_1` (degrees), `EntryField_Minutes_1` and
+  `EntryField_Longitude_1` (the seconds), with cursor keys to move between
+  them.
 
 ## Map viewer
 
