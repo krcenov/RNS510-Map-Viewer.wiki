@@ -1131,8 +1131,8 @@ Menus and actions:
   (`ControlBar_Map`: minimise, View → map options, Navigation → NAV menu,
   clock, Extras → overview / car centre / zoom, Scale → zoom) and the
   compass. The simple layout has zoom +/−, *Overview* (the
-  1:1,000,000 step), ◎ (back to the last centre point) and *Options*. *Options* (`MAP_POSITIONMAP_OPT`) has 2D (3D greyed out),
-  2D / 3D (the tilted view), Topographic (the land & water layer), Traffic (the TMC highlight), POIs
+  1:1,000,000 step), ◎ (back to the last centre point) and *Options*. *Options* (`MAP_POSITIONMAP_OPT`) has 2D / 3D (the tilted view),
+  Topographic (the land & water layer), Traffic (the TMC highlight), POIs
   in map, and Day / Night.
 - **TRAFFIC** → *Traffic messages*: "No message available." (no TMC
   broadcast), with the traffic settings under *Options*.
