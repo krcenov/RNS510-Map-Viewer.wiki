@@ -58,6 +58,7 @@
 
 **Firmware reversing**
 - [FHDD6.FLI / load base / symbol table](Firmware-Reversing)
+- [HMI menus and texts](HMI-Menus-and-Texts)
 - [SWL disc boot chain & build system](SWL-Disc-Boot-Chain-and-Build-System)
 - [HOST BSP & vehicle coding](HOST-BSP-and-Vehicle-Coding)
 - [Theft protection & CAN gateway](Theft-Protection-and-the-CAN-Gateway)

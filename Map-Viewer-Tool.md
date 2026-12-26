@@ -23,6 +23,9 @@ Run with `py rns510_map_viewer.py`.
   `eeu.il`-based list, if one exists within ~3.3km of the click. A real
   **POI icon** is checked first of all — a click on one shows its real
   name and category in the status bar.
+- **On-screen menus from the firmware**: NAV, MAP, TRAFFIC and SETUP open
+  the head unit's own screens with its own English texts — see
+  [On-screen menus](#on-screen-menus-nav-map-traffic-setup) below.
 - A simulated Address Entry screen (Country → City → Street, live
   per-letter narrowing) built on
   [`eeu.ctr`](eeu-ctr-Country-Table)/[`eeu.cty`](eeu-cty-and-Place-Search)/
@@ -836,6 +839,62 @@ e.g. `801 3209` (table code, then location number), walks that location
 in both directions, highlights it and jumps there zoomed to fit (no
 closer than 600 m across). "Clear points" removes the highlight. Both
 need the `mp0` tile boxes to be loaded.
+
+## On-screen menus (NAV, MAP, TRAFFIC, SETUP)
+
+The bezel keys open menus copied from the head unit's own screens in
+firmware 1500: the same screens, buttons and transitions, and the
+firmware's own English texts ([HMI Menus and Texts](HMI-Menus-and-Texts)).
+The code is `rns510_hmi.py`; each label is `HMI_TEXT[index]`, the string's
+index in `Language_EnglishUK.bgl`, and `test_parcel_reader.py` checks all
+140 against the firmware. The layout is the viewer's own: black screen,
+grey-framed buttons, title row at the top (tapping it goes back, like the
+firmware's `TopRow_Button`). Pressing another bezel key closes the open
+menus.
+
+- **NAV** → *Navigation* (`NAV_MAIN_NOGUIDANCE_SINGLEDESTMODE`): the
+  destination, and *New dest.*, *Memory* (push-up: Load destination / Save
+  destination / Edit memory), *Route* (route options), *Curr. pos.* and
+  *Start*.
+  - *New destination* (`NAV_DEST_INPUT_MAIN_EU`): Address, POI, Map/GPS,
+    Home, Last destinations, Dest. memory, Fav. destinations. SD
+    destinations is greyed out.
+  - *Address entry*: *Save* stores the address in the destination memory,
+    *POI* searches POIs around it, *Map* shows it under the Map/GPS
+    crosshair, and *Start* makes it the destination.
+  - *Map/GPS* (`NAV_DEST_INPUT_MAP_GPS_MAIN`): a red crosshair on the live
+    map and a side bar with Latitude, Longitude (decimal keypad entry),
+    zoom +/−, Save and OK. Drag the map to place the crosshair.
+  - *POI search*: search area (Position, Near dest., Home, Select point on
+    map, near a last or memory destination; Along the route is greyed
+    out), then the categories found nearby with counts, then the POIs by
+    distance, then details with Map / Save / Start. The radius widens from
+    5 to 20, 60 and 200 km until at least 20 POIs are found. Categories
+    come from `POI.DB3`; partitions without a category name are skipped.
+  - *Home*: set from the map centre, from an address or from Map/GPS.
+  - *Route options*: Fastest / Shortest / Most economic, Dynamic route,
+    and avoid Motorways, Ferries, Toll roads, Tunnels. They are only stored
+    — the viewer does not calculate routes.
+- **Destination**: a chosen destination is added to Last destinations and
+  drawn on the map as a flag (pole and red pennant), and the map moves
+  there. There is no route guidance.
+- **MAP** → the map. On the map it shows or hides the control bar (zoom +/−,
+  *Overview* = the 1:1,000,000 step, ◎ = back to the last centre point,
+  *Options*). *Options* (`MAP_POSITIONMAP_OPT`) has 2D (3D greyed out),
+  Topographic (the land & water layer), Traffic (the TMC highlight), POIs
+  in map, and Day / Night.
+- **TRAFFIC** → *Traffic messages*: "No message available." (no TMC
+  broadcast), with the traffic settings under *Options*.
+- **SETUP** → the Setup list. Display, Map, Navigation, System and Traffic
+  information open; Media, Telephone, Radio, Video and Voice control are
+  greyed out. *Day / Night* (Automatic = day from 07 to 19 h) switches the
+  map palette, *Select map details* toggles POIs, *Show speed limitation*
+  the speed-limit layer, *Switch off display* blanks the screen until it
+  is clicked, and *System* shows the viewer's about text.
+
+Destination, home, the three lists and the Setup values are saved in
+`viewer_config.json` under `"hmi"`. Saving the last ISO path now keeps the
+rest of that file.
 
 ## "Intersect." in Address entry (NAV)
 
