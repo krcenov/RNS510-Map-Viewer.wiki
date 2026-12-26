@@ -256,6 +256,11 @@ draws it, and the map configuration only holds vehicle colours.
   the destination-info and POI maps (`Menu_NAV_SELECT_POIDEST_MAP`,
   `..._DEST_MEM_INFO_MAP`) 387, 225; others 387, 200 and, for the small
   maps beside a list, 185, 211 and 185, 153.
+- The Map/GPS crosshair is a skin image named by that screen's `WMap`:
+  `GraticuleAppearanceUp` 11007 and `GraticuleAppearancePressed` 11006
+  (while the map is dragged), 245×270 pixels — a red cross inside a
+  dithered dark ring, centred on the centre point. It is taller than wide
+  in pixels, so on the wider-than-5:3 panel it shows round.
 - `MapOrientation_Button_1` at (700, 5, 100, 80): the compass, image 14243
   for north-up; the following ids are the rotated needles for heading-up.
 - `CarCenter_Button_1` at (700, 85, 100, 80), icon 13644: shown below the

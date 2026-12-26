@@ -861,7 +861,7 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   button and menu on or over the map is a layer drawn by the map's OpenGL
   view, not a Tk widget. Full screens are opaque. Screens over the live map
   (the map control bar, compass and car-centre buttons, push-up menus,
-  Map/GPS with its red crosshair) are drawn with their transparency, cut
+  Map/GPS with the firmware's graticule) are drawn with their transparency, cut
   into regions so the map stays visible and draggable around them. Clicks
   go to the top-most layer first; a full screen takes every click.
 - The map canvas fills the bezel photo's screen opening (about 1.8:1);
@@ -938,7 +938,8 @@ Menus and actions:
   - *Address entry*: *Save* stores the address in the destination memory,
     *POI* searches POIs around it, *Map* shows it under the Map/GPS
     crosshair, and *Start* makes it the destination.
-  - *Map/GPS* (`NAV_DEST_INPUT_MAP_GPS_MAIN`): a red crosshair on the live
+  - *Map/GPS* (`NAV_DEST_INPUT_MAP_GPS_MAIN`): the firmware's graticule
+    (red cross in a shaded ring, lighter while dragging) on the live
     map and a side bar with Latitude, Longitude (GPS speller entry),
     zoom +/−, Save and OK. Drag the map to place the crosshair.
   - *POI search*: search area (Position, Near dest., Home, Select point on
