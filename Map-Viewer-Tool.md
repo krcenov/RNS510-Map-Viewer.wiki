@@ -864,8 +864,9 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   Map/GPS with its red crosshair) are drawn with their transparency, cut
   into regions so the map stays visible and draggable around them. Clicks
   go to the top-most layer first; a full screen takes every click.
-- Once the firmware is read, the map canvas is letterboxed to 800×480 so
-  the screens are not stretched.
+- The map canvas fills the bezel photo's screen opening (about 1.8:1);
+  the 800×480 firmware screens are scaled to it in width and height
+  separately, stretched the same way the photo's own screen is.
 - **Map control bar**: shown whenever the map is, as on the unit, in place
   of the viewer's own status strip (which only appears without a firmware
   image). The clock is in the source button, the scale button shows the
@@ -890,8 +891,12 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   no map loaded the canvas is black too.
 - **Current position**: a red ring with a pointer at the point the map was
   last centred on, like the unit's (drawn by its map engine, not a
-  firmware image). The viewer keeps it at the canvas centre, not at the
-  firmware's `CenterPoint` (400, 330).
+  firmware image). It sits at the map screen's own centre point, read
+  from the firmware: (400, 330) on the map, below the middle; in Map/GPS
+  the map moves so the same place is under that screen's centre point
+  (400, 265), where the crosshair is, and back when it closes. Car
+  centre, jumps, *Map* from a list, the zoom steps and the knob all use
+  the centre point. Without a firmware image it is the canvas centre.
 - **Firmware map icons** (`map/*.png`, with the firmware), drawn at their
   pixel size on the 800×480 screen: the destination
   flag (or `DestMarker_UL` at 1:1,000,000 and wider), stopover flags, VIP symbols

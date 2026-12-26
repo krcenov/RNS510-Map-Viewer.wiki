@@ -250,7 +250,12 @@ draws it, and the map configuration only holds vehicle colours.
 `Menu_MAP_MAIN` holds the map itself (`WMap`) and its buttons:
 
 - `WMap` `CenterPointX` = 400, `CenterPointY` = 330: the car position sits
-  there, below the screen centre, when the map follows the car.
+  there, below the screen centre, when the map follows the car. Every
+  screen with a map has its own centre point: Map/GPS
+  (`Menu_NAV_DEST_INPUT_MAP_GPS_MAIN`, where the crosshair is) 400, 265;
+  the destination-info and POI maps (`Menu_NAV_SELECT_POIDEST_MAP`,
+  `..._DEST_MEM_INFO_MAP`) 387, 225; others 387, 200 and, for the small
+  maps beside a list, 185, 211 and 185, 153.
 - `MapOrientation_Button_1` at (700, 5, 100, 80): the compass, image 14243
   for north-up; the following ids are the rotated needles for heading-up.
 - `CarCenter_Button_1` at (700, 85, 100, 80), icon 13644: shown below the
