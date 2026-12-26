@@ -151,6 +151,23 @@ recognizable icons by decoding and inspecting several directly: a gas
 pump, an airplane, a pharmacy cross. `research/poi_db_reader.py`'s
 `load_poi_icons()` implements the whole chain.
 
+**Link points and entry points**: two partitions have no category and
+their POIs no name, only a `Name_String_ID`, and both use `Icon_ID` 1 (a
+small blue ring):
+
+| Partition | POIs in `Poi_Relation` | Name string | `RelationType` |
+|---|---|---|---|
+| 1 | 778,142 | 2 = `"Link Point"` | 0 |
+| 2 | 87,401 | 3 = `"Entry Point"` | 1 |
+
+`Poi_Relation` (`Poi_ID`, `RelationType`, `Related_Poi_ID`) ties each
+such point (`Related_Poi_ID`) to the POI it belongs to (`Poi_ID`): an
+entry point near Sofia, for instance, belongs to an `AGIP` LPG station.
+A POI can have several points (one station, two entry points). The
+string table also holds 1 = `"exit access"` and 4 = `"search all"`.
+`poi_db_reader.load_poi_cache()` keeps the relation and each point
+partition's label, and `poi_parent_index()` finds a point's POI.
+
 ## `telemat/tmc2/` — config and event-text content cracked, binary tables identified; packing scheme attempted and hit a real wall
 
 Real, standard ALERT-C (ISO 14819) TMC traffic location tables for 14

@@ -912,13 +912,25 @@ in the repository; it is read at startup on a worker thread (about 2 s).
   and `ZWISCHENZIEL_PASSED`/`_SOFT` (no route guidance).
 - **Touching the map** (a left click without dragging, with the firmware)
   follows the unit: the objects drawn under the click — the destination
-  flag and stopovers, VIP symbols of saved destinations and home, and the
-  POI icons on screen — open their options screen (one), *Select object:*
-  (several) or *No objects found in selected area.* (none). POI options
-  show the name, category, place and coordinates with Save and Start (the
-  phone button is greyed out); saved destinations the same without Save;
-  the destination its own screen with Start. The hit area is each icon's
+  flag and stopovers, VIP symbols of saved destinations and home, a
+  highlighted TMC location, and the POI icons on screen — open their
+  options screen (one), *Select object:* (several) or *No objects found in
+  selected area.* (none). POI options show the name, category, place and
+  coordinates with Save and Start (the phone button is greyed out); saved
+  destinations the same without Save; the destination its own screen
+  with Start; a TMC location the *TMC message* screen with its code and
+  place (Bypass greyed out, no route). The small blue-ring POIs are link
+  and entry points: they show the name of the POI they belong to and
+  "Entry Point: lpg station" and the like. The hit area is each icon's
   middle, from its hotspot. Right-click identify is unchanged.
+- **Touch or drag**: as on the unit, the map only starts to move once the
+  press has moved more than the map's `DragDetectionThreshold` (10 pixels
+  of the 800×480 screen on the map, 4 on the list maps); less is a tap.
+  Map/GPS drags like the main map (the unit scrolls it joystick-style).
+- **Destination lists** (Last destinations, Destination memory, Favourite
+  destinations): a row opens its details screen with Prev / Next,
+  *Show on map* (the list's map screen, the entry at (387, 225)) and
+  *Select*, which makes it the destination.
 - With a destination set, choosing another asks *New destination* or
   *Stopover destination* (up to 10 stopovers, kept in `viewer_config.json`).
 - Without a firmware image, the same menus appear in a simple Tk layout

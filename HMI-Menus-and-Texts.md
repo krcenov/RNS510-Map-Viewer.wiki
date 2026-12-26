@@ -306,7 +306,28 @@ the guidance state:
   Save.
 - `Menu_MAP_OBJECT_OPTIONS_DESTINATION`: "Destination:", the destination's
   text `%F` with Prev / Next and Start.
-- `Menu_MAP_OBJECT_OPTIONS_TRAFFICEVENT_TMC` / `_MANUEL`: a traffic event.
+- `Menu_MAP_OBJECT_OPTIONS_TRAFFICEVENT_TMC` / `_MANUEL`: a traffic event,
+  "TMC message": the message in a `VWGUITextfieldTMC` (`Text_Area_1`), its
+  source `%F` (`Source_1`), Bypass and Route options.
+
+### Touch or drag
+
+`WMap$MouseInputHandler.mouseDragged` decides. For maps of `MAPType` ≠ 1 a
+touch only becomes a drag once it has moved more than the map's
+`DragDetectionThreshold` (in 800×480 pixels) in x or y from where it went
+down; until then it stays a click (`m_clickEvt`). Past it, the handler
+sends `MapRendererControl.mapDragEvent(start, now)` and moves the start
+point. `Menu_MAP_MAIN` (type 0) has 10, the list-entry maps (types 12,
+13) 4. Map/GPS is `MAPType` 1 (threshold 50) and takes the other branch:
+a joystick-like scroll using `Neutral` 172, `MaxRange` 178 and
+`SpeedFactorX`/`Y` 300/400.
+
+## Destination details
+
+`Menu_NAV_SELECT_<LASTDEST|DESTMEM|TOPDEST>_DETAILS` (Last destinations,
+Destination memory, Favourite destinations) show one entry `%F`
+(`Text_2`) with Prev / Next, *Show on map* (`MAPBtn_1`, the list's
+`_MAP` screen) and *Select* (`SelectBtn_1`).
 
 ## Lists and number entry
 
