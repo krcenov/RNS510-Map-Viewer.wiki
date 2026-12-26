@@ -950,6 +950,16 @@ drawn in the label texture, above the roads. They're drawn only
 at the `mp0` steps (up to 1:20,000), since the firmware's own
 `OneWaySymbols/MaxScale` value isn't on disc.
 
+**Name styles** follow `maplabel.cfg`: city names use the "shadow" style,
+with text colour 10 over a 1 px shadow in colour 9 (white by day, black at
+night). Street names use colour 12 and water/area names colour 13, without
+a shadow. Custom keeps its plain labels.
+
+**Loading:** a jump loads the road layer for the zoom it will end at, not
+the one it starts from. Jumping from 1:2,000,000 into Sofia used to load
+`mg4` over the jump area first (28 tiles, 2.2 s) and then reload `mg1`; it
+now loads `mg1` once.
+
 **Palette** (dropdown, "Map data" row): Day (default) and Night are the
 head unit's own colours from `mapconfig_day.xml` / `mapconfig_night.xml`.
 Road tiers use road classes 0–4 (highway, arterial, secondary, named,
