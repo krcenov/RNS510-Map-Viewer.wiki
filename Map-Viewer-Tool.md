@@ -917,7 +917,9 @@ blue lines instead of a road line straight across the water.
 
 ## Palette and real zoom layers
 
-**Zoom steps.** The mouse wheel steps through the head unit's own 13
+**Zoom steps.** The right hardware knob zooms, one step per click: its
+left half zooms out, its right half zooms in, around the screen centre. The
+mouse wheel is not used. It steps through the head unit's own 13
 scales, 1:5,000 to 1:50,000,000 ([Zoom Levels and Detail](Zoom-Levels-and-Detail)).
 They replace the earlier 30 invented levels. A step spans
 `n × 0.0849 m` (the 6.5" 5:3 screen's height) across the canvas's smaller
